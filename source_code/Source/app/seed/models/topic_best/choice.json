@@ -1,0 +1,95 @@
+{
+ "key": "tfidf_wordchar_svm",
+ "ten": "TF-IDF từ + ký tự + Linear SVM",
+ "ly_do": "Macro-F1 cao nhất trên 8.432 câu kiểm tra (76.56%).",
+ "chay_luc": "2026-12-10T14:43:20",
+ "so_mau": 42158,
+ "so_mau_train": 33726,
+ "so_mau_test": 8432,
+ "phan_bo_nhan": {
+  "Giải trí": 7000,
+  "Sức khoẻ - Y tế": 6955,
+  "Chính trị - Xã hội": 5970,
+  "Kinh tế": 5499,
+  "Pháp luật - An ninh": 3911,
+  "Môi trường - Thiên tai": 3636,
+  "Thể thao": 3032,
+  "Khoa học - Công nghệ": 3019,
+  "Giáo dục": 2969,
+  "Khác": 167
+ },
+ "ket_qua": [
+  {
+   "key": "tfidf_word_lr",
+   "mo_hinh": "TF-IDF từ + Logistic Regression",
+   "loai": "hoc_co_giam_sat",
+   "macro_f1": 71.34,
+   "accuracy": 78.66,
+   "f1_tieng_viet": 64.4,
+   "f1_tap_con": 68.56,
+   "giay_huan_luyen": 93.9,
+   "ms_moi_cau": 0.093,
+   "so_mau_test": 8432
+  },
+  {
+   "key": "tfidf_word_svm",
+   "mo_hinh": "TF-IDF từ + Linear SVM",
+   "loai": "hoc_co_giam_sat",
+   "macro_f1": 73.66,
+   "accuracy": 79.22,
+   "f1_tieng_viet": 63.36,
+   "f1_tap_con": 75.78,
+   "giay_huan_luyen": 16.2,
+   "ms_moi_cau": 0.324,
+   "so_mau_test": 8432
+  },
+  {
+   "key": "tfidf_wordchar_svm",
+   "mo_hinh": "TF-IDF từ + ký tự + Linear SVM",
+   "loai": "hoc_co_giam_sat",
+   "macro_f1": 76.56,
+   "accuracy": 80.87,
+   "f1_tieng_viet": 72.41,
+   "f1_tap_con": 72.84,
+   "giay_huan_luyen": 72.5,
+   "ms_moi_cau": 0.672,
+   "so_mau_test": 8432
+  },
+  {
+   "key": "tfidf_word_cnb",
+   "mo_hinh": "TF-IDF từ + Complement Naive Bayes",
+   "loai": "hoc_co_giam_sat",
+   "macro_f1": 70.77,
+   "accuracy": 77.74,
+   "f1_tieng_viet": 61.84,
+   "f1_tap_con": 68.93,
+   "giay_huan_luyen": 11.7,
+   "ms_moi_cau": 0.271,
+   "so_mau_test": 8432
+  },
+  {
+   "key": "zs_bart",
+   "mo_hinh": "Zero-shot NLI: facebook/bart-large-mnli (tiếng Anh) + mDeBERTa (tiếng Việt)",
+   "loai": "zero_shot",
+   "macro_f1": null,
+   "accuracy": 48.33,
+   "f1_tieng_viet": null,
+   "f1_tap_con": 44.54,
+   "giay_huan_luyen": 0,
+   "ms_moi_cau": 3967.1,
+   "so_mau_test": 120
+  },
+  {
+   "key": "zs_mdeberta",
+   "mo_hinh": "Zero-shot NLI: MoritzLaurer/mDeBERTa-v3-base-mnli-xnli (đa ngôn ngữ)",
+   "loai": "zero_shot",
+   "macro_f1": null,
+   "accuracy": 31.67,
+   "f1_tieng_viet": null,
+   "f1_tap_con": 30.96,
+   "giay_huan_luyen": 0,
+   "ms_moi_cau": 11602.7,
+   "so_mau_test": 120
+  }
+ ]
+}

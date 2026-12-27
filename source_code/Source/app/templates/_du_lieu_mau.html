@@ -1,0 +1,9 @@
+<div class="sample-box only-no-data">
+  <div class="sample-title">{{ tieu_de_mau or "Chưa có dữ liệu để phân tích." }}</div>
+  <div class="btn-row">
+    <button type="button" class="btn big" onclick="chayDuLieuMau(this)">▶ Thử với dữ liệu mẫu</button>
+    <a class="btn ghost" href="{{ url_for('page_upload') }}">Nạp tệp của bạn</a>
+  </div>
+  <div class="small-text dim">Dữ liệu tổng hợp, cấy sẵn 2 buồng âm vang. Có kết quả sau vài giây.</div>
+  <div class="sample-progress" style="display:none;"></div>
+</div>

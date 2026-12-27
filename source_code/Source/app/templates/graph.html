@@ -1,0 +1,1132 @@
+{% extends "base.html" %}
+{% block title %}Sơ đồ mạng{% endblock %}
+{% block content %}
+<style>.ico-w{vertical-align:-2px;color:var(--text);flex:none;}</style>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Sơ đồ mạng</h1>
+  </div>
+</div>
+
+{% include "_khong_nhan.html" %}
+<div class="card sec only-has-data">
+  <div class="sec-head">Chạy phân tích</div>
+  <div class="btn-row">
+    <button class="btn big" id="btn-run-pipeline" onclick="runPipeline(this)">▶ Chạy phân tích</button>
+    <span class="small-text dim">Chia người dùng thành các cộng đồng rồi kiểm tra cộng đồng nào là buồng âm vang.</span>
+  </div>
+  <details class="param-box" id="param-box">
+    <summary>Tuỳ chỉnh nâng cao</summary>
+    <div style="width:260px;margin:8px 0 12px;">
+      <div class="field-row" style="margin-bottom:2px;"><label class="field-label" style="margin:0;" title="Ngưỡng của 5 điều kiện nhóm lấy theo phân vị này trong chính bộ dữ liệu">Ngưỡng phân vị</label><span class="val" id="v-pct">70</span></div>
+      <input type="range" min="50" max="95" value="70" id="i-pct" oninput="document.getElementById('v-pct').textContent=this.value">
+    </div>
+    <div class="field" style="max-width:420px;">
+      <label class="field-label" for="i-chia">Cách chia cộng đồng</label>
+      <select id="i-chia" onchange="doiCachChia()">
+        <option value="goc">Louvain gốc (mặc định, dùng trong báo cáo)</option>
+        <option value="nhanh">Louvain nhanh (igraph)</option>
+        <option value="chu_de">Theo chủ đề rồi gộp thành một sơ đồ</option>
+      </select>
+      <label class="small-text" style="display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer;">
+        <input type="checkbox" id="i-chia-nho"> <span>Tìm buồng nhỏ nằm lẫn trong cộng đồng lớn (so β₁ theo đầu người)</span></label>
+    </div>
+    <div class="param-grid" id="param-grid"></div>
+    <div class="btn-row" style="margin-top:8px;"><button class="btn secondary small" onclick="saveEchoParams(this)">Lưu tham số</button>
+      <button class="btn ghost small" onclick="resetEchoParams(this)">Về mặc định</button></div>
+  </details>
+  <div id="pipeline-progress" style="display:none;"></div>
+</div>
+
+<div id="empty-state" class="empty-hint" style="margin-top:16px;">
+  <div class="only-has-data">Chưa có kết quả. Bấm “Chạy phân tích” ở trên.</div>
+  {% include "_du_lieu_mau.html" %}
+</div>
+
+<div id="results" style="display:none;margin-top:16px;">
+  <div class="card sec">
+  <div class="sec-head">Tổng quan</div>
+  <div class="grid grid-4">
+    <div class="metric"><div class="label">Người dùng</div><div class="value" id="r-nodes">—</div></div>
+    <div class="metric"><div class="label">Cộng đồng</div><div class="value" id="r-comm">—</div></div>
+    <div class="metric"><div class="label">Buồng âm vang</div><div class="value accent" id="r-echo">—</div></div>
+    <div class="metric"><div class="label">Dấu hiệu buồng</div><div class="value" style="color:var(--warn);" id="r-mid">—</div></div>
+  </div>
+  <div class="di-tiep" id="di-tiep"></div>
+  <div id="chia-note" style="display:none;margin-top:12px;"></div>
+  <details class="more-box" style="margin-top:12px;">
+    <summary>Chỉ số đồ thị <span id="stats-warn"></span></summary>
+    <div class="kv-list" style="max-width:420px;">
+      <div><span>Số cạnh</span><b id="r-edges">—</b></div>
+      <div><span>Betti₀ (thành phần liên thông)</span><b id="r-b0">—</b></div>
+      <div><span>Betti₁ (vòng không bị lấp)</span><b id="r-b1">—</b></div>
+      <div><span>Mật độ toàn đồ thị</span><b id="r-density">—</b></div>
+    </div>
+    <div class="small-text dim" id="label-summary" style="margin-top:8px;"></div>
+    <div class="small-text" id="direction-note" style="display:none;margin-top:6px;color:var(--warn);"></div>
+  </details>
+  </div>
+  <div class="card sec" style="margin-top:16px;">
+  <div class="sec-head">Sơ đồ mạng</div>
+  <div class="graph-workspace">
+    <div>
+      <div class="graph-stage" id="graph-stage">
+        <canvas id="graph-canvas"></canvas>
+        <div class="flow-bar" id="flow-bar" style="display:none;"></div>
+        <div class="graph-toolbar">
+          <button class="tb-btn" title="Phóng to" aria-label="Phóng to" onclick="zoomBy(1.3)">＋</button>
+          <button class="tb-btn" title="Thu nhỏ" aria-label="Thu nhỏ" onclick="zoomBy(1/1.3)">－</button>
+          <button class="tb-btn" title="Vừa khung" aria-label="Vừa khung" onclick="fitView()">⤢</button>
+          <span class="tb-sep"></span>
+          <button class="tb-btn" id="tb-pin" title="Bật rồi bấm vào nút để ghim / bỏ ghim" onclick="togglePinMode()"><svg class="ico-w" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg> Ghim</button>
+          <button class="tb-btn active" id="tb-pinecho" title="Ghim tâm các buồng âm vang" onclick="togglePinEcho()">⚑ Buồng</button>
+          <button class="tb-btn" id="tb-pinsig" title="Ghim tâm các cộng đồng có dấu hiệu buồng" onclick="togglePinSignal()">⚑ Dấu hiệu buồng</button>
+          <button class="tb-btn active" id="tb-edges" title="Hiện / ẩn cạnh" onclick="toggleEdges()">⟋ Cạnh</button>
+          <button class="tb-btn" id="tb-va" title="Vẽ cạnh vá của bộ dữ liệu mô phỏng bằng nét đứt" onclick="togglePatchEdges()" style="display:none;">⇢ Hiện cạnh vá</button>
+          <button class="tb-btn" id="tb-help" title="Cách thao tác trên sơ đồ" aria-label="Cách thao tác trên sơ đồ" onclick="toggleGraphHelp()">?</button>
+          <select id="color-mode" aria-label="Cách tô màu nút" class="tb-btn" style="width:auto;" onchange="setColorMode(this.value)">
+            <option value="fake" id="opt-fake">Màu: tin giả</option>
+            <option value="community">Màu: cộng đồng</option>
+            <option value="stance">Màu: quan điểm</option>
+            <option value="nhan">Màu: nhãn cá nhân</option>
+          </select>
+        </div>
+        <div class="graph-search">
+          <input type="search" id="graph-search" aria-label="Tìm mã người dùng" placeholder="Tìm mã người dùng…" onkeydown="if(event.key==='Enter') searchNode()">
+          <button class="tb-btn" title="Tìm" aria-label="Tìm" onclick="searchNode()"><svg class="ico-w" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
+        </div>
+        <div class="graph-tooltip" id="graph-tooltip"></div>
+        <div class="graph-help" id="graph-help" style="display:none;">
+          <div>Kéo nền để di chuyển; Ctrl + cuộn để phóng to/thu nhỏ.</div>
+          <div>Bấm một nút để xem hồ sơ người dùng và luồng thông tin của họ.</div>
+          <div>Ghim: bật rồi bấm vào nút để giữ nó trong danh sách. Mũi tên chỉ chiều thông tin chảy.</div>
+        </div>
+        <div class="graph-zoom-label" id="zoom-label">100%</div>
+      </div>
+      <div class="muted small-text chi-cam-ung" style="margin-top:6px;">Dùng hai ngón để kéo và phóng sơ đồ.</div>
+      <div class="muted small-text" id="graph-sample-note" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="side-panel">
+      <div class="card" id="node-card" style="display:none;"></div>
+      <div class="card">
+        <div class="card-title" style="font-size:14px;">Chú giải</div>
+        <div class="legend-list" id="legend-box"></div>
+      </div>
+      <div class="card" id="pin-card" style="display:none;">
+        <div class="card-title" style="font-size:14px;">Đã ghim <span class="tag" id="pin-count">0</span></div>
+        <div class="pin-list" id="pin-list"><span class="muted small-text">Bật “Ghim” rồi bấm vào nút trên sơ đồ.</span></div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn ghost small" onclick="clearPins()">Bỏ ghim hết</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="card sec" style="margin-top:16px;">
+    <div class="sec-head">Các cộng đồng
+      <label class="sec-right small-text dim" style="cursor:pointer;">
+        <input type="checkbox" id="show-tech" onchange="toggleTechCols(this.checked)"> Hiện chỉ số chi tiết</label>
+    </div>
+    <div class="table-wrap comm-table" id="comm-table" style="max-height:620px;">
+      <table>
+        <thead><tr>
+          <th>Cộng đồng</th><th>Thành viên</th><th>Trạng thái</th><th>Đạt</th><th>Còn thiếu</th>
+          <th class="col-tech">Mật độ</th><th class="col-tech">Liên kết ngoài</th><th class="col-tech">Liên thông mạnh</th><th class="col-tech">Betti₁</th><th class="col-tech" id="th-cond5">Tỷ lệ tin giả</th>
+        </tr></thead>
+        <tbody id="tbl-communities-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let lastClassification = {};
+let paramInfo = null;
+
+const PARAM_FIELDS = [
+  ["k_dat", "Số chỉ số phải đạt (k)", "number", 1], ["rho", "Tỉ lệ thành viên tự đạt (ρ)", "number", 0.05],
+  ["san_P1", "Sàn P1", "number", 0.05], ["san_P2", "Sàn P2", "number", 0.05], ["san_P3", "Sàn P3", "number", 0.05],
+  ["san_P4", "Sàn P4", "number", 0.05], ["san_P6", "Sàn P6", "number", 0.05],
+  ["kich_thuoc_toi_thieu_tinh_nguong", "Cỡ tối thiểu tính ngưỡng nhóm", "number", 1],
+  ["bien_the_homology", "Biến thể đồng điều", "select", ["chinh_quy", "khong_chinh_quy"]],
+  ["che_do_phat_hien", "Chế độ phát hiện", "select", ["M2", "M2_bo_P5", "M1"]],
+  ["dau_hieu_so_muc_thieu_toi_da", "Dấu hiệu: thiếu tối đa (mục) — không ảnh hưởng kết luận buồng", "number", 1],
+  ["dau_hieu_beta1_toi_thieu", "Dấu hiệu: β₁ tối thiểu — không ảnh hưởng kết luận buồng", "number", 1],
+  ["dau_hieu_p5_toi_thieu", "Dấu hiệu: số người trên vòng tối thiểu — không ảnh hưởng kết luận buồng", "number", 1],
+  ["toi_da_dau_hieu_ho_so", "Dấu hiệu: số hồ sơ tối đa — không ảnh hưởng kết luận buồng", "number", 1],
+];
+const PARAM_OPT_TXT = { chinh_quy: "Chính quy", khong_chinh_quy: "Không chính quy (cũ)",
+  M2: "Theo người dùng (M2)", M2_bo_P5: "Bỏ P5 (thử nghiệm)", M1: "Chỉ theo nhóm (cũ)" };
+
+async function loadEchoParams(){
+  try{
+    paramInfo = await apiGet("/api/echo_params");
+    const p = paramInfo.params;
+    document.getElementById("i-pct").value = p.phan_vi;
+    document.getElementById("v-pct").textContent = p.phan_vi;
+    document.getElementById("param-grid").innerHTML = PARAM_FIELDS.map(([k, label, type, opt]) => {
+      const range = paramInfo.khoang[k] || "";
+      const input = type === "select"
+        ? `<select id="pf-${k}">${opt.map(o => `<option value="${o}" ${p[k] === o ? "selected" : ""}>${PARAM_OPT_TXT[o] || o}</option>`).join("")}</select>`
+        : `<input type="number" id="pf-${k}" step="${opt}" value="${p[k]}">`;
+      return `<label title="Khoảng: ${escapeHtml(range).replace(/\./g, UI_DEC)}"><span>${label}</span>${input}</label>`;
+    }).join("");
+  }catch(e){ console.warn(e); }
+}
+
+function readEchoParams(){
+  const out = { phan_vi: +document.getElementById("i-pct").value };
+  for (const [k, , type] of PARAM_FIELDS){
+    const el = document.getElementById("pf-" + k);
+    if (el) out[k] = type === "select" ? el.value : (el.value === "" ? "" : +el.value);
+  }
+  return out;
+}
+
+async function saveEchoParams(btn){
+  try{
+    await apiPost("/api/echo_params", readEchoParams());
+    showNotice(btn, "Đã lưu. Chạy lại quy trình phân tích để áp dụng.", "ok");
+  }catch(e){ showNotice(btn, e.message, "err"); }
+}
+
+async function resetEchoParams(btn){
+  if (!paramInfo) return;
+  const d = paramInfo.mac_dinh, body = { phan_vi: d.phan_vi };
+  for (const [k] of PARAM_FIELDS) body[k] = d[k];
+  try{
+    await apiPost("/api/echo_params", body);
+    await loadEchoParams();
+    showNotice(btn, "Đã về mặc định. Chạy lại quy trình phân tích để áp dụng.", "ok");
+  }catch(e){ showNotice(btn, e.message, "err"); }
+}
+
+const NHAN_SO = { loi: "so_loi", ria: "so_ria", bb: "so_bong_bong", cb: "so_canh_buong", ng: "so_ngoai", td: "so_thieu_du_lieu" };
+let labelCounts = null;
+function renderLabelSummary(r){
+  const box = document.getElementById("label-summary");
+  labelCounts = r.so_loi === undefined ? null : Object.fromEntries(Object.entries(NHAN_SO).map(([k, f]) => [k, r[f]]));
+  box.innerHTML = r.so_loi === undefined ? "" :
+    `<span>Theo cách cũ (chỉ nhóm): ${fmtNum(r.so_buong_cu)} buồng</span> · <span>Biến thể ${r.bien_the_homology === "khong_chinh_quy" ? "không chính quy" : "chính quy"}</span>${r.che_do_phat_hien && r.che_do_phat_hien !== "M2" ? " · <span>chế độ " + escapeHtml(r.che_do_phat_hien) + "</span>" : ""}`;
+  const note = document.getElementById("direction-note");
+  const g = r.huong_canh && r.huong_canh.ghi_chu;
+  note.style.display = g ? "block" : "none";
+  note.innerHTML = g ? `⚠ <span>${escapeHtml(g)}</span>` : "";
+  document.getElementById("stats-warn").innerHTML = g ? `<span class="tag mid" title="Có lưu ý về hướng cạnh">1 lưu ý</span>` : "";
+  if (G) renderLegend();
+}
+
+function toggleGraphHelp(){
+  const h = document.getElementById("graph-help");
+  const on = h.style.display === "none";
+  h.style.display = on ? "block" : "none";
+  document.getElementById("tb-help").classList.toggle("active", on);
+}
+
+function doiCachChia(){
+  const cd = document.getElementById("i-chia").value === "chu_de", o = document.getElementById("i-chia-nho");
+  if (cd) o.checked = true;
+  o.disabled = cd;
+}
+function renderCachChia(r){
+  const el = document.getElementById("chia-note"), c = r.cach_chia, l = r.louvain || {};
+  if (!c || (c.kieu === "goc" && !c.chia_nho)){ el.style.display = "none"; el.innerHTML = ""; return; }
+  const bang = (l.theo_chu_de || []).map(t => `<tr><td>${escapeHtml(t.chu_de)}</td><td>${fmtNum(t.so_dong)}</td><td>${fmtNum(t.so_nguoi)}</td><td>${fmtNum(t.so_nhom_nghi_ngo)}</td></tr>`).join("");
+  el.style.display = "";
+  el.innerHTML = `<div class="small-text"><span>Cách chia:</span> <b>${escapeHtml(l.ten || "")}</b>. <span>Đã tách ${fmtNum(l.so_nhom_tach || 0)} nhóm nhỏ ra khỏi cộng đồng lớn.</span></div>`
+    + (bang ? `<details class="more-box"><summary>Đã quét ${l.theo_chu_de.length} chủ đề</summary><div class="table-wrap"><table>
+      <thead><tr><th>Chủ đề</th><th>Số dòng</th><th>Người dùng</th><th>Nhóm nghi ngờ</th></tr></thead><tbody>${bang}</tbody></table></div></details>` : "");
+}
+
+async function runPipeline(btn){
+  const percentile = +document.getElementById("i-pct").value;
+  btn.disabled = true;
+  try{
+    const r = await batDauPhanTich(btn, {percentile, params: readEchoParams()},
+      { kieu: document.getElementById("i-chia").value, chia_nho: document.getElementById("i-chia-nho").checked });
+    if (!r) return;
+    await trackPipeline(r.job_id, btn);
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+
+async function trackPipeline(jobId, btn){
+  const panel = document.getElementById("pipeline-progress");
+  const results = document.getElementById("results"), trong = document.getElementById("empty-state");
+  const anTrong = trong.style.display;
+  trong.style.display = "none";
+  moManCho(results);
+  let job;
+  try{ job = await followJob(jobId, panel, { onTick: capNhatManCho, titles: { running: "Đang chạy phân tích…", done: "Phân tích xong", error: "Phân tích gặp lỗi", cancelled: "Đã hủy phân tích" } }); }
+  finally{ dongManCho(); if (results.style.display === "none") trong.style.display = anTrong; }
+  if (job.trang_thai === "cancelled"){
+    const s = await apiGet("/api/pipeline_summary").catch(() => ({}));
+    if (!s.tom_tat){ results.style.display = "none"; trong.style.display = "block"; }
+    refreshStatusPills();
+  }
+  if (job.trang_thai === "done"){
+    await applyPipelineResult(job.ket_qua);
+  } else if (job.trang_thai === "error"){
+    showNotice(btn || panel, job.loi || "Phân tích gặp lỗi.", "err");
+  }
+}
+
+function fillSummaryCards(r){
+  document.getElementById("empty-state").style.display = "none";
+  document.getElementById("results").style.display = "block";
+  document.getElementById("r-nodes").textContent = fmtNum(r.graph_stats.so_dinh);
+  document.getElementById("r-edges").textContent = fmtNum(r.graph_stats.so_canh);
+  const h = r.homology_global;
+  document.getElementById("r-b0").textContent = fmtNum(h.betti_0);
+  const b1El = document.getElementById("r-b1");
+  b1El.textContent = (h.xap_xi ? "≤ " : "") + fmtNum(h.betti_1);
+  b1El.title = h.xap_xi ? (h.ly_do_xap_xi || "Cận trên") : "";
+  document.getElementById("r-density").textContent = r.graph_stats.mat_do_toan_do_thi;
+  document.getElementById("r-comm").textContent = fmtNum(r.so_cong_dong);
+  document.getElementById("r-echo").textContent = r.so_echo_chamber;
+  renderLabelSummary(r);
+  renderCachChia(r);
+}
+
+async function applyPipelineResult(r){
+  fillSummaryCards(r);
+  lastClassification = r.classification || {};
+  document.getElementById("r-mid").textContent = Object.values(lastClassification).filter(c => c.trang_thai_cong_dong === "dau_hieu").length;
+  renderCommunityTable(lastClassification);
+  renderDiTiep(lastClassification);
+  await loadGraph();
+}
+
+function renderDiTiep(cls){
+  const ds = Object.values(cls), buong = ds.filter(c => c.la_echo_chamber);
+  const dauHieu = ds.filter(c => !c.la_echo_chamber && c.trang_thai_cong_dong === "dau_hieu").length;
+  const loi = buong.reduce((a, c) => a + (c.so_loi || 0), 0), ria = buong.reduce((a, c) => a + (c.so_ria || 0), 0);
+  document.getElementById("di-tiep").innerHTML = buong.length
+    ? `<div class="di-tiep-chu"><b>Tìm thấy ${fmtNum(buong.length)} buồng âm vang</b><span class="small-text dim">${fmtNum(loi + ria)} người trong buồng: ${fmtNum(loi)} lõi và ${fmtNum(ria)} rìa.</span></div>
+       <div class="btn-row"><a class="btn" href="/echo">Xem các buồng âm vang →</a><a class="btn ghost" href="/analyze?muc=trong_buong">Tra tài khoản trong buồng</a></div>`
+    : `<div class="di-tiep-chu"><b>Không tìm thấy buồng âm vang</b><span class="small-text dim">${dauHieu ? `Có ${fmtNum(dauHieu)} cộng đồng có dấu hiệu buồng.` : "Không có cộng đồng nào đủ điều kiện."}</span></div>
+       <div class="btn-row"><a class="btn ${dauHieu ? "" : "ghost"}" href="/echo">${dauHieu ? "Xem cộng đồng có dấu hiệu →" : "Xem điều kiện từng cộng đồng"}</a><a class="btn ghost" href="/analyze">Tra tài khoản</a></div>`;
+}
+
+let showNormal = false;
+
+function toggleNormalRows(){ showNormal = !showNormal; renderCommunityTable(lastClassification); }
+function toggleTechCols(on){ document.getElementById("comm-table").classList.toggle("show-tech", on); }
+function openCommunity(cid, row){
+  document.querySelectorAll("#tbl-communities-body tr.sel").forEach(r => r.classList.remove("sel"));
+  if (row) row.classList.add("sel");
+  focusCommunityGroup(cid);
+  showCommunityFlow(cid);
+}
+
+const TRANG_THAI_GRAPH = { buong: ["Buồng âm vang", "echo"], dau_hieu: ["Dấu hiệu buồng", "mid"], binh_thuong: ["Bình thường", "safe"], qua_nho: ["Quá nhỏ", ""] };
+const MISS_SHORT = { dk1_mat_do: "Mật độ", dk2_ket_noi_ngoai: "Liên kết ngoài", dk3_scc: "Liên thông mạnh", dk4_beta1: "β₁",
+  dk5_noi_dung: "Tin giả", dk5_lap_truong: "Lập trường", dk5_chu_de: "Đồng nhất chủ đề", dk5_khong_do_duoc: "Nội dung (không có dữ liệu)", dk6_ca_nhan: "Điều kiện 6" };
+function missShort(g){
+  const t = MISS_SHORT[g.ma] || g.ten;
+  if (g.ma === "dk4_beta1") return `${t} (−${g.khoang_cach} vòng)`;
+  if (g.ma === "dk6_ca_nhan") return `${t} (−${g.khoang_cach} người)`;
+  return t;
+}
+
+function renderCommunityTable(classification){
+  const body = document.getElementById("tbl-communities-body");
+  const stanceMode = Object.values(classification).some(c => c.tieu_chi_5 === "dong_nhat_quan_diem");
+  document.getElementById("th-cond5").textContent = stanceMode ? "Đồng nhất QĐ / tỷ lệ tin giả"
+    : Object.values(classification).some(c => c.khong_nhan) ? "Đồng nhất chủ đề" : "Tỷ lệ tin giả";
+  const RANK = { buong: 0, dau_hieu: 1 };
+  const isKey = c => c.la_echo_chamber || c.trang_thai_cong_dong === "buong" || c.trang_thai_cong_dong === "dau_hieu";
+  const all = Object.entries(classification)
+    .sort((a, b) => ((RANK[a[1].trang_thai_cong_dong] ?? (a[1].la_echo_chamber ? 0 : 2)) - (RANK[b[1].trang_thai_cong_dong] ?? (b[1].la_echo_chamber ? 0 : 2)))
+      || (b[1].so_dieu_kien_dat - a[1].so_dieu_kien_dat) || (b[1].so_thanh_vien - a[1].so_thanh_vien));
+  const key = all.filter(([, c]) => isKey(c));
+  const rest = all.filter(([, c]) => !isKey(c));
+  const collapse = key.length > 0 && !showNormal;
+  const rows = (collapse ? key : all).slice(0, 600);
+  const toggleRow = key.length && rest.length
+    ? `<tr class="row-toggle" onclick="toggleNormalRows()"><td colspan="10">${showNormal ? `▴ <span>Ẩn ${fmtNum(rest.length)} cộng đồng bình thường</span>` : `▾ <span>Hiện ${fmtNum(rest.length)} cộng đồng bình thường</span>`}</td></tr>` : "";
+  body.innerHTML = rows.map(([cid, c]) => {
+    const [tagText, tagClass] = TRANG_THAI_GRAPH[c.trang_thai_cong_dong] || (c.la_echo_chamber ? TRANG_THAI_GRAPH.buong : TRANG_THAI_GRAPH.binh_thuong);
+    const thieu = (c.kiem_tra_dieu_kien || []).filter(g => g.ap_dung && g.dat === false).map(missShort).join(", ");
+    const c5 = c.khong_nhan ? (c.topic_homogeneity === null ? "—" : `${(c.topic_homogeneity*100).toFixed(1).replace(".", UI_DEC)}% (${escapeHtml(c.chu_de_chu_dao)})`) : c.tieu_chi_5 === "dong_nhat_quan_diem" ? `${(c.stance_homogeneity*100).toFixed(1).replace(".", UI_DEC)}% (${escapeHtml(c.nhom_quan_diem_chu_dao)})` : `tin giả ${(c.fake_ratio*100).toFixed(1).replace(".", UI_DEC)}%`;
+    return `<tr class="row-click" tabindex="0" data-key title="Xem trên sơ đồ + luồng thông tin" onclick="openCommunity('${escapeHtml(cid)}', this)">
+      <td class="mono">#${escapeHtml(cid)}</td><td>${c.so_thanh_vien}</td><td><span class="tag ${tagClass}">${tagText}</span></td>
+      <td>${c.so_dieu_kien_dat}/5</td><td class="small-text">${escapeHtml(thieu || "—")}</td>
+      <td class="col-tech">${c.internal_density}</td><td class="col-tech">${c.external_connectivity}</td><td class="col-tech">${c.scc_ratio}</td>
+      <td class="col-tech">${c.betti_1_xap_xi ? "≤ " : ""}${c.betti_1}</td><td class="col-tech">${c5}</td></tr>`;
+  }).join("") + toggleRow || `<tr><td colspan="10" class="muted">Không có cộng đồng phù hợp.</td></tr>`;
+}
+
+const canvas = document.getElementById("graph-canvas");
+const ctx = canvas.getContext("2d");
+const stage = document.getElementById("graph-stage");
+const tooltip = document.getElementById("graph-tooltip");
+
+let G = null;
+let byId = new Map();
+let groupMap = new Map();
+let adj = [];
+let view = { s: 1, tx: 0, ty: 0 };
+let showEdges = true, pinMode = false, pinEcho = true, colorMode = "fake";
+const pinned = new Set();
+let hoverIdx = -1, downIdx = -1, panning = false, lastPt = null, moved = false;
+let drawQueued = false;
+
+let stanceColors = new Map();
+const STANCE_PALETTE = ["#60A5FA","#F87171","#FBBF24","#34D399","#C084FC","#F472B6","#2DD4BF","#FB923C","#A3E635","#E2E8F0"];
+const COMM_PALETTE = ["#38BDF8","#F472B6","#A3E635","#FBBF24","#A78BFA","#2DD4BF","#FB923C","#60A5FA","#E879F9","#4ADE80","#F87171","#FACC15"];
+const NHAN_TEN = { loi: "Lõi buồng", ria: "Rìa buồng", bb: "Bong bóng cá nhân", cb: "Đứng cạnh buồng", ng: "Ngoài buồng", td: "Thiếu dữ liệu" };
+let NHAN_MAU = {};
+let CV = {};
+function loadLabelColors(){
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of Object.keys(NHAN_TEN)) NHAN_MAU[k] = (cs.getPropertyValue("--nhan-" + k) || "#94A3B8").trim();
+  const v = (name, d) => (cs.getPropertyValue("--cv-" + name) || d).trim() || d;
+  CV = { label: v("label", "#CBD5E1"), halo: v("halo", "rgba(6,9,15,0.9)"), dim: v("dim", "rgba(6,9,15,0.74)"),
+         ink: v("ink", "#0A0F16"), ring: v("ring", "#FFFFFF"), pinBg: v("pin-bg", "rgba(10,15,22,0.88)"),
+         edge: v("edge", "148,163,184"), grpEcho: v("grp-echo", "#FF7A45"), grpSig: v("grp-sig", "#FACC15"),
+         grpNone: v("grp-none", "#334155"), grpNorm: v("grp-norm", "#3B4A61"), flowLabel: v("flow-label", "#E2E8F0"),
+         nodeEdge: v("node-edge", "#0B1220"), ghost: v("ghost", "#CBD5E1") };
+}
+loadLabelColors();
+document.addEventListener("themechange", () => { loadLabelColors(); renderLegend && G && renderLegend(); requestDraw(); });
+function nodeColor(n){
+  if (colorMode === "nhan") return NHAN_MAU[n.l] || "#64748B";
+  if (colorMode === "community"){
+    if (n.g === -1 || n.g === null) return "#64748B";
+    const k = Math.abs(String(n.g).split("").reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7));
+    return COMM_PALETTE[k % COMM_PALETTE.length];
+  }
+  if (colorMode === "stance"){
+    if (!n.s) return "#64748B";
+    return stanceColors.get(n.s) || "#CBD5E1";
+  }
+  if (n.f > 0.6) return "#FF4D4F";
+  if (n.f > 0.3) return "#FACC15";
+  return "#22D3A6";
+}
+function nodeRadius(n){ return 3.2 + Math.min(7, Math.sqrt(n.d || 1) * 1.1); }
+
+function resizeCanvas(){
+  const dpr = window.devicePixelRatio || 1;
+  const r = stage.getBoundingClientRect();
+  canvas.width = Math.round(r.width * dpr);
+  canvas.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  requestDraw();
+}
+window.addEventListener("resize", resizeCanvas);
+
+function requestDraw(){
+  if (drawQueued) return;
+  drawQueued = true;
+  requestAnimationFrame(() => { drawQueued = false; draw(); });
+}
+
+const toScreen = (x, y) => [x * view.s + view.tx, y * view.s + view.ty];
+const toWorld = (sx, sy) => [(sx - view.tx) / view.s, (sy - view.ty) / view.s];
+
+function groupStyle(g){
+  if (g.la_echo_chamber) return { stroke: CV.grpEcho, fill: "rgba(255,122,69,0.10)", dash: [], w: 2.5 };
+  if (g.trang_thai === "dau_hieu") return { stroke: CV.grpSig, fill: "rgba(250,204,21,0.06)", dash: [7, 5], w: 1.8 };
+  if (g.id === -1) return { stroke: CV.grpNone, fill: null, dash: [3, 5], w: 1 };
+  return { stroke: CV.grpNorm, fill: `rgba(${CV.edge},0.04)`, dash: [], w: 1 };
+}
+
+function phePct(g){
+  const p = g.phe;
+  if (!p || p.phe === null || p.phe === undefined || p.ty_le === null || p.ty_le === undefined) return "";
+  const name = p.loai_phe === "label" ? (p.phe === "fake" ? "tin giả" : p.phe === "real" ? "tin thật" : p.phe) : p.phe;
+  return ` · ${name} ${Math.round(p.ty_le * 100)}%`;
+}
+function groupLabel(g){
+  if (g.trang_thai === "dau_hieu") return `Cộng đồng #${g.id} · dấu hiệu buồng · ${fmtNum(g.so_thanh_vien || 0)} người`;
+  if (!g.la_echo_chamber) return "#" + g.id;
+  const pl = { tu_nhien: " · tự nhiên", nho_va: " · nhờ vá", tong_hop: " · tổng hợp" }[g.phan_loai_mo_phong] || "";
+  return `Buồng #${g.id}${g.chu_de ? " · " + g.chu_de : ""}${phePct(g)} · ${fmtNum(g.so_thanh_vien || 0)} người (${fmtNum(g.n_loi || 0)} lõi)${pl}`;
+}
+
+function drawPin(x, y, color, label, small){
+  const h = small ? 16 : 22, r = small ? 5 : 7;
+  ctx.save();
+  ctx.translate(x, y - 2);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-r * 1.4, -h * 0.55, -r * 1.2, -h, 0, -h);
+  ctx.bezierCurveTo(r * 1.2, -h, r * 1.4, -h * 0.55, 0, 0);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = CV.ink; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -h * 0.68, r * 0.45, 0, Math.PI * 2); ctx.fillStyle = CV.ink; ctx.fill();
+  if (label){
+    ctx.font = "600 11.5px Inter, sans-serif";
+    const w = ctx.measureText(label).width + 10;
+    ctx.fillStyle = CV.pinBg;
+    ctx.fillRect(-w / 2, -h - 20, w, 17);
+    ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, 0, -h - 11.5);
+  }
+  ctx.restore();
+}
+
+function draw(){
+  const W = stage.clientWidth, H = stage.clientHeight;
+  ctx.clearRect(0, 0, W + 4, H + 4);
+  if (!G) return;
+  const s = view.s;
+
+  for (const g of G.groups){
+    const [x, y] = toScreen(g.x, g.y);
+    const r = g._r * s;
+    if (x + r < 0 || y + r < 0 || x - r > W || y - r > H) continue;
+    const st = groupStyle(g);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (st.fill){ ctx.fillStyle = st.fill; ctx.fill(); }
+    ctx.setLineDash(st.dash); ctx.lineWidth = st.w; ctx.strokeStyle = st.stroke; ctx.stroke(); ctx.setLineDash([]);
+    if (r > 26 && g.id !== -1){
+      ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle = st.stroke; ctx.textAlign = "center";
+      ctx.fillText(groupLabel(g), x, y - r - 5);
+    }
+  }
+
+  if (showEdges && G.edges.length){
+    const alpha = s < 0.35 ? 0.10 : (s < 0.8 ? 0.18 : 0.32);
+    ctx.strokeStyle = `rgba(${CV.edge},${alpha})`;
+    ctx.lineWidth = s > 1.5 ? 1 : 0.6;
+    ctx.beginPath();
+    for (const [i, j, , va] of G.edges){
+      if (showPatch && va) continue;
+      const a = G.nodes[i], b = G.nodes[j];
+      ctx.moveTo(a.x * s + view.tx, a.y * s + view.ty);
+      ctx.lineTo(b.x * s + view.tx, b.y * s + view.ty);
+    }
+    ctx.stroke();
+  }
+  if (showPatch && G.co_canh_va){
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "rgba(251,191,36,0.9)"; ctx.lineWidth = s > 1.5 ? 1.4 : 1;
+    ctx.beginPath();
+    for (const [i, j, , va] of G.edges){
+      if (!va) continue;
+      const a = G.nodes[i], b = G.nodes[j];
+      ctx.moveTo(a.x * s + view.tx, a.y * s + view.ty); ctx.lineTo(b.x * s + view.tx, b.y * s + view.ty);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  const focus = hoverIdx;
+  if (focus >= 0){
+    ctx.strokeStyle = "rgba(56,189,248,0.85)"; ctx.lineWidth = 1.4; ctx.beginPath();
+    const a = G.nodes[focus];
+    for (const j of adj[focus]){
+      const b = G.nodes[j];
+      ctx.moveTo(a.x * s + view.tx, a.y * s + view.ty); ctx.lineTo(b.x * s + view.tx, b.y * s + view.ty);
+    }
+    ctx.stroke();
+  }
+
+  const zoomR = Math.max(0.55, Math.min(1.6, Math.sqrt(s)));
+  const buckets = new Map();
+  G.nodes.forEach((n, i) => {
+    const x = n.x * s + view.tx, y = n.y * s + view.ty;
+    if (x < -20 || y < -20 || x > W + 20 || y > H + 20) return;
+    const c = nodeColor(n);
+    if (!buckets.has(c)) buckets.set(c, []);
+    buckets.get(c).push([x, y, nodeRadius(n) * zoomR, i]);
+  });
+  for (const [c, arr] of buckets){
+    ctx.fillStyle = c; ctx.beginPath();
+    for (const [x, y, r] of arr){ ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); }
+    ctx.fill();
+  }
+  if (G.co_nhan_ca_nhan) drawLabelBorders(buckets);
+  else {
+    ctx.lineWidth = 2; ctx.strokeStyle = CV.grpEcho; ctx.beginPath();
+    for (const arr of buckets.values()) for (const [x, y, r, i] of arr){
+      if (G.nodes[i].e){ ctx.moveTo(x + r + 1.5, y); ctx.arc(x, y, r + 1.5, 0, Math.PI * 2); }
+    }
+    ctx.stroke();
+  }
+  drawFlow(zoomR);
+  if (focus >= 0){
+    const n = G.nodes[focus]; const [x, y] = toScreen(n.x, n.y);
+    ctx.beginPath(); ctx.arc(x, y, nodeRadius(n) * zoomR + 4, 0, Math.PI * 2);
+    ctx.strokeStyle = CV.ring; ctx.lineWidth = 2; ctx.stroke();
+  }
+  if (s > 2.2){
+    ctx.font = "10.5px Inter, sans-serif"; ctx.fillStyle = CV.label; ctx.textAlign = "left";
+    for (const arr of buckets.values()) for (const [x, y, r, i] of arr){
+      if (flowHl && flowHl.roles.has(i)) continue;
+      ctx.fillText(G.nodes[i].id, x + r + 3, y + 3);
+    }
+  }
+
+  const pinsToDraw = [];
+  if (pinEcho) for (const g of G.groups) if (g.la_echo_chamber) pinsToDraw.push({ x: g.x, y: g.y, color: CV.grpEcho, label: "Buồng #" + g.id });
+  if (pinSignal) for (const g of G.groups) if (g.trang_thai === "dau_hieu") pinsToDraw.push({ x: g.x, y: g.y, color: CV.grpSig, label: "Cộng đồng #" + g.id + " · dấu hiệu" });
+  for (const i of pinned){ const n = G.nodes[i]; pinsToDraw.push({ x: n.x, y: n.y, color: "#38BDF8", label: n.id }); }
+  for (const p of pinsToDraw){
+    let [x, y] = toScreen(p.x, p.y);
+    const off = x < 0 || y < 0 || x > W || y > H;
+    if (off){ x = Math.max(16, Math.min(W - 16, x)); y = Math.max(40, Math.min(H - 8, y)); }
+    drawPin(x, y, p.color, (s < 2.2 || pinned.size < 30) ? p.label : null, off);
+  }
+  document.getElementById("zoom-label").textContent = Math.round(s * 100) + "%";
+}
+
+function drawLabelBorders(buckets){
+  const styles = { loi: [3, [], 1.8], ria: [1.8, [3, 3], 1.5], bb: [1.4, [], 4], cb: [1, [], 1.2] };
+  for (const [lab, [w, dash, off]] of Object.entries(styles)){
+    ctx.lineWidth = w; ctx.setLineDash(dash); ctx.strokeStyle = NHAN_MAU[lab]; ctx.beginPath();
+    for (const arr of buckets.values()) for (const [x, y, r, i] of arr){
+      if (G.nodes[i].l === lab){ ctx.moveTo(x + r + off, y); ctx.arc(x, y, r + off, 0, Math.PI * 2); }
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+}
+
+let flowHl = null;
+const LOAI_TIN_MAU = { fake: "#F87171", real: "#4ADE80", khac: "#A78BFA" };
+const LOAI_TIN_TEN = { fake: "Tin giả", real: "Tin thật", khac: "Tin khác / hỗn hợp" };
+const VONG_MAU = "#22D3EE";
+const VAI_TRO_MAU = { nguon: "#F472B6", phat_tan: "#FB923C", trung_gian: "#FACC15", chi_nhan: "#7DD3FC", khong_luong: "#64748B" };
+const VAI_TRO_TEN = { nguon: "Nguồn — chỉ phát tán", phat_tan: "Chỉ phát tán", trung_gian: "Vừa phát tán vừa nhận",
+  chi_nhan: "Chỉ nhận (không chiều ngược lại)", khong_luong: "Không có luồng" };
+const LOAI_CODE = ["real", "fake", "khac"];
+
+function drawArrow(x1, y1, x2, y2, color, w, pad = 0, off = 0){
+  let ang = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1);
+  if (len < 4 + pad) return;
+  if (off){
+    const ox = -Math.sin(ang) * off, oy = Math.cos(ang) * off;
+    x1 += ox; y1 += oy; x2 += ox; y2 += oy;
+  }
+  const hs = 5 + w * 1.6;
+  const tx = x2 - Math.cos(ang) * pad, ty = y2 - Math.sin(ang) * pad;
+  const ex = tx - Math.cos(ang) * hs, ey = ty - Math.sin(ang) * hs;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx, ty);
+  ctx.lineTo(tx - Math.cos(ang - 0.45) * hs, ty - Math.sin(ang - 0.45) * hs);
+  ctx.lineTo(tx - Math.cos(ang + 0.45) * hs, ty - Math.sin(ang + 0.45) * hs); ctx.closePath(); ctx.fill();
+}
+
+let edgeLoai = null;
+function loaiOf(a, b){
+  if (!edgeLoai){
+    edgeLoai = new Map();
+    for (const e of G.edges) edgeLoai.set(e[0] + "," + e[1], LOAI_CODE[e[4]] || "khac");
+  }
+  return edgeLoai.get(b + "," + a) || edgeLoai.get(a + "," + b) || "khac";
+}
+
+function drawFlow(zoomR){
+  if (!flowHl) return;
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const rad = i => Math.max(4, nodeRadius(G.nodes[i]) * zoomR + 2);
+  const scr = i => toScreen(G.nodes[i].x, G.nodes[i].y);
+  ctx.save();
+  ctx.fillStyle = CV.dim;
+  ctx.fillRect(0, 0, W + 4, H + 4);
+  const thin = flowHl.edges.length > 600;
+  ctx.globalAlpha = thin ? 0.75 : 0.95;
+  for (const [i, j, loai, hai] of flowHl.edges){
+    const [x1, y1] = scr(i), [x2, y2] = scr(j);
+    drawArrow(x1, y1, x2, y2, LOAI_TIN_MAU[loai] || LOAI_TIN_MAU.khac, thin ? 1.3 : 2.2, rad(j) + 1, hai ? 3 : 0);
+  }
+  ctx.globalAlpha = 1;
+  ctx.shadowColor = VONG_MAU; ctx.shadowBlur = 14;
+  for (const cyc of flowHl.cycles){
+    for (let k = 0; k < cyc.length; k++){
+      const i = cyc[k], j = cyc[(k + 1) % cyc.length];
+      if (i === j) continue;
+      const [x1, y1] = scr(i), [x2, y2] = scr(j);
+      drawArrow(x1, y1, x2, y2, VONG_MAU, 3.4, rad(j) + 2);
+    }
+  }
+  ctx.shadowBlur = 0;
+  for (const [i, vt] of flowHl.roles){
+    const [x, y] = scr(i), r = rad(i);
+    const col = VAI_TRO_MAU[vt] || VAI_TRO_MAU.khong_luong;
+    ctx.shadowColor = col; ctx.shadowBlur = vt === "khong_luong" ? 0 : 12;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+    ctx.shadowBlur = 0; ctx.lineWidth = 1.5; ctx.strokeStyle = CV.nodeEdge; ctx.stroke();
+    if (flowHl.sources.has(i)){
+      ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.lineWidth = 2.5; ctx.strokeStyle = VAI_TRO_MAU.nguon; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, r + 8, 0, Math.PI * 2); ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    if (i === flowHl.focus){ ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = CV.ring; ctx.stroke(); }
+  }
+  const all = flowHl.roles.size <= 40 || view.s > 1.8;
+  ctx.font = "600 11px Inter, sans-serif"; ctx.textAlign = "left";
+  for (const [i] of flowHl.roles){
+    const src = flowHl.sources.has(i), foc = i === flowHl.focus;
+    if (!all && !src && !foc) continue;
+    const [x, y] = scr(i), r = rad(i);
+    const t = G.nodes[i].id + (src ? " · nguồn tin" : "") + (foc ? " · đang xem" : "");
+    ctx.lineWidth = 3; ctx.strokeStyle = CV.halo; ctx.strokeText(t, x + r + 9, y + 4);
+    ctx.fillStyle = src ? VAI_TRO_MAU.nguon : (foc ? CV.ring : CV.flowLabel); ctx.fillText(t, x + r + 9, y + 4);
+  }
+  ctx.restore();
+}
+
+let flowBarMin = false;
+try { flowBarMin = localStorage.getItem("flow_bar_min") === "1"; } catch(e) {}
+function toggleFlowBar(){
+  flowBarMin = !flowBarMin;
+  try { localStorage.setItem("flow_bar_min", flowBarMin ? "1" : "0"); } catch(e) {}
+  renderFlowBar();
+}
+function renderFlowBar(){
+  const bar = document.getElementById("flow-bar");
+  if (!flowHl){ bar.style.display = "none"; bar.innerHTML = ""; return; }
+  const dem = (m, k) => m[k] || 0;
+  const chip = (c, t, n, ring) => `<span class="fl-chip"><span class="fl-dot" style="${ring ? `border:2.5px solid ${c};` : `background:${c};`}"></span>${t}${n === null || n === undefined ? "" : ` <b>${fmtNum(n)}</b>`}</span>`;
+  const line = (c, t, n) => `<span class="fl-chip"><span class="fl-line" style="background:${c};"></span>${t}${n === null || n === undefined ? "" : ` <b>${fmtNum(n)}</b>`}</span>`;
+  const dt = flowHl.demTin, dv = flowHl.demVaiTro;
+  bar.style.display = "block";
+  bar.classList.toggle("min", flowBarMin);
+  const head = `<div class="fl-head"><b title="Mũi tên = chiều thông tin chảy (từ người có nội dung → người nhận)">${escapeHtml(flowHl.tieu_de)}</b>
+      <span class="fl-btns"><button type="button" class="tb-btn" onclick="toggleFlowBar()" title="${flowBarMin ? "Mở rộng chú giải" : "Thu nhỏ chú giải"}">${flowBarMin ? "▴" : "▾"}</button>
+      <button type="button" class="tb-btn" onclick="clearFlow()" title="Ẩn luồng">✕</button></span></div>`;
+  if (flowBarMin){
+    bar.innerHTML = head + `<div class="fl-row">${line(LOAI_TIN_MAU.fake, "Giả", dem(dt, "fake"))}${line(LOAI_TIN_MAU.real, "Thật", dem(dt, "real"))}${line(LOAI_TIN_MAU.khac, "Khác", dem(dt, "khac"))}${flowHl.cycles.length ? line(VONG_MAU, "Vòng", flowHl.cycles.length) : ""}</div>`;
+    return;
+  }
+  bar.innerHTML = head + `
+    <div class="fl-row"><span class="fl-lbl">Loại tin</span>
+      ${line(LOAI_TIN_MAU.fake, "Tin giả", dem(dt, "fake"))}${line(LOAI_TIN_MAU.real, "Tin thật", dem(dt, "real"))}${line(LOAI_TIN_MAU.khac, "Tin khác / hỗn hợp", dem(dt, "khac"))}
+      ${flowHl.cycles.length || flowHl.laBuong ? line(VONG_MAU, flowHl.laBuong ? "Vòng khép kín của buồng" : "Vòng khép kín", flowHl.cycles.length) : ""}</div>
+    <div class="fl-row"><span class="fl-lbl">Vai trò</span>
+      ${chip(VAI_TRO_MAU.nguon, "Khởi phát tin (nguồn tin ban đầu)", flowHl.sources.size, true)}
+      ${Object.keys(VAI_TRO_TEN).filter(k => dem(dv, k)).map(k => chip(VAI_TRO_MAU[k], VAI_TRO_TEN[k], dv[k])).join("")}</div>
+    ${flowHl.cau ? `<div class="fl-note">${escapeHtml(flowHl.cau)}</div>` : ""}
+    ${flowHl.thieu ? `<div class="fl-note muted">${escapeHtml(flowHl.thieu)}</div>` : ""}`;
+}
+
+function setFlow(f){
+  flowHl = f;
+  renderFlowBar();
+  if (f && f.roles.size) fitToNodes(new Set(f.roles.keys()));
+  requestDraw();
+  stage.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+const flowIdx = c => byId.get(String(c).toUpperCase());
+
+async function showFlow(i, btn){
+  const n = G.nodes[i];
+  const note = btn || document.getElementById("graph-sample-note");
+  try{
+    const r = await apiGet("/api/user_flow?node=" + encodeURIComponent(n.id));
+    const L = r.luong;
+    const roles = new Map(), sources = new Set(), edges = [], cycles = [], seen = new Set();
+    const missing = new Set();
+    const dt = {};
+    const addEdge = (a, b) => {
+      const k = a + ">" + b;
+      if (seen.has(k)) return;
+      seen.add(k);
+      const loai = loaiOf(a, b); dt[loai] = (dt[loai] || 0) + 1;
+      edges.push([a, b, loai, false]);
+    };
+    for (const d of L.duong_vao || []){
+      if (!d.chuoi_thong_tin) continue;
+      const ch = d.chuoi_thong_tin.map(x => x.hien_thi);
+      ch.forEach((c, k) => {
+        const j = flowIdx(c);
+        if (j === undefined){ missing.add(c); return; }
+        if (k === 0){ sources.add(j); roles.set(j, "nguon"); }
+        else if (!roles.has(j)) roles.set(j, k === ch.length - 1 ? "chi_nhan" : "trung_gian");
+      });
+      for (let k = 0; k + 1 < ch.length; k++){
+        const a = flowIdx(ch[k]), b = flowIdx(ch[k + 1]);
+        if (a !== undefined && b !== undefined) addEdge(a, b);
+      }
+    }
+    for (const v of L.vong_qua_u || []){
+      const ch = (v.chuoi_thong_tin || []).map(flowIdx);
+      if (ch.some(x => x === undefined)){ (v.chuoi_thong_tin || []).forEach(c => { if (flowIdx(c) === undefined) missing.add(c); }); continue; }
+      const cyc = ch[0] === ch[ch.length - 1] ? ch.slice(0, -1) : ch;
+      cycles.push(cyc);
+      cyc.forEach(j => { if (!roles.has(j) || roles.get(j) === "chi_nhan") roles.set(j, "trung_gian"); });
+    }
+    if (!roles.has(i)) roles.set(i, cycles.length ? "trung_gian" : "chi_nhan");
+    const dv = {};
+    for (const vt of roles.values()) dv[vt] = (dv[vt] || 0) + 1;
+    const nVao = (L.duong_vao || []).filter(d => d.chuoi_thong_tin).length;
+    setFlow({ tieu_de: `Luồng thông tin tới ${n.id}`, edges, cycles, roles, sources, focus: i, demTin: dt, demVaiTro: dv,
+      laBuong: cycles.length > 0,
+      cau: `${nVao} đường vào từ nguồn tin ban đầu · ${cycles.length} vòng khép kín đi qua ${n.id}` +
+        (cycles.length ? " (thông tin quay lại chính người đã phát tán)." : "."),
+      thieu: missing.size ? `${missing.size} người trong luồng không nằm trong phần sơ đồ đang hiển thị.` : "" });
+    if (!edges.length && !cycles.length)
+      showNotice(note, missing.size ? `${missing.size} nút của luồng không nằm trong sơ đồ đang hiển thị.` : "Không tìm thấy đường vào hay vòng nào qua người này.", "warn");
+  }catch(e){ showNotice(note, e.message, "err"); }
+}
+
+async function showCommunityFlow(cid, btn){
+  const note = btn || document.getElementById("graph-sample-note");
+  try{
+    const r = await apiGet("/api/community_flow?id=" + encodeURIComponent(cid));
+    const roles = new Map(), sources = new Set(), edges = [], cycles = [];
+    let missing = 0;
+    for (const nd of r.nut || []){
+      const j = flowIdx(nd.ma);
+      if (j === undefined){ missing++; continue; }
+      roles.set(j, nd.vai_tro);
+    }
+    for (const s of r.nguon_ban_dau || []){ const j = flowIdx(s.ma); if (j !== undefined) sources.add(j); }
+    for (const e of r.canh || []){
+      const a = flowIdx(e.tu), b = flowIdx(e.den);
+      if (a !== undefined && b !== undefined) edges.push([a, b, e.loai_tin, e.hai_chieu]);
+    }
+    for (const c of r.vong_khep_kin || []){
+      const cyc = c.map(flowIdx);
+      if (!cyc.some(x => x === undefined)) cycles.push(cyc);
+    }
+    const [tagText] = TRANG_THAI_GRAPH[r.trang_thai_cong_dong] || [""];
+    setFlow({ tieu_de: `Luồng thông tin · cộng đồng #${r.community_id}${tagText ? " · " + tagText : ""}`,
+      edges, cycles, roles, sources, focus: null, demTin: r.dem_loai_tin || {}, demVaiTro: r.dem_vai_tro || {},
+      laBuong: ["buong", "dau_hieu"].includes(r.trang_thai_cong_dong), cau: r.cau,
+      thieu: [missing ? `${missing}/${r.so_thanh_vien} thành viên không nằm trong phần sơ đồ đang hiển thị.` : "",
+              r.bi_cat_canh ? `Chỉ vẽ ${fmtNum((r.canh || []).length)} cạnh mạnh nhất.` : ""].filter(Boolean).join(" ") });
+    if (!roles.size) showNotice(note, "Thành viên cộng đồng này không nằm trong phần sơ đồ đang hiển thị.", "warn");
+  }catch(e){ showNotice(note, e.message, "err"); }
+}
+
+function clearFlow(){ flowHl = null; renderFlowBar(); requestDraw(); }
+
+function fitView(pad = 30){
+  if (!G || !G.nodes.length) return;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const g of G.groups){ minX = Math.min(minX, g.x - g._r); maxX = Math.max(maxX, g.x + g._r); minY = Math.min(minY, g.y - g._r); maxY = Math.max(maxY, g.y + g._r); }
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const s = Math.min((W - pad * 2) / Math.max(1, maxX - minX), (H - pad * 2 - 30) / Math.max(1, maxY - minY));
+  view.s = Math.max(0.05, Math.min(4, s));
+  view.tx = W / 2 - (minX + maxX) / 2 * view.s;
+  view.ty = H / 2 + 15 - (minY + maxY) / 2 * view.s;
+  requestDraw();
+}
+
+function giuTrongKhung(){
+  if (!G || !G.groups.length) return;
+  if (!G._khung){
+    const k = G._khung = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    for (const g of G.groups){ k.x0 = Math.min(k.x0, g.x - g._r); k.x1 = Math.max(k.x1, g.x + g._r); k.y0 = Math.min(k.y0, g.y - g._r); k.y1 = Math.max(k.y1, g.y + g._r); }
+  }
+  const k = G._khung, W = stage.clientWidth, H = stage.clientHeight;
+  const [cx, cy] = toWorld(W / 2, H / 2);
+  view.tx = W / 2 - Math.max(k.x0, Math.min(k.x1, cx)) * view.s;
+  view.ty = H / 2 - Math.max(k.y0, Math.min(k.y1, cy)) * view.s;
+}
+
+function zoomAt(factor, sx, sy){
+  const ns = Math.max(0.03, Math.min(12, view.s * factor));
+  const [wx, wy] = toWorld(sx, sy);
+  view.s = ns; view.tx = sx - wx * ns; view.ty = sy - wy * ns;
+  giuTrongKhung();
+  requestDraw();
+}
+function zoomBy(f){ zoomAt(f, stage.clientWidth / 2, stage.clientHeight / 2); }
+
+function hitNode(sx, sy){
+  if (!G) return -1;
+  const [wx, wy] = toWorld(sx, sy);
+  const zoomR = Math.max(0.55, Math.min(1.6, Math.sqrt(view.s)));
+  let best = -1, bestD = Infinity;
+  for (let i = 0; i < G.nodes.length; i++){
+    const n = G.nodes[i];
+    const d = Math.hypot(n.x - wx, n.y - wy) * view.s;
+    const r = nodeRadius(n) * zoomR + 3;
+    if (d < r && d < bestD){ best = i; bestD = d; }
+  }
+  return best;
+}
+
+function evtPt(e){ const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+
+const ngon = new Map();
+let chamDau = null, chum = null;
+function tamHaiNgon(){
+  const [a, b] = [...ngon.values()];
+  return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])) };
+}
+canvas.addEventListener("touchmove", (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+function chamXuong(e){
+  const pt = evtPt(e);
+  ngon.set(e.pointerId, pt);
+  if (ngon.size === 1){ chamDau = pt; moved = false; downIdx = pinMode ? -1 : hitNode(...pt); }
+  else { moved = true; downIdx = -1; chum = ngon.size === 2 ? tamHaiNgon() : null; }
+}
+function chamDi(e){
+  if (!ngon.has(e.pointerId)) return;
+  const pt = evtPt(e);
+  ngon.set(e.pointerId, pt);
+  if (ngon.size === 1 && Math.hypot(pt[0] - chamDau[0], pt[1] - chamDau[1]) > 8) moved = true;
+  if (ngon.size !== 2 || !chum) return;
+  const t = tamHaiNgon();
+  view.tx += t.x - chum.x; view.ty += t.y - chum.y;
+  zoomAt(t.d / chum.d, t.x, t.y);
+  chum = t;
+}
+function chamNhac(e){
+  ngon.delete(e.pointerId);
+  chum = ngon.size === 2 ? tamHaiNgon() : null;
+}
+canvas.addEventListener("pointercancel", (e) => {
+  chamNhac(e);
+  moved = true; downIdx = -1; panning = false;
+  canvas.classList.remove("dragging");
+});
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (!G) return;
+  if (e.pointerType === "touch"){ chamXuong(e); return; }
+  canvas.setPointerCapture(e.pointerId);
+  const [sx, sy] = evtPt(e);
+  lastPt = [sx, sy]; moved = false;
+  const i = hitNode(sx, sy);
+  downIdx = pinMode ? -1 : i;
+  panning = true; canvas.classList.add("dragging");
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (!G) return;
+  if (e.pointerType === "touch"){ chamDi(e); return; }
+  const [sx, sy] = evtPt(e);
+  if (panning){
+    const dx = sx - lastPt[0], dy = sy - lastPt[1];
+    if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+    if (!moved) return;
+    view.tx += dx; view.ty += dy;
+    giuTrongKhung();
+    lastPt = [sx, sy];
+    tooltip.style.display = "none";
+    requestDraw();
+    return;
+  }
+  const i = hitNode(sx, sy);
+  if (i !== hoverIdx){ hoverIdx = i; requestDraw(); }
+  canvas.classList.toggle("on-node", i >= 0);
+  if (i >= 0){
+    const n = G.nodes[i];
+    const grp = groupMap.get(String(n.g));
+    const topic = G.chu_de_ds && n.t >= 0 ? G.chu_de_ds[n.t] : null;
+    tooltip.innerHTML = `<b>${escapeHtml(n.id)}</b>${n.l ? ` · <span style="color:${NHAN_MAU[n.l]};">${NHAN_TEN[n.l]}</span>` : ""}<br>Cộng đồng: ${n.g === -1 ? "—" : "#" + escapeHtml(n.g)}${grp && grp.la_echo_chamber ? ' <span style="color:var(--accent);">(buồng)</span>' : ""}${topic ? "<br>Chủ đề chính: " + escapeHtml(topic) : ""}<br>Tiếp xúc tin giả: ${(n.f * 100).toFixed(0).replace(".", UI_DEC)}%<br>Bậc: ${n.d}${n.s ? "<br>Quan điểm: " + escapeHtml(n.s) : ""}`;
+    tooltip.style.display = "block";
+    tooltip.style.left = Math.min(sx + 14, stage.clientWidth - 250) + "px";
+    tooltip.style.top = Math.min(sy + 14, stage.clientHeight - 110) + "px";
+  } else tooltip.style.display = "none";
+});
+canvas.addEventListener("pointerup", (e) => {
+  if (e.pointerType === "touch"){ chamNhac(e); if (ngon.size) return; }
+  canvas.classList.remove("dragging");
+  const [sx, sy] = evtPt(e);
+  if (pinMode && !moved){
+    const i = hitNode(sx, sy);
+    if (i >= 0){ pinned.has(i) ? pinned.delete(i) : pinned.add(i); renderPins(); requestDraw(); }
+  } else if (downIdx >= 0 && !moved){
+    selectNodeInfo(downIdx);
+  }
+  downIdx = -1; panning = false;
+  requestDraw();
+});
+
+canvas.addEventListener("pointerleave", () => { hoverIdx = -1; tooltip.style.display = "none"; requestDraw(); });
+canvas.addEventListener("wheel", (e) => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  e.preventDefault();
+  const [sx, sy] = evtPt(e);
+  zoomAt(Math.exp(-e.deltaY * 0.0022), sx, sy);
+}, { passive: false });
+canvas.addEventListener("dblclick", (e) => { const [sx, sy] = evtPt(e); zoomAt(1.6, sx, sy); });
+
+function togglePinMode(){ pinMode = !pinMode; document.getElementById("tb-pin").classList.toggle("active", pinMode); }
+let pinSignal = false;
+function togglePinSignal(){ pinSignal = !pinSignal; document.getElementById("tb-pinsig").classList.toggle("active", pinSignal); requestDraw(); }
+function togglePinEcho(){ pinEcho = !pinEcho; document.getElementById("tb-pinecho").classList.toggle("active", pinEcho); requestDraw(); }
+let showPatch = false;
+function togglePatchEdges(){ showPatch = !showPatch; document.getElementById("tb-va").classList.toggle("active", showPatch); requestDraw(); }
+function toggleEdges(){ showEdges = !showEdges; document.getElementById("tb-edges").classList.toggle("active", showEdges); requestDraw(); }
+function setColorMode(m){ colorMode = m; renderLegend(); requestDraw(); }
+function clearPins(){ pinned.clear(); renderPins(); requestDraw(); }
+
+function renderPins(){
+  document.getElementById("pin-count").textContent = pinned.size;
+  document.getElementById("pin-card").style.display = pinned.size ? "" : "none";
+  const box = document.getElementById("pin-list");
+  if (!pinned.size){ box.innerHTML = `<span class="muted small-text">Bật “Ghim” rồi bấm vào nút trên sơ đồ.</span>`; return; }
+  box.innerHTML = [...pinned].map(i => {
+    const n = G.nodes[i];
+    return `<div class="pin-item" onclick="centerOn(${i})"><span><svg class="ico-w" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg> <b>${escapeHtml(n.id)}</b> <span class="muted">#${escapeHtml(n.g)}</span></span><span class="muted" onclick="event.stopPropagation();pinned.delete(${i});renderPins();requestDraw();">✕</span></div>`;
+  }).join("");
+}
+
+function centerOn(i, scale){
+  const n = G.nodes[i];
+  if (scale) view.s = scale;
+  view.tx = stage.clientWidth / 2 - n.x * view.s;
+  view.ty = stage.clientHeight / 2 - n.y * view.s;
+  hoverIdx = i; requestDraw();
+}
+
+function focusCommunityGroup(cid){
+  const g = groupMap.get(String(cid));
+  stage.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (!g){ toast(`Cộng đồng #${cid} không nằm trong phần sơ đồ đang hiển thị.`, "warn"); return; }
+  const W = stage.clientWidth, H = stage.clientHeight;
+  view.s = Math.max(0.2, Math.min(5, Math.min(W, H) / (g._r * 2.6)));
+  view.tx = W / 2 - g.x * view.s; view.ty = H / 2 - g.y * view.s;
+  requestDraw();
+}
+
+function searchNode(){
+  const q = document.getElementById("graph-search").value.trim().toUpperCase();
+  if (!q || !G) return;
+  const i = byId.get(q);
+  const btn = document.querySelector(".graph-search .tb-btn");
+  if (i === undefined){ showNotice(document.getElementById("graph-sample-note"), `Không thấy '${q}' trong phần sơ đồ đang hiển thị.`, "warn"); return; }
+  pinned.add(i); renderPins(); centerOn(i, Math.max(view.s, 2));
+}
+
+function renderLegend(){
+  const box = document.getElementById("legend-box");
+  let items;
+  if (colorMode === "nhan") items = Object.entries(NHAN_TEN).map(([k, t]) => [NHAN_MAU[k],
+    labelCounts && labelCounts[k] !== undefined ? `<span class="lg-name">${t}</span><b class="lg-n">${fmtNum(labelCounts[k])}</b>` : t]);
+  else if (colorMode === "stance") items = [...[...stanceColors.entries()].map(([v, c]) => [c, escapeHtml(v)]), [CV.ghost, "Quan điểm khác"], ["#64748B", "Không có nhãn"]];
+  else if (colorMode === "community") items = [["#38BDF8","Mỗi cộng đồng 1 màu"],["#64748B","Không thuộc cộng đồng"]];
+  else items = [["#22D3A6","Ít tiếp xúc tin giả"],["#FACC15","Trung bình"],["#FF4D4F","Tiếp xúc tin giả cao"]];
+  box.innerHTML = items.map(([c, t]) => `<span><span class="dot" style="background:${c};"></span>${t}</span>`).join("") +
+    (G && G.co_nhan_ca_nhan ? "" : `<span><span class="dot" style="border:2.5px solid ${CV.grpEcho};"></span>Thuộc buồng âm vang</span>`) + `
+     <span><span class="dot" style="border:2px dashed ${CV.grpSig};"></span>Cộng đồng có dấu hiệu buồng</span>
+     <span><svg class="ico-w" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg> Nút / buồng đã ghim</span>
+     <span><span style="color:var(--info);width:12px;text-align:center;">➝</span> Chiều thông tin chảy</span>`;
+}
+
+async function loadGraph(){
+  const data = await apiGet("/api/graph_json");
+  G = data;
+  document.getElementById("tb-va").style.display = G.co_canh_va ? "" : "none";
+  byId = new Map(); adj = G.nodes.map(() => []); groupMap = new Map();
+  G.nodes.forEach((n, i) => byId.set(String(n.id).toUpperCase(), i));
+  G.edges.forEach(([i, j]) => { adj[i].push(j); adj[j].push(i); });
+  G.groups.forEach(g => { g._r = g.r; groupMap.set(String(g.id), g); });
+  const freq = new Map();
+  G.nodes.forEach(n => { if (n.s) freq.set(n.s, (freq.get(n.s) || 0) + 1); });
+  stanceColors = new Map([...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, STANCE_PALETTE.length).map(([v], i) => [v, STANCE_PALETTE[i]]));
+  pinned.clear(); renderPins(); flowHl = null; edgeLoai = null; renderFlowBar();
+  document.getElementById("node-card").style.display = "none";
+  document.getElementById("color-mode").value = data.co_nhan_ca_nhan ? "nhan" : (data.co_quan_diem ? "stance" : "fake");
+  document.getElementById("opt-fake").hidden = document.getElementById("opt-fake").disabled = document.documentElement.dataset.nhan === "0";
+  renderLabelLegend(data);
+  colorMode = document.getElementById("color-mode").value;
+  renderLegend();
+  document.getElementById("graph-sample-note").textContent = data.truncated
+    ? `Hiển thị ${fmtNum(data.so_nut_hien_thi)} / ${fmtNum(data.tong_so_nut)} nút (ưu tiên buồng và nút bậc cao). Số liệu bảng tính trên toàn bộ đồ thị.`
+    : "";
+  resizeCanvas();
+  fitView();
+}
+
+function renderLabelLegend(){ }
+
+const FLOW_ICON = `<svg class="ico-w" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M7.2 6h9.2M17.6 7.8l-4.6 9.4M10.9 17.1 6.3 7.9"/><path d="m14.6 4 2 2-2 2"/></svg>`;
+
+function selectNodeInfo(i){
+  const n = G.nodes[i];
+  const card = document.getElementById("node-card");
+  card.style.display = "block";
+  card.innerHTML = `<div class="card-title" style="font-size:14px;">${escapeHtml(n.id)}</div>
+    <dl class="kv">${n.l ? `<dt>Nhãn</dt><dd><span class="lbl-dot l-${n.l}"></span> ${NHAN_TEN[n.l]}</dd>` : ""}
+    <dt>Cộng đồng</dt><dd>${n.g === -1 ? "—" : "#" + escapeHtml(n.g)}</dd>
+    <dt class="can-nhan">Tin giả</dt><dd class="can-nhan">${(n.f * 100).toFixed(1).replace(".", UI_DEC)}%</dd><dt>Bậc</dt><dd>${n.d}</dd>
+    ${n.s ? `<dt>Quan điểm</dt><dd>${escapeHtml(n.s)}</dd>` : ""}</dl>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn ghost small" onclick="pinned.add(${i});renderPins();requestDraw();"><svg class="ico-w" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg> Ghim</button>
+    <a class="btn ghost small" href="/analyze?handle=${encodeURIComponent(n.id)}">Phân tích</a></div>
+    <div class="flow-actions">
+      ${G.co_nhan_ca_nhan ? `<button class="btn info flow-main" onclick="showFlow(${i}, this)">${FLOW_ICON} Hiện luồng thông tin của ${escapeHtml(n.id)}</button>` : ""}
+      ${n.g !== -1 ? `<button class="btn ${G.co_nhan_ca_nhan ? "secondary" : "info"} flow-main" onclick="showCommunityFlow('${escapeHtml(n.g)}', this)">${FLOW_ICON} Luồng cả cộng đồng #${escapeHtml(n.g)}</button>` : ""}
+      ${flowHl ? `<button class="btn ghost small" onclick="clearFlow()">✕ Ẩn luồng</button>` : ""}
+    </div>
+    <div class="topic-exp" id="topic-exp"></div>`;
+  loadTopicExposure(i);
+}
+
+async function loadTopicExposure(i){
+  const n = G.nodes[i];
+  const box = document.getElementById("topic-exp");
+  if (!box || !G.co_nhan_ca_nhan) return;
+  box.innerHTML = `<div class="muted small-text"><span class="pp-spin"></span> Đang tải chủ đề…</div>`;
+  try{
+    const r = await apiGet("/api/user_flow?node=" + encodeURIComponent(n.id));
+    if (document.getElementById("topic-exp") !== box) return;
+    const hs = r.ho_so || {};
+    const ds = (hs.chu_de || []).slice(0, 5);
+    const trongBuong = !!n.e;
+    const rows = ds.length ? ds.map(t => `<div class="te-row"><span class="te-name" title="${escapeHtml(t.ten)}">${escapeHtml(t.ten)}</span><span class="te-pct">${Math.round(t.ty_le * 100)}%</span><span class="te-bar"><i style="width:${Math.round(t.ty_le * 100)}%"></i></span></div>`).join("")
+      : `<div class="muted">Chưa đủ dữ liệu chủ đề cho người này.</div>`;
+    let extra = "";
+    if (trongBuong){
+      const cl = hs.co_lap || {};
+      const pc = v => v === null || v === undefined ? "—" : Math.round(v * 100) + "%";
+      extra = `<div style="margin-top:8px;"><b>Đang ở trong buồng âm vang</b> (${escapeHtml(NHAN_TEN[n.l] || "—")}).</div>
+        <dl class="kv" style="margin-top:4px;"><dt>Tách khỏi cộng đồng khác</dt><dd>${pc(cl.cong_dong_khac)}</dd>
+        <dt>Tách khỏi tin trái chiều</dt><dd>${pc(cl.tin_trai_chieu)}</dd><dt>Tách khỏi chủ đề khác</dt><dd>${pc(cl.chu_de_khac)}</dd></dl>
+        ${r.tom_tat && r.tom_tat.van_ban ? `<div class="small-text dim">${escapeHtml(r.tom_tat.van_ban)}</div>` : ""}`;
+    } else {
+      extra = `<div class="small-text dim" style="margin-top:8px;">Người này không thuộc buồng âm vang.</div>`;
+    }
+    box.innerHTML = `<div><b>Chủ đề đang tiếp xúc</b> <span class="small-text dim">(${fmtNum(hs.n_tuong_tac)} tương tác)</span></div>${rows}${extra}`;
+  }catch(e){
+    if (document.getElementById("topic-exp") === box) box.innerHTML = `<div class="muted small-text">Chưa có hồ sơ chủ đề: ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function fitToNodes(idxs){
+  const pts = [...idxs].map(i => G.nodes[i]);
+  if (!pts.length) return;
+  const xs = pts.map(n => n.x), ys = pts.map(n => n.y);
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const w = Math.max(40, Math.max(...xs) - Math.min(...xs)), h = Math.max(40, Math.max(...ys) - Math.min(...ys));
+  view.s = Math.max(0.2, Math.min(4, Math.min(W / (w * 1.4), H / (h * 1.4))));
+  view.tx = W / 2 - (Math.min(...xs) + w / 2) * view.s;
+  view.ty = H / 2 - (Math.min(...ys) + h / 2) * view.s;
+}
+
+function applyUrlFocus(){
+  const p = new URLSearchParams(location.search);
+  if (p.get("nhom") && G) focusCommunityGroup(p.get("nhom"));
+  const f = (p.get("focus") || "").toUpperCase();
+  if (!f || !G) return;
+  const i = byId.get(f);
+  stage.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (i === undefined){
+    showNotice(document.getElementById("graph-sample-note"), `'${f}' không nằm trong phần sơ đồ đang hiển thị (sơ đồ chỉ hiện tối đa 2.000 nút).`, "warn");
+    return;
+  }
+  pinned.add(i); renderPins(); centerOn(i, Math.max(view.s, 2));
+  selectNodeInfo(i);
+  if (p.get("flow")) showFlow(i, null);
+}
+
+(async function restore(){
+  loadEchoParams();
+  const job = await latestJob("pipeline");
+  if (job && job.trang_thai === "running"){
+    try{ await trackPipeline(job.job_id, document.getElementById("btn-run-pipeline")); }catch(e){ toast(e.message, "err", document.getElementById("btn-run-pipeline")); }
+    return;
+  }
+  if (job && job.trang_thai !== "running") renderJobPanel(document.getElementById("pipeline-progress"), job, { done: "Phân tích xong", error: "Phân tích gặp lỗi", cancelled: "Đã hủy phân tích" });
+  try{
+    const s = await apiGet("/api/pipeline_summary");
+    if (s.tom_tat && s.classification){
+      await applyPipelineResult({ ...s.tom_tat, classification: s.classification });
+      applyUrlFocus();
+    }
+  }catch(e){ console.warn(e); }
+})();
+</script>
+{% endblock %}

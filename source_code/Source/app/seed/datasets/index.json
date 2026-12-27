@@ -1,0 +1,92 @@
+{
+ "6676755d0d7640b692446167b9ac2ae7.csv": {
+  "ten_goc": "Báo cáo Mục 6.8 - Bộ minh hoạ 10 cộng đồng, buồng cấy, hạt giống 7 (589 người).csv",
+  "dataset_type": "social",
+  "tep": "6676755d0d7640b692446167b9ac2ae7.csv.xz",
+  "kich_thuoc_goc": 51088,
+  "kich_thuoc_nen": 6624,
+  "sha256": "ad88c93f030966821a4cb288838ddb49bf437ba6d6a4feeeeee0ef3ef605ec85",
+  "chia_se_luc": "2026-12-26T00:41:21"
+ },
+ "a91950c50ae04b1296ebbbaeb139a9c8.csv": {
+  "ten_goc": "Báo cáo Mục 5.4.1 - Dữ liệu mẫu cấy sẵn 2 buồng (kịch bản S4, hạt giống 42).csv",
+  "dataset_type": "social",
+  "tep": "a91950c50ae04b1296ebbbaeb139a9c8.csv.xz",
+  "kich_thuoc_goc": 43060,
+  "kich_thuoc_nen": 4928,
+  "sha256": "ca0b58385ca5d7f65499704a66590b19355e8838dd75d0287cf4150f2773853a",
+  "chia_se_luc": "2026-12-26T00:41:21"
+ },
+ "ff2d6045c6354a2694ca4818e5203adb.csv": {
+  "ten_goc": "Báo cáo Mục 6.3 - Kịch bản tổng hợp S1 (hạt giống 7800).csv",
+  "dataset_type": "social",
+  "tep": "ff2d6045c6354a2694ca4818e5203adb.csv.xz",
+  "kich_thuoc_goc": 53515,
+  "kich_thuoc_nen": 5908,
+  "sha256": "b876b4b87ff618bb000b018bd50f8c09862aba3868ef80e8661ea9ac1024329f",
+  "chia_se_luc": "2026-12-26T00:41:21"
+ },
+ "0ef316cf899d41d4a6e014695fc74d21.csv": {
+  "ten_goc": "Báo cáo Mục 6.3 - Kịch bản tổng hợp S2 (hạt giống 7800).csv",
+  "dataset_type": "social",
+  "tep": "0ef316cf899d41d4a6e014695fc74d21.csv.xz",
+  "kich_thuoc_goc": 53659,
+  "kich_thuoc_nen": 5976,
+  "sha256": "6bdf5bbd72e77de21fa485769a763b390dbcc91ad0f817bcd5871060b4fe277c",
+  "chia_se_luc": "2026-12-26T00:41:21"
+ },
+ "f34e4ec70e96440abc5f785da60a94e8.csv": {
+  "ten_goc": "Báo cáo Mục 6.3 - Kịch bản tổng hợp S3 (hạt giống 7800).csv",
+  "dataset_type": "social",
+  "tep": "f34e4ec70e96440abc5f785da60a94e8.csv.xz",
+  "kich_thuoc_goc": 42009,
+  "kich_thuoc_nen": 5636,
+  "sha256": "6e9e96660616302399724822e636fcd5e34d5f38548b53233cdaede9a568e981",
+  "chia_se_luc": "2026-12-26T00:41:21"
+ },
+ "8b5c9bbded724a1385a737fbaaee0110.csv": {
+  "ten_goc": "Báo cáo Mục 6.3 - Kịch bản tổng hợp S4 (hạt giống 7800).csv",
+  "dataset_type": "social",
+  "tep": "8b5c9bbded724a1385a737fbaaee0110.csv.xz",
+  "kich_thuoc_goc": 56802,
+  "kich_thuoc_nen": 6252,
+  "sha256": "17f1a8def7010349a0af019da3d2ff8cd216dc0407f3eaacea36dc476906a8eb",
+  "chia_se_luc": "2026-12-26T00:41:21"
+ },
+ "9d346affbb674279b9083037ece8c43e.csv": {
+  "ten_goc": "Báo cáo Mục 6.3 - Kịch bản tổng hợp S5 (hạt giống 7800).csv",
+  "dataset_type": "social",
+  "tep": "9d346affbb674279b9083037ece8c43e.csv.xz",
+  "kich_thuoc_goc": 42973,
+  "kich_thuoc_nen": 5564,
+  "sha256": "41e0167153a1acfb795ace26eaa409ce2c6965778fcdb068aa166b745283733d",
+  "chia_se_luc": "2026-12-26T00:41:21"
+ },
+ "01429d881f3441108132f40b69094657.csv": {
+  "ten_goc": "Báo cáo Mục 6.3 - Kịch bản tổng hợp S6 (hạt giống 7800).csv",
+  "dataset_type": "social",
+  "tep": "01429d881f3441108132f40b69094657.csv.xz",
+  "kich_thuoc_goc": 38501,
+  "kich_thuoc_nen": 5188,
+  "sha256": "54afccf466f670fc2bd697243b6b905d5b5ce05d7b9f57cf29ee89726085edb8",
+  "chia_se_luc": "2026-12-26T00:41:21"
+ },
+ "94b79c5db4b746c3a7824955e063bffa.csv": {
+  "ten_goc": "Báo cáo Mục 6.3 - Kịch bản tổng hợp S7 (hạt giống 7800).csv",
+  "dataset_type": "social",
+  "tep": "94b79c5db4b746c3a7824955e063bffa.csv.xz",
+  "kich_thuoc_goc": 58451,
+  "kich_thuoc_nen": 6860,
+  "sha256": "d168fdfa46b1ef88f63a4768dde162516b3b662a3f0709c54343aaa2fb626f97",
+  "chia_se_luc": "2026-12-26T00:41:21"
+ },
+ "4b2ee60b254641d3aecf13c2a1894641.csv": {
+  "ten_goc": "Báo cáo Mục 6.3 - Kịch bản tổng hợp S8 (hạt giống 7800).csv",
+  "dataset_type": "social",
+  "tep": "4b2ee60b254641d3aecf13c2a1894641.csv.xz",
+  "kich_thuoc_goc": 60371,
+  "kich_thuoc_nen": 5784,
+  "sha256": "816c662213aea8617c2af52ca8e8f4dfc84d7a2beeeb9092167703ec98c0ae41",
+  "chia_se_luc": "2026-12-26T00:41:21"
+ }
+}

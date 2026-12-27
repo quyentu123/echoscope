@@ -1,0 +1,4 @@
+# Công cụ kiểm thử & bộ kiểm chứng: pip install -r requirements-dev.txt && pytest -q
+-r requirements.txt
+pytest>=8
+scipy>=1.10

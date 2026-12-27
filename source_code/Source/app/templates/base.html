@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(function(){
+  try{
+    var h = document.documentElement;
+    var t = localStorage.getItem("ui_theme"), l = localStorage.getItem("ui_lang");
+    h.dataset.theme = t === "light" || t === "pink" ? "light" : "dark";
+    if (t === "pink") h.dataset.tone = "pink";
+    h.dataset.lang = l === "en" ? "en" : "vi";
+    h.lang = h.dataset.lang;
+    h.dataset.co = localStorage.getItem("ui_co_du_lieu") === "1" ? "1" : "0";
+  }catch(e){}
+  if (document.documentElement.dataset.lang === "en")
+    document.write('<script src="{{ url_for('static', filename='js/i18n_en.js') }}"><\/script>');
+})();
+</script>
+<script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+<title>{% block title %}EchoScope{% endblock %} · EchoScope</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<header class="mobile-bar">
+  <button type="button" class="mb-btn" id="nav-btn" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar" onclick="toggleNav()">☰</button>
+  <span class="brand-name">EchoScope</span>
+</header>
+<div class="nav-back" id="nav-back" onclick="toggleNav(false)"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none">
+        <path d="M20 6 C29 6 34 13 34 20 C34 27 29 34 20 34" stroke="#FF6A3D" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M20 34 C11 34 6 27 6 20 C6 13 11 6 20 6" stroke="#A78BFA" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 6"/>
+        <circle cx="20" cy="6" r="2.6" fill="#FF6A3D"/>
+        <circle cx="20" cy="34" r="2.6" fill="#A78BFA"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">EchoScope</span>
+        <span class="brand-sub">Phát hiện buồng âm vang</span>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Menu chính">
+      <div class="nav-group-label">Dữ liệu</div>
+      <a href="{{ url_for('page_upload') }}" class="nav-item {{ 'active' if request.path in ('/', '/upload') }}">
+        <span class="nav-ico" aria-hidden="true">▤</span> Nạp dữ liệu
+      </a>
+      <a href="{{ url_for('page_data_view') }}" class="nav-item {{ 'active' if request.path=='/data-view' }}">
+        <span class="nav-ico" aria-hidden="true">▦</span> Xem dữ liệu
+      </a>
+
+      <div class="nav-group-label">Phân tích</div>
+      <a href="{{ url_for('page_graph') }}" class="nav-item {{ 'active' if request.path=='/graph' }}">
+        <span class="nav-ico" aria-hidden="true">◎</span> Sơ đồ mạng
+      </a>
+      <a href="{{ url_for('page_echo') }}" class="nav-item {{ 'active' if request.path=='/echo' }}">
+        <span class="nav-ico" aria-hidden="true">◐</span> Buồng âm vang
+      </a>
+      <a href="{{ url_for('page_analyze') }}" class="nav-item {{ 'active' if request.path=='/analyze' }}">
+        <span class="nav-ico" aria-hidden="true">⚑</span> Tra tài khoản
+      </a>
+
+      <div class="nav-group-label">Nghiên cứu</div>
+      <a href="{{ url_for('page_sim_dataset') }}" class="nav-item {{ 'active' if request.path=='/mo-phong-dataset' }}">
+        <span class="nav-ico" aria-hidden="true">◈</span> Mô phỏng dữ liệu
+      </a>
+      <a href="{{ url_for('page_baselines') }}" class="nav-item {{ 'active' if request.path=='/baselines' }}">
+        <span class="nav-ico" aria-hidden="true">⇄</span> So sánh phương pháp
+      </a>
+
+      <div class="nav-group-label">Khác</div>
+      {% if la_chu_may %}
+      <a href="{{ url_for('page_archive') }}" class="nav-item {{ 'active' if request.path=='/luu-tru-du-lieu' }}">
+        <span class="nav-ico" aria-hidden="true">⛁</span> Lịch sử &amp; tệp
+      </a>
+      {% endif %}
+      <a href="{{ url_for('page_ai_info') }}" class="nav-item {{ 'active' if request.path in ('/thong-tin-ai', '/kiem-thu-mo-hinh') }}">
+        <span class="nav-ico" aria-hidden="true">ℹ</span> Thông tin
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button type="button" class="settings-btn" id="settings-btn" aria-haspopup="dialog" aria-expanded="false" onclick="toggleSettings()">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        Cài đặt
+      </button>
+      <div class="status-pill" id="pill-social">Dữ liệu: <b>trống</b></div>
+    </div>
+    <div class="settings-pop" id="settings-pop" role="dialog" aria-label="Cài đặt">
+      <h4>Cài đặt</h4>
+      <div class="set-group">
+        <div class="set-label">Ngôn ngữ</div>
+        <div class="seg" id="seg-lang">
+          <button type="button" data-v="vi" onclick="setLang('vi')" class="no-i18n">Tiếng Việt</button>
+          <button type="button" data-v="en" onclick="setLang('en')" class="no-i18n">English</button>
+        </div>
+      </div>
+      <div class="set-group">
+        <div class="set-label">Giao diện</div>
+        <button type="button" class="theme-btn" id="theme-btn" aria-expanded="false" onclick="toggleThemeList()">
+          <span class="theme-sw" id="theme-cur-sw"></span><span id="theme-cur-name">Tối</span>
+          <span class="theme-caret" aria-hidden="true">▾</span></button>
+        <div class="theme-list" id="theme-list" role="listbox">
+          <button type="button" data-v="dark" onclick="setTheme('dark')"><span class="theme-sw sw-dark"></span><span>Tối</span></button>
+          <button type="button" data-v="light" onclick="setTheme('light')"><span class="theme-sw sw-light"></span><span>Sáng</span></button>
+          <button type="button" data-v="pink" onclick="setTheme('pink')"><span class="theme-sw sw-pink"></span><span>Hồng</span></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div id="toast-area"></div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

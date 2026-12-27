@@ -1,0 +1,11 @@
+﻿source,target,relation,event_id,label,timestamp,content
+user_01,user_07,share,tin_01,fake,2026-10-05 08:30,Uống nước chanh nóng chữa mọi bệnh
+user_02,user_07,reply,tin_01,fake,2026-10-05 08:42,Uống nước chanh nóng chữa mọi bệnh
+user_03,user_01,share,tin_01,fake,2026-10-05 09:10,Uống nước chanh nóng chữa mọi bệnh
+user_07,user_03,quote,tin_01,fake,2026-10-05 09:25,Uống nước chanh nóng chữa mọi bệnh
+user_02,user_03,share,tin_01,fake,2026-10-05 10:02,Uống nước chanh nóng chữa mọi bệnh
+user_04,user_08,share,tin_02,real,2026-10-06 07:15,Trường thông báo lịch nghỉ lễ
+user_05,user_08,reply,tin_02,real,2026-10-06 07:40,Trường thông báo lịch nghỉ lễ
+user_06,user_04,share,tin_02,real,2026-10-06 08:05,Trường thông báo lịch nghỉ lễ
+user_05,user_06,quote,tin_02,real,2026-10-06 08:31,Trường thông báo lịch nghỉ lễ
+user_01,user_08,reply,tin_02,real,2026-10-06 09:00,Trường thông báo lịch nghỉ lễ

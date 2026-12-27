@@ -1,0 +1,469 @@
+{% extends "base.html" %}
+{% block title %}Buồng âm vang{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Buồng âm vang</h1>
+</div>
+
+{% include "_khong_nhan.html" %}
+<div id="empty-state" class="empty-hint" style="display:none;">
+  <div class="only-has-data">Chưa có kết quả phát hiện buồng.
+  <div class="btn-row" style="margin-top:10px;justify-content:center;"><button class="btn" onclick="runPipelineHere(this)">▶ Chạy phân tích</button></div></div>
+  {% include "_du_lieu_mau.html" %}
+  <div id="pipeline-progress" style="display:none;margin-top:10px;"></div>
+</div>
+
+<div id="chamber-wrap" style="display:none;">
+  <div class="card sec">
+  <div class="sec-head">Tổng quan</div>
+  <div class="mini-metrics four">
+    <div class="mini-metric"><div class="label">Buồng âm vang</div><div class="value" id="m-buong">—</div></div>
+    <div class="mini-metric"><div class="label">Có dấu hiệu buồng</div><div class="value" id="m-dau-hieu">—</div></div>
+    <div class="mini-metric"><div class="label">Cộng đồng bình thường</div><div class="value" id="m-khac">—</div></div>
+    <div class="mini-metric"><div class="label">Tổng cộng đồng</div><div class="value" id="m-tong">—</div></div>
+  </div>
+  <div class="di-tiep"><div class="di-tiep-chu small-text" id="m-nguoi"></div>
+    <div class="btn-row"><a class="btn" id="lk-tai-khoan" href="/analyze">Tra tài khoản →</a><a class="btn ghost" href="/graph">Xem trên sơ đồ mạng</a></div></div>
+  </div>
+  <div class="card sec" style="margin-top:16px;">
+  <div class="sec-head">Buồng âm vang <span class="sec-count accent" id="chamber-count"></span></div>
+  <div class="small-text muted" id="topic-note" style="margin-bottom:8px;"></div>
+  <div id="chamber-list"></div>
+  <div class="btn-row" id="ev-downloads" style="margin-top:10px;display:none;"></div>
+  </div>
+  <div class="card sec" id="signal-wrap" style="margin-top:16px;">
+    <div class="sec-head">Cộng đồng có dấu hiệu buồng âm vang <span class="sec-count warn" id="signal-count"></span></div>
+    <div class="small-text dim" style="margin-bottom:8px;">Chưa phải buồng theo định nghĩa. Bấm vào một cộng đồng để xem từng điều kiện và còn thiếu bao nhiêu.</div>
+    <div class="soft-note" id="signal-warn" style="display:none;">ⓘ <span>Đang đánh dấu rộng hơn (cho phép thiếu nhiều hơn 1 điều kiện) — sẽ có nhiều cộng đồng bình thường được đánh dấu.</span></div>
+    <div id="signal-list"></div>
+  </div>
+  <details class="card sec" style="margin-top:16px;" id="others">
+    <summary class="sec-head">Các cộng đồng khác <span class="sec-count" id="others-n"></span></summary>
+    <div id="cards-wrap" class="grid grid-2"></div>
+  </details>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const fmtTL = x => x === null || x === undefined ? "—" : x.toFixed(2).replace(".", UI_DEC);
+const fmtPctBuong = x => x === null || x === undefined ? "—" : Math.round(x * 100) + "%";
+const LOAI_BUONG = { buong_tin_gia: ["Buồng tin giả", "echo"], buong_tin_that: ["Buồng tin thật", "safe"],
+  buong_quan_diem: ["Buồng quan điểm", "mid"], buong_chua_xac_dinh: ["Chưa rõ thật/giả", ""], khong_phai_buong: ["Không phải buồng", ""] };
+const TEN_NHAN = { loi: "Lõi", ria: "Rìa", bong_bong: "Bong bóng cá nhân", canh_buong: "Đứng cạnh buồng", ngoai: "Ngoài buồng", thieu_du_lieu: "Thiếu dữ liệu" };
+const LOC_NHAN = { tat_ca: "Tất cả", loi: "Lõi", ria: "Rìa" };
+const VAI_TRO = { khoi_phat: "Khởi phát", khuech_dai: "Khuếch đại", cau_noi: "Cầu nối", tiep_nhan: "Tiếp nhận" };
+const LY_DO_AN = { dataset_it_tin_trai_chieu: "bộ dữ liệu gần như không có tin trái chiều", khong_xac_dinh_phe: "không xác định được phe",
+  dataset_mot_chu_de: "bộ dữ liệu chỉ có một chủ đề", khong_xac_dinh_chu_de: "chưa xác định được chủ đề" };
+const nhanTag = n => n ? `<span class="tag tag-nhan-${n}">${TEN_NHAN[n] || n}</span>` : "";
+const pheName = p => !p ? "—" : (p.loai_phe === "label" ? (p.phe === "fake" ? "tin giả" : p.phe === "real" ? "tin thật" : p.phe) : p.phe);
+const codeLink = c => `<a class="mono" href="/analyze?handle=${encodeURIComponent(c)}">${escapeHtml(c)}</a>`;
+
+const TRANG_THAI = { buong: ["Buồng âm vang", "echo"], dau_hieu: ["Dấu hiệu buồng", "mid"], binh_thuong: ["Bình thường", "safe"], qua_nho: ["Quá nhỏ", ""] };
+const statusTag = st => { const [t, c] = TRANG_THAI[st] || ["—", ""]; return `<span class="tag ${c}">${t}</span>`; };
+const fmtGap = (g) => {
+  if (g.dat) return "—";
+  if (g.ma === "dk4_beta1") return `${g.khoang_cach} vòng`;
+  if (g.ma === "dk6_ca_nhan") return `${g.khoang_cach} người`;
+  if (g.khoang_cach === null || g.khoang_cach === undefined) return "—";
+  return (["dk1_mat_do"].includes(g.ma) ? g.khoang_cach.toFixed(3) : (Math.abs(g.khoang_cach) * 100).toFixed(1) + "%").replace(".", UI_DEC);
+};
+const fmtVal = (g) => {
+  const v = g.gia_tri, t = g.nguong;
+  if (g.ma === "dk4_beta1") return [String(v ?? "—"), t === null || t === undefined ? "—" : t.toFixed(1).replace(".", UI_DEC)];
+  if (g.ma === "dk1_mat_do") return [v === null || v === undefined ? "—" : v.toFixed(3).replace(".", UI_DEC), t === null || t === undefined ? "—" : t.toFixed(3).replace(".", UI_DEC)];
+  const pc = x => x === null || x === undefined ? "—" : (x * 100).toFixed(1).replace(".", UI_DEC) + "%";
+  return [pc(v), pc(t)];
+};
+const CHIEU = { ">": ">", "<": "<", ">=": "≥" };
+function conditionTable(c){
+  const gaps = c.kiem_tra_dieu_kien || [];
+  if (!gaps.length) return "";
+  const rows = gaps.map(g => {
+    const [v, t] = fmtVal(g);
+    const miss = g.ap_dung && g.dat === false;
+    return `<tr class="${miss ? "cond-miss" : ""}"><td>${escapeHtml(g.ten)}${g.ap_dung ? "" : ' <span class="muted small-text">(không áp dụng)</span>'}</td>
+      <td>${v}</td><td>${CHIEU[g.chieu] || g.chieu} ${t}</td><td class="res">${g.dat === null ? "—" : g.dat ? "✓" : "✗"}</td><td>${fmtGap(g)}</td></tr>`;
+  }).join("");
+  const gates = (c.cong_bat_buoc || []).map(g => `<tr class="cond-gate ${g.dat === false ? "cond-miss" : ""}"><td>Cổng ${g.ma}: ${escapeHtml(g.ten)}</td>
+      <td>${g.gia_tri}</td><td>${CHIEU[g.chieu] || g.chieu} ${g.nguong}</td><td class="res">${g.dat === null ? "?" : g.dat ? "✓" : "✗"}</td><td>—</td></tr>`).join("");
+  return `<div class="table-wrap" style="margin-top:8px;"><table class="cond-table">
+      <thead><tr><th>Điều kiện</th><th>Giá trị</th><th>Ngưỡng</th><th>Kết quả</th><th>Khoảng cách</th></tr></thead>
+      <tbody>${rows}${gates}</tbody></table></div>`;
+}
+function missingText(c){
+  return (c.kiem_tra_dieu_kien || []).filter(g => g.ap_dung && g.dat === false).map(g => g.cau_giai_thich.replace(/ \(ngưỡng tương đối[^)]*\)/, "")).join("; ");
+}
+function cond5Label(c){ return c.khong_nhan ? "Đồng nhất chủ đề" : c.tieu_chi_5 === "dong_nhat_quan_diem" ? "Quan điểm đồng nhất" : "Tỷ lệ tin giả cao"; }
+function cond5Passed(cond){ return cond.dieu_kien_5 ?? cond.dieu_kien_5_fake_ratio; }
+function conditionChip(label, passed){ return `<div class="condition-chip ${passed?'pass':''}">${label}<br>${passed?'✓ đạt':'chưa'}</div>`; }
+
+function renderCommunityCard(cid, c){
+  const cond = c.chi_tiet_dieu_kien;
+  const div = document.createElement("div");
+  div.className = "card";
+  const c6 = c.dat_dieu_kien_6 === undefined || c.dat_dieu_kien_6 === null ? ""
+    : ` · điều kiện 6: ${c.dat_dieu_kien_6 ? "đạt" : "chưa"} (${fmtPctBuong(c.ty_le_thanh_vien_dat)} thành viên tự đạt)`;
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:start;">
+      <div>
+        <div class="card-title">Cộng đồng #${escapeHtml(cid)} ${statusTag(c.trang_thai_cong_dong)}</div>
+        <div class="card-sub">${c.so_thanh_vien} thành viên · ${c.so_dieu_kien_dat}/5 điều kiện nhóm${c6}</div>
+        ${c.so_muc_thieu ? `<div class="small-text" style="margin-top:4px;">Thiếu ${c.so_muc_thieu} mục: ${escapeHtml((c.kiem_tra_dieu_kien || []).filter(g => g.ap_dung && g.dat === false).map(g => g.ten).join(", "))}</div>` : ""}
+        ${c.ly_do_khong_danh_dau ? `<div class="small-text muted">Không đánh dấu: ${escapeHtml(c.ly_do_khong_danh_dau)}</div>` : ""}
+      </div>
+      ${c.la_echo_chamber_cu && !c.la_echo_chamber ? '<span class="tag mid">Buồng theo cách cũ</span>' : ''}
+    </div>
+    <div class="condition-grid">
+      ${conditionChip("Mật độ nội bộ", cond.dieu_kien_1_density)}
+      ${conditionChip("Liên kết ngoài thấp", cond.dieu_kien_2_external_thap)}
+      ${conditionChip("SCC lớn", cond.dieu_kien_3_scc)}
+      ${conditionChip("Betti₁ cao", cond.dieu_kien_4_betti1)}
+      ${conditionChip(cond5Label(c), cond5Passed(cond))}
+    </div>`;
+  return div;
+}
+
+async function loadEcho(){
+  let prof;
+  try{ prof = await apiGet("/api/chamber_profiles"); }
+  catch(e){ document.getElementById("empty-state").style.display = "block"; return; }
+  document.getElementById("empty-state").style.display = "none";
+  document.getElementById("chamber-wrap").style.display = "block";
+  const meta = prof.meta || {};
+  document.getElementById("chamber-count").textContent = fmtNum(prof.so_buong || 0);
+  document.getElementById("topic-note").textContent = [
+    prof.so_ho_so < prof.so_buong ? `Hiện hồ sơ ${prof.so_ho_so} buồng lớn nhất.` : "",
+    meta.nguon_chu_de === "khong_xac_dinh" ? "Bộ dữ liệu không có chủ đề — ẩn mục chủ đề và cô lập chủ đề."
+      : (meta.ty_le_xac_dinh !== undefined && meta.ty_le_xac_dinh < 0.5 ? `Chủ đề xác định chưa đầy đủ (${fmtPctBuong(meta.ty_le_xac_dinh)} dòng).` : "")].filter(Boolean).join(" ");
+  HO_SO = prof.ho_so_mo_phong || null;
+  await loadEvidence((prof.chamber || []).length);
+  const sig = prof.dau_hieu || [];
+  document.getElementById("signal-count").textContent = fmtNum(sig.length);
+  document.getElementById("signal-warn").style.display = (prof.dau_hieu_so_muc_thieu_toi_da || 1) > 1 ? "block" : "none";
+  document.getElementById("signal-list").innerHTML = sig.map(signalCardClosed).join("")
+    || `<div class="small-text muted" style="padding:2px 0 4px;">Không có cộng đồng nào chỉ thiếu ≤ ${prof.dau_hieu_so_muc_thieu_toi_da || 1} điều kiện.</div>`;
+  document.getElementById("chamber-list").innerHTML = prof.chamber.map(chamberCardClosed).join("")
+    || `<div class="small-text muted" style="padding:2px 0 4px;">Không có cộng đồng nào đạt đủ 5 điều kiện nhóm và điều kiện 6.</div>`;
+  try{
+    const echo = await apiGet("/api/echo_communities");
+    const wrap = document.getElementById("cards-wrap");
+    wrap.innerHTML = "";
+    const all = Object.values(echo);
+    const nBuong = all.filter(c => c.la_echo_chamber).length, nSig = all.filter(c => !c.la_echo_chamber && c.trang_thai_cong_dong === "dau_hieu").length;
+    document.getElementById("m-buong").textContent = fmtNum(nBuong);
+    document.getElementById("m-buong").classList.toggle("accent", nBuong > 0);
+    const trong = all.filter(c => c.la_echo_chamber), tong = k => trong.reduce((a, c) => a + (c[k] || 0), 0);
+    const loi = tong("so_loi"), ria = tong("so_ria"), thieu = tong("so_thanh_vien") - loi - ria;
+    document.getElementById("m-nguoi").innerHTML = nBuong
+      ? `<b>${fmtNum(loi + ria)} người trong buồng</b><span>${fmtNum(loi)} lõi (tự đạt đủ điều kiện cá nhân) và ${fmtNum(ria)} rìa (thuộc buồng nhưng chưa tự đạt).</span>${thieu > 0 ? ` <span>Còn ${fmtNum(thieu)} thành viên có quá ít tương tác để chấm.</span>` : ""}`
+      : `<b>Không có ai trong buồng</b>`;
+    const lk = document.getElementById("lk-tai-khoan");
+    lk.href = nBuong ? "/analyze?muc=trong_buong" : "/analyze";
+    lk.textContent = nBuong ? "Tra tài khoản trong buồng →" : "Tra tài khoản →";
+    document.getElementById("m-dau-hieu").textContent = fmtNum(nSig);
+    document.getElementById("m-khac").textContent = fmtNum(all.length - nBuong - nSig);
+    document.getElementById("m-tong").textContent = fmtNum(all.length);
+    document.getElementById("others-n").textContent = fmtNum(all.length - nBuong - nSig);
+    const rest = Object.entries(echo).filter(([, c]) => !c.la_echo_chamber && c.trang_thai_cong_dong !== "dau_hieu")
+      .sort((a, b) => ((a[1].so_muc_thieu ?? 9) - (b[1].so_muc_thieu ?? 9)) || (b[1].so_dieu_kien_dat - a[1].so_dieu_kien_dat)).slice(0, 200);
+    const det = document.getElementById("others");
+    const fill = () => { if (!wrap.childElementCount) rest.forEach(([cid, c]) => wrap.appendChild(renderCommunityCard(cid, c))); };
+    det.ontoggle = () => { if (det.open) fill(); };
+    if (det.open) fill();
+  }catch(e){ console.warn(e); }
+  moTheoLink();
+}
+
+function moTheoLink(){
+  const cid = new URLSearchParams(location.search).get("buong");
+  const the = cid && /^\d+$/.test(cid) && document.getElementById("ch-" + cid);
+  if (!the) return;
+  if (the.classList.contains("signal-card")) toggleSignal(+cid); else toggleChamber(+cid);
+  the.scrollIntoView({ block: "start" });
+}
+
+let HO_SO = null;
+const PL_TEN = { tu_nhien: ["Tự nhiên", "pl-tu-nhien"], nho_va: ["Nhờ vá", "pl-nho-va"], tong_hop: ["Tổng hợp", "pl-tong-hop"] };
+const DK_TEN = { mat_do: "mật độ", ket_noi_ngoai: "kết nối ngoài", scc: "SCC", beta_1: "β₁", tin_gia: "tin giả", ca_nhan: "cấp cá nhân" };
+const fmtV = v => v === null || v === undefined ? "—" : (typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toLocaleString(UI_LOCALE, { maximumFractionDigits: 3 })) : escapeHtml(String(v)));
+const PHAN_LOAI = PL_TEN;
+const LOAI_DONG_TEN = { goc: "gốc", muon: "tự thêm (thật)", va: "vá", tong_hop: "tổng hợp" };
+let EVIDENCE = {}, EV_MO = true;
+async function loadEvidence(soBuong){
+  EVIDENCE = {}; EV_MO = soBuong <= 3;
+  const dl = document.getElementById("ev-downloads");
+  dl.style.display = "none";
+  if (!HO_SO || !HO_SO.khop || !HO_SO.stored_filename) return;
+  try{
+    const m = (await apiGet("/api/sim_manifest?stored_filename=" + encodeURIComponent(HO_SO.stored_filename))).ho_so;
+    ((m.ket_qua || {}).buong || []).forEach(b => EVIDENCE[String(b.community_id)] = b);
+    const q = encodeURIComponent(m.stored_filename);
+    dl.innerHTML = `<a class="btn ghost small" href="/api/sim_manifest?stored_filename=${q}" target="_blank" rel="noopener">Tải hồ sơ JSON</a>
+      ${m.tep_dong_va ? `<a class="btn ghost small" href="/api/sim_manifest/rows_va?stored_filename=${q}">Tải dòng vá (CSV)</a>` : ""}
+      <span class="small-text dim mono" title="SHA-256 của tệp kết quả">${escapeHtml((m.hash_du_lieu || "").slice(0, 23))}…</span>`;
+    dl.style.display = "";
+  }catch(e){ console.warn("loadEvidence:", e); }
+}
+function cycleHtml(c){
+  return `<div class="cyc mono small-text">${c.canh.map(e => `<span class="cyc-node">${escapeHtml(e.tu)}</span><span class="cyc-edge ${e.loai === "va" ? "is-va" : ""}"
+     title="${LOAI_DONG_TEN[e.loai] || e.loai}${e.ma_thao_tac.length ? " · " + e.ma_thao_tac.join(", ") : ""}">${e.loai === "va" ? "⇢" : "→"}</span>`).join("")}<span class="cyc-node">${escapeHtml(c.canh[0].tu)}</span></div>`;
+}
+
+function evidenceHtml(key, d){
+  const m = d.minh_chung || {};
+  if (key === "mat_do") return `${m.so_canh_noi_bo} cạnh nội bộ / n(n−1) = ${m.so_canh_noi_bo}/${m.n_n_tru_1} · theo loại dòng: ${Object.entries(m.theo_loai_dong || {}).map(([k, v]) => `${LOAI_DONG_TEN[k] || k} ${v}`).join(", ")}`;
+  if (key === "ket_noi_ngoai") return `${m.so_canh_ra} cạnh ra + ${m.so_canh_vao} cạnh vào / ${m.tong_canh_lien_quan} cạnh liên quan = ${fmtV(m.ty_le)} · nhận nhiều nhất: ${(m.cong_dong_nhan_nhieu_nhat || []).map(x => `#${x.community_id} (${x.so_canh})`).join(", ") || "—"}`;
+  if (key === "scc") return `SCC lớn nhất ${m.kich_thuoc_scc}/${m.n} thành viên: <span class="mono">${(m.thanh_vien_scc || []).map(escapeHtml).join(", ")}${m.bi_rut_gon ? "…" : ""}</span>`;
+  if (key === "beta_1") return `β₁ = ${m.beta_1} (biến thể ${escapeHtml(m.bien_the || "")}). Chu trình không bị lấp tiêu biểu (→ cạnh gốc, ⇢ cạnh vá):` +
+    ((m.chu_trinh_khong_bi_lap || []).map(cycleHtml).join("") || ` <span class="muted">không liệt kê được</span>`);
+  if (key === "tin_gia") return m.tieu_chi === "dong_nhat_quan_diem" ? `Tiêu chí đồng nhất quan điểm của thành viên.`
+    : `${m.n_fake}/${m.n_tuong_tac_noi_bo} tương tác nội bộ là tin giả · sự kiện nhiều nhất: ${(m.su_kien_tin_gia_nhieu_nhat || []).map(x => `<span class="mono">${escapeHtml(x.su_kien)}</span> (${x.so_luot})`).join(", ") || "—"}`;
+  if (key === "ca_nhan") return `${m.so_thanh_vien_dat ?? "—"}/${m.so_thanh_vien_du_dl ?? "—"} thành viên đủ dữ liệu đạt · theo nhãn: ${Object.entries(m.theo_nhan || {}).map(([k, v]) => `${k} ${v}`).join(", ")}`;
+  return "";
+}
+
+function chamberEvidenceHtml(b, mo){
+  const dk = b.minh_chung.dieu_kien;
+  const rows = Object.entries(dk).map(([k, d], i) => {
+    const cf = d.khi_bo_va;
+    return `<tr class="ev-row" onclick="this.nextElementSibling.classList.toggle('open')">
+        <td>${i + 1}. ${escapeHtml(d.ten)}</td><td>${fmtV(d.gia_tri)}</td><td>${d.nguong === null || d.nguong === undefined ? "—" : d.so_sanh + " " + fmtV(d.nguong)}</td>
+        <td>${d.dat === null ? "—" : d.dat ? "✓" : "✗"}</td>
+        <td>${cf ? `${fmtV(cf.gia_tri)} ${cf.dat ? "✓" : "✗"}` : "—"}</td></tr>
+      <tr class="ev-detail"><td colspan="5" class="small-text">${evidenceHtml(k, d)}</td></tr>`;
+  }).join("");
+  const src = Object.entries(b.nguon_thanh_vien || {}).map(([k, v]) => `<span style="width:${(v * 100).toFixed(1)}%;" title="${escapeHtml(k)}: ${Math.round(v * 100)}%"></span>`).join("");
+  const DK_TEN = { mat_do: "mật độ", ket_noi_ngoai: "kết nối ngoài", scc: "SCC", beta_1: "β₁", tin_gia: "tin giả", ca_nhan: "cấp cá nhân" };
+  return `<details class="more-box ev-fold" ${mo ? "open" : ""}><summary>Minh chứng</summary>
+    <div class="src-bar" title="Nguồn gốc thành viên">${src}</div>
+    <div class="small-text dim">Nguồn thành viên: ${Object.entries(b.nguon_thanh_vien || {}).map(([k, v]) => `${escapeHtml(k)} ${Math.round(v * 100)}%`).join(" · ")} · cạnh vá ${Math.round(b.ty_le_canh_va * 100)}% cạnh nội bộ</div>
+    ${b.phan_loai === "nho_va" ? `<div class="notice notice-warn" style="margin-top:8px;"><span class="notice-msg">Buồng này hình thành nhờ dữ liệu vá ở điều kiện: ${b.dieu_kien_nho_va.map(k => DK_TEN[k] || k).join(", ")}. Không phải bằng chứng có buồng trong dữ liệu gốc.</span></div>` : ""}
+    ${b.phan_loai === "tong_hop" ? `<div class="notice notice-warn" style="margin-top:8px;"><span class="notice-msg">Buồng tổng hợp (dữ liệu sinh).</span></div>` : ""}
+    <div class="table-wrap" style="margin-top:8px;"><table class="ev-table">
+      <thead><tr><th>Điều kiện</th><th>Giá trị</th><th>Ngưỡng</th><th>Đạt</th><th>Khi bỏ vá</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="small-text dim">Bấm một dòng để xem chi tiết.</div>
+  </details>`;
+}
+
+
+function originBlock(c){
+  if (!HO_SO) return "";
+  if (!HO_SO.khop) return `<div class="origin-box small-text"><b>Nguồn gốc buồng:</b> <span class="miss-txt">${escapeHtml(HO_SO.ly_do || "Hồ sơ không còn khớp dữ liệu hiện tại.")}</span></div>`;
+  const o = c.nguon_goc;
+  if (o && o.la_cong_dong){
+    return `<div class="origin-box small-text"><b>Nguồn gốc cộng đồng:</b> nguồn thành viên ${Object.entries(o.nguon_thanh_vien || {}).map(([k, v]) => `${escapeHtml(k)} ${Math.round(v * 100)}%`).join(" · ")}
+      · cạnh vá ${Math.round((o.ty_le_canh_va || 0) * 100)}%</div>`;
+  }
+  if (!o || !o.phan_loai) return `<div class="origin-box small-text"><b>Nguồn gốc buồng:</b> <span class="muted">buồng này không có trong hồ sơ (quy trình phân tích đã chạy lại với tham số khác).</span></div>`;
+  const [t, cls] = PL_TEN[o.phan_loai] || [o.phan_loai, ""];
+  return `<div class="origin-box small-text"><b>Nguồn gốc buồng:</b> <span class="tag ${cls}">${t}</span>
+    nguồn thành viên ${Object.entries(o.nguon_thanh_vien || {}).map(([k, v]) => `${escapeHtml(k)} ${Math.round(v * 100)}%`).join(" · ")}
+    · cạnh vá ${Math.round((o.ty_le_canh_va || 0) * 100)}%
+    ${o.dieu_kien_nho_va && o.dieu_kien_nho_va.length ? ` · nhờ vá ở: ${o.dieu_kien_nho_va.map(k => DK_TEN[k] || k).join(", ")}` : ""}</div>
+    ${EVIDENCE[String(c.community_id)] ? chamberEvidenceHtml(EVIDENCE[String(c.community_id)], EV_MO) : ""}`;
+}
+
+function signalCardClosed(c){
+  const cd = c.chu_de_chinh_1 ? `${escapeHtml(c.chu_de_chinh_1.ten)} ${fmtPctBuong(c.chu_de_chinh_1.ty_le)}` : "chưa xác định chủ đề";
+  const phe = c.phe_chi_phoi ? ` · ${escapeHtml(pheName(c.phe_chi_phoi))} ${fmtPctBuong(c.phe_chi_phoi.ty_le)}` : "";
+  const c6 = c.dat_dieu_kien_6 === null || c.dat_dieu_kien_6 === undefined ? "" : `, điều kiện 6 ${c.dat_dieu_kien_6 ? "đạt" : "chưa đạt"}`;
+  const thieu = (c.kiem_tra_dieu_kien || []).filter(g => g.ap_dung && g.dat === false).map(missShortEcho).join(", ");
+  return `<div class="chamber-card signal-card" id="ch-${c.community_id}">
+    <div class="ch-head" role="button" tabindex="0" data-key aria-expanded="false" onclick="toggleSignal(${c.community_id})">
+      <span class="chev">▸</span>
+      <b>Cộng đồng #${escapeHtml(String(c.community_id))}</b> ${statusTag("dau_hieu")}
+      <span class="small-text">${fmtNum(c.so_thanh_vien)} thành viên · đạt ${c.so_dieu_kien_dat}/5${c6}</span>
+      <span class="small-text miss-txt">Thiếu: ${escapeHtml(thieu || "—")}</span>
+      <span class="small-text muted" style="margin-left:auto;">${cd}${phe}</span>
+    </div>
+    <div class="sig-detail" style="display:none;">
+      <div class="small-text muted" style="margin-top:8px;">${fmtNum(c.so_thanh_vien_dat ?? 0)}/${fmtNum(c.so_thanh_vien_du_dl ?? 0)} thành viên tự đạt cá nhân · ${fmtNum(c.so_thanh_vien_P5 ?? 0)} người nằm trên vòng.</div>
+      ${conditionTable(c)}
+      ${originBlock(c)}
+      <div class="btn-row" style="margin-top:8px;">
+        <a class="btn ghost small" href="/graph?nhom=${encodeURIComponent(c.community_id)}">Xem trên đồ thị</a>
+        <button type="button" class="btn ghost small" onclick="toggleChamber(${c.community_id})">Hồ sơ thành viên</button>
+        <button type="button" class="btn ghost small" onclick="analyzeTopMember(${c.community_id}, this)">Phân tích thành viên tiêu biểu</button>
+      </div>
+      <div class="ch-body" style="display:none;"></div>
+    </div>
+  </div>`;
+}
+
+async function analyzeTopMember(cid, btn){
+  try{
+    const p = await apiGet(`/api/chamber_profile?id=${cid}&sap_xep=diem&kich_thuoc=1`);
+    const m = (p.thanh_vien || [])[0];
+    if (!m){ showNotice(btn, "Cộng đồng chưa có thành viên được chấm điểm.", "warn"); return; }
+    location.href = "/analyze?handle=" + encodeURIComponent(m.hien_thi);
+  }catch(e){ showNotice(btn, e.message, "err"); }
+}
+
+function chamberCardClosed(c){
+  const [lt, lc] = LOAI_BUONG[c.loai_buong] || ["", ""];
+  const cd = c.chu_de_chinh_1 ? `${escapeHtml(c.chu_de_chinh_1.ten)} ${fmtPctBuong(c.chu_de_chinh_1.ty_le)}` : "chưa xác định chủ đề";
+  const phe = c.phe_chi_phoi ? ` · ${escapeHtml(pheName(c.phe_chi_phoi))} ${fmtPctBuong(c.phe_chi_phoi.ty_le)}` : "";
+  return `<div class="chamber-card" id="ch-${c.community_id}">
+    <div class="ch-head" role="button" tabindex="0" data-key aria-expanded="false" onclick="toggleChamber(${c.community_id})">
+      <b>${escapeHtml(c.hien_thi)}</b> <span class="tag ${lc}">${lt}</span>
+      <span class="small-text">${cd}${phe}</span>
+      <span class="small-text muted">${fmtNum(c.so_thanh_vien)} người: ${fmtNum(c.so_loi)} lõi · ${fmtNum(c.so_ria)} rìa${c.so_thanh_vien > c.so_loi + c.so_ria ? ` · ${fmtNum(c.so_thanh_vien - c.so_loi - c.so_ria)} thiếu dữ liệu` : ""}</span>
+      <span class="muted" style="margin-left:auto;">▾</span>
+    </div>
+    ${(c.van_de || []).length ? `<div class="vd-chinh"><span class="muted">Đang bàn về:</span> <b class="no-i18n">${c.van_de.map(escapeHtml).join(" · ")}</b></div>` : ""}
+    <div class="small-text" style="margin-top:4px;">${escapeHtml(c.tom_tat || "")}</div>
+    ${originBlock(c)}
+    <div class="ch-body" style="display:none;"></div>
+  </div>`;
+}
+
+const MISS_ECHO = { dk1_mat_do: "mật độ", dk2_ket_noi_ngoai: "liên kết ngoài", dk3_scc: "SCC", dk4_beta1: "β₁",
+  dk5_noi_dung: "tin giả", dk5_lap_truong: "lập trường", dk5_chu_de: "đồng nhất chủ đề", dk5_khong_do_duoc: "nội dung (không có dữ liệu)", dk6_ca_nhan: "điều kiện 6" };
+function missShortEcho(g){
+  const t = MISS_ECHO[g.ma] || g.ten;
+  if (g.ma === "dk4_beta1" && g.khoang_cach) return `${t} (còn ${g.khoang_cach} vòng)`;
+  if (g.ma === "dk6_ca_nhan" && g.khoang_cach) return `${t} (còn ${g.khoang_cach} người)`;
+  return t;
+}
+function toggleSignal(cid){
+  const card = document.getElementById(`ch-${cid}`);
+  const d = card.querySelector(".sig-detail");
+  const open = d.style.display === "none";
+  d.style.display = open ? "block" : "none";
+  card.classList.toggle("open", open);
+  card.querySelector(".ch-head").setAttribute("aria-expanded", String(open));
+}
+
+const chamberState = {};
+async function toggleChamber(cid){
+  const body = document.querySelector(`#ch-${cid} .ch-body`);
+  const mo = body.style.display !== "block";
+  const head = document.querySelector(`#ch-${cid}:not(.signal-card) > .ch-head`);
+  if (head) head.setAttribute("aria-expanded", String(mo));
+  body.style.display = mo ? "block" : "none";
+  if (!mo) return;
+  if (!chamberState[cid]){ chamberState[cid] = { nhan: "tat_ca", trang: 1 }; await loadChamber(cid); }
+}
+
+async function loadChamber(cid){
+  const body = document.querySelector(`#ch-${cid} .ch-body`);
+  const s = chamberState[cid];
+  body.innerHTML = `<div class="muted small-text"><span class="pp-spin"></span> Đang tải hồ sơ…</div>`;
+  try{
+    const p = await apiGet(`/api/chamber_profile?id=${cid}&nhan=${s.nhan}&trang=${s.trang}&kich_thuoc=25`);
+    body.innerHTML = renderChamberBody(p, cid);
+  }catch(e){
+    body.innerHTML = `<div class="btn-row"><button class="btn ghost small" onclick="loadChamber(${cid})">Thử lại</button></div>`;
+    showNotice(body.querySelector("button"), e.message, "err");
+  }
+}
+
+function isoCard(name, val, line, cmp, an, lyDo){
+  if (an) return `<div class="iso-card off"><div class="iso-name">${name}</div><div class="iso-val">—</div><div class="small-text muted">Ẩn: ${escapeHtml(LY_DO_AN[lyDo] || lyDo || "")}</div></div>`;
+  return `<div class="iso-card"><div class="iso-name">${name}</div><div class="iso-val">${fmtTL(val)}</div><div class="small-text">${line}</div>${cmp ? `<div class="small-text muted">${cmp}</div>` : ""}</div>`;
+}
+
+function bars(items, total){
+  if (!items.length) return `<div class="small-text muted">—</div>`;
+  const max = Math.max(...items.map(x => x.n));
+  return `<div class="mini-bars">${items.map(x => `<div><span style="width:110px;">${escapeHtml(x.ten)}</span><span class="bar" style="width:${Math.max(4, 140 * x.n / max)}px;"></span><span class="muted">${x.n}${total ? "/" + total : ""}</span></div>`).join("")}</div>`;
+}
+
+function chainHtml(codes){
+  return `<span class="flow-chain">${codes.map((c, k) => (k ? `<span class="flow-arrow">→</span>` : "") + `<span class="flow-chip" role="link" tabindex="0" data-key onclick="location.href='/analyze?handle=${encodeURIComponent(c)}'">${escapeHtml(c)}</span>`).join("")}</span>`;
+}
+
+function vanDeHtml(p){
+  const vd = p.van_de || [];
+  if (!vd.length){
+    return (p.tu_khoa || []).length ? `<div class="van-de"><div class="vd-tieu-de">Họ đang bàn về</div>
+      <div class="small-text"><span>Từ khoá nổi bật:</span> <span class="no-i18n">${p.tu_khoa.map(escapeHtml).join(", ")}</span></div></div>` : "";
+  }
+  return `<div class="van-de"><div class="vd-tieu-de">Họ đang bàn về</div>
+    <div class="vd-luoi">${vd.map(v => `<div class="vd-nhom">
+      <div class="vd-dau"><b class="no-i18n">${escapeHtml(v.ten)}</b><span class="tag" title="Tỉ lệ bài trong buồng thuộc vấn đề này">${fmtPctBuong(v.ty_le)}</span></div>
+      <ul class="vd-bai">${(v.bai_tieu_bieu || []).map(b => `<li><span class="no-i18n">“${escapeHtml(b.noi_dung)}”</span>${b.so_lan > 1 ? ` <span class="muted nw">×${fmtNum(b.so_lan)}</span>` : ""}</li>`).join("")}</ul>
+    </div>`).join("")}</div>
+    <div class="small-text dim">Gom từ nội dung bài trong buồng theo các cụm từ đặc trưng, chạy trên máy. Tên nhóm ghép từ cụm từ, không phải câu do người viết.</div></div>`;
+}
+function renderChamberBody(p, cid){
+  const iso = p.co_lap || {};
+  const a = iso.cong_dong_khac || {}, b = iso.tin_trai_chieu || {}, c = iso.chu_de_khac || {};
+  const ignored = (a.lan_can_bi_bo_qua || []).length;
+  const isoHtml = `<div class="iso-grid">
+    ${isoCard("Cô lập khỏi cộng đồng khác", a.ket_noi_ngoai === null || a.ket_noi_ngoai === undefined ? null : 1 - a.ket_noi_ngoai,
+      `Liên kết ra ngoài ${fmtTL(a.ket_noi_ngoai)}; bỏ qua ${ignored} cộng đồng lân cận`, `Nền (cộng đồng cùng cỡ): ${fmtTL(a.nen_trung_vi)}`)}
+    ${isoCard("Cô lập khỏi tin trái chiều", b.chi_so, `Tin trái chiều trong buồng ${fmtPctBuong(b.trai_buong)}`, `Toàn bộ dữ liệu: ${fmtPctBuong(b.trai_nen)}`, b.an, b.ly_do_an)}
+    ${isoCard("Cô lập khỏi chủ đề khác", c.chi_so, `Phủ ${fmtPctBuong(c.do_phu)} chủ đề của bộ dữ liệu`,
+      (c.vang_mat || []).length ? "Vắng: " + c.vang_mat.slice(0, 3).map(x => escapeHtml(x.ten)).join(", ") : "", c.an, c.ly_do_an)}
+  </div>`;
+  const topicItems = (p.chu_de_chinh || []).map(x => ({ ten: x.ten, n: x.n }));
+  const phe = p.phe_chi_phoi;
+  const pheItems = phe ? [{ ten: pheName(phe), n: phe.n }, { ten: "khác", n: phe.n_tong - phe.n }] : [];
+  const tc = p.tong_cong || {};
+  const gate = (p.cong_vao || []).map(g => `<tr><td>${codeLink(g.nut_trong)}</td><td class="mono small-text">${g.nguon_ngoai.map(escapeHtml).join(", ")}</td><td>${g.so_tuong_tac}</td><td>${fmtPctBuong(g.ty_le_trai)}</td></tr>`).join("");
+  const seeds = (p.khoi_phat || []).map(k => `<li>${codeLink(k.hien_thi)} — ${k.so_thanh_vien_tuong_tac} thành viên tương tác${k.trong_buong ? "" : ' <span class="muted">(ngoài buồng)</span>'}</li>`).join("");
+  const amps = (p.khuech_dai || []).map(k => `<li>${codeLink(k.hien_thi)} — ${k.so_khan_gia_noi_bo} khán giả trong buồng ${nhanTag(k.nhan)}</li>`).join("");
+  const loops = (p.vong_tieu_bieu || []).map(v => `<div style="display:flex;gap:8px;align-items:center;">${chainHtml(v.chuoi_thong_tin)}
+      <span class="small-text muted">lặp ≥ ${v.so_lan_lap} lần${v.chu_de ? " · " + escapeHtml(v.chu_de) : ""}${v.chua_kiem_lap ? " · chưa kiểm lấp" : ""}</span>
+      <a class="btn ghost small" href="/graph?focus=${encodeURIComponent(v.chuoi_thong_tin[0])}&flow=1">Xem</a></div>`).join("");
+  const s = chamberState[cid];
+  const filt = ["tat_ca", "loi", "ria"].map(k => `<button class="btn small ${s.nhan === k ? "" : "ghost"}" onclick="chamberFilter(${cid}, '${k}')">${LOC_NHAN[k]}</button>`).join("");
+  const pv = x => x === null || x === undefined ? "—" : x.toFixed(2).replace(".", UI_DEC);
+  const rows = (p.thanh_vien || []).map(r => `<tr><td>${codeLink(r.hien_thi)}</td><td>${nhanTag(r.nhan)}</td><td>${r.diem_ca_nhan === null ? "—" : r.diem_ca_nhan.toFixed(2).replace(".", UI_DEC)}</td>
+      <td>${r.dat_ca_nhan === null || r.dat_ca_nhan === undefined ? "—" : r.dat_ca_nhan ? "✓" : "✗"}</td>
+      <td class="small-text mono col-p">${pv(r.P1)} · ${pv(r.P2)} · ${pv(r.P3)} · ${pv(r.P4)} · ${r.P5 ? "1" : "0"} · ${pv(r.P6)}</td>
+      <td>${VAI_TRO[r.vai_tro] || ""}</td><td>${escapeHtml(r.chu_de_chinh || "—")}</td><td><a class="btn ghost small" href="/analyze?handle=${encodeURIComponent(r.hien_thi)}">Phân tích</a></td></tr>`).join("");
+  const pager = p.tong_so_trang > 1 ? `<div class="btn-row" style="margin-top:6px;">
+      <button class="btn ghost small" ${p.trang <= 1 ? "disabled" : ""} onclick="chamberPage(${cid}, -1)">‹</button>
+      <span class="small-text">${UI_LANG === "en" ? "Page" : "Trang"} ${p.trang}/${p.tong_so_trang}</span>
+      <button class="btn ghost small" ${p.trang >= p.tong_so_trang ? "disabled" : ""} onclick="chamberPage(${cid}, 1)">›</button></div>` : "";
+  return `${vanDeHtml(p)}<div class="btn-row" style="margin:4px 0 12px;"><a class="btn secondary small" href="/analyze?buong=${encodeURIComponent(cid)}">Tra tài khoản của nhóm này</a>
+      <a class="btn ghost small" href="/graph?nhom=${encodeURIComponent(cid)}">Xem trên sơ đồ mạng</a></div>
+    ${isoHtml}
+    <div class="grid grid-2" style="gap:12px;">
+      <div><div class="small-text muted">Chủ đề (tương tác nội bộ)</div>${bars(topicItems)}</div>
+      <div><div class="small-text muted">Phe</div>${bars(pheItems)}</div>
+    </div>
+    <details class="more-box" style="margin-top:12px;"><summary>Cổng vào: tin bên ngoài lọt vào qua ai</summary>
+    ${gate ? `<div class="table-wrap"><table><thead><tr><th>Thành viên</th><th>Nguồn ngoài</th><th>Tương tác</th><th>Trái chiều</th></tr></thead><tbody>${gate}</tbody></table></div>
+      <div class="small-text">${tc.so_cong} nút là điểm thông tin ngoài lọt vào; ${fmtPctBuong(tc.ty_le_tin_trai_qua_cong)} tin qua cổng là tin trái chiều.</div>`
+      : `<div class="small-text muted">Không có tương tác nào với nội dung ngoài buồng.</div>`}
+    </details>
+    <div class="grid grid-2" style="gap:12px;margin-top:12px;">
+      <div><div class="card-title" style="font-size:13px;">Khởi phát</div><ul class="small-text">${seeds || "<li class='muted'>—</li>"}</ul></div>
+      <div><div class="card-title" style="font-size:13px;">Khuếch đại</div><ul class="small-text">${amps || "<li class='muted'>—</li>"}</ul></div>
+    </div>
+    <div class="card-title" style="font-size:13px;margin-top:8px;">Vòng tiêu biểu (theo chiều thông tin)</div>
+    ${loops || `<div class="small-text muted">Không có vòng không bị lấp trong giới hạn độ dài.</div>`}
+    <div class="card-title" style="font-size:13px;margin-top:12px;">Thành viên</div>
+    <div class="btn-row" style="margin-bottom:6px;">${filt}<label class="small-text dim" style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-left:auto;"><input type="checkbox" ${hienP ? "checked" : ""} onchange="doiHienP(this.checked)"> <span>Hiện chỉ số P1–P6</span></label></div>
+    <div class="table-wrap" style="max-height:380px;"><table class="bang-tv ${hienP ? "hien-p" : ""}"><thead><tr><th>Mã</th><th>Nhãn</th><th>Điểm</th><th>Tự đạt</th><th class="col-p" title="P1 · P2 · P3 · P4 · P5 · P6">P1–P6</th><th>Vai trò</th><th>Chủ đề</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="8" class="muted">Không có thành viên phù hợp.</td></tr>`}</tbody></table></div>
+    ${pager}`;
+}
+
+let hienP = false;
+function doiHienP(on){ hienP = on; document.querySelectorAll(".bang-tv").forEach(b => b.classList.toggle("hien-p", on)); }
+function chamberFilter(cid, nhan){ chamberState[cid].nhan = nhan; chamberState[cid].trang = 1; loadChamber(cid); }
+function chamberPage(cid, d){ chamberState[cid].trang += d; loadChamber(cid); }
+
+async function runPipelineHere(btn){
+  btn.disabled = true;
+  try{
+    const r = await batDauPhanTich(btn);
+    if (!r) return;
+    const panel = document.getElementById("pipeline-progress");
+    moManCho(document.getElementById("chamber-wrap"));
+    const job = await followJob(r.job_id, panel, { onTick: capNhatManCho, titles: { running: "Đang chạy phân tích…", done: "Phân tích xong", error: "Phân tích gặp lỗi", cancelled: "Đã hủy phân tích" } });
+    dongManCho();
+    if (job.trang_thai === "done") await loadEcho();
+    else if (job.trang_thai === "error") showNotice(btn, job.loi || "Phân tích gặp lỗi.", "err");
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; dongManCho(); }
+}
+
+choPhanTichDangChay(document.getElementById("chamber-wrap")).catch(() => {}).then(loadEcho);
+</script>
+{% endblock %}

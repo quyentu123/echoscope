@@ -1,0 +1,1768 @@
+# Bản dịch viết tay (bổ sung / ghi đè en.tsv) — chuỗi trình trích không lấy được (có dấu \ hoặc ${...}).
+Thiếu {0} cột bắt buộc — chọn cột nguồn hoặc để hệ thống tự sinh.	{0} required columns missing — choose a source column or let the system auto-generate them.
+Dán đường dẫn, vd C:\dataset_echochamber	Paste a path, e.g. C:\dataset_echochamber
+✗ {0} ({1}): F1 {2}.	✗ {0} ({1}): F1 {2}.
+✗ Không phân biệt được {0} ({1}): báo nhầm trung bình {2} người.	✗ Cannot tell apart {0} ({1}): {2} users wrongly flagged on average.
+{0} người dùng	{0} users
+{0} cạnh	{0} edges
+English	English
+cascade: cụm dày dạng DAG, không có vòng có hướng	cascade: dense DAG-shaped cluster, no directed loops
+thác lan truyền: cụm dày dạng DAG, không có vòng có hướng	cascade: dense DAG-shaped cluster, no directed loops
+cạnh hai chiều dày: đồ thị dây cung, mọi vòng bị lấp	dense two-way edges: chordal graph, every loop is filled
+cụm mở: có vòng nhưng ~50% cạnh ra ngoài, nhãn hỗn hợp	open clusters: has loops but ~50% of edges go outside, mixed labels
+cụm nhỏ: các cặp hai người tương tác qua lại	small clusters: pairs of users interacting with each other
+Ở S4, {0} gọi {1} người rìa là thành viên buồng; M2 {2} — M2 tách được nhờ P5 (người rìa không nằm trên vòng).	In S4, {0} calls {1} of peripheral users chamber members; M2 {2} — M2 separates them thanks to P5 (peripheral users are not on loops).
+Ở S4, {0} gọi {1} người rìa là thành viên buồng; M2 {2}.	In S4, {0} calls {1} of peripheral users chamber members; M2 {2}.
+Ở {0}, M2 có F1 {1} thấp hơn {2}.	In {0}, M2's F1 {1} is lower than {2}.
+Ở S5 (cụm cạnh hai chiều dày), {0} báo nhầm trung bình {1} người; M2 báo nhầm {2}.	In S5 (dense two-way-edge cluster), {0} wrongly flag {1} users on average; M2 wrongly flags {2}.
+Ở S2 (cascade dạng DAG), {0} báo nhầm trung bình {1} người; M2 báo nhầm {2}.	In S2 (DAG-shaped cascade), {0} wrongly flag {1} users on average; M2 wrongly flags {2}.
+Ở S2 (thác lan truyền dạng DAG), {0} báo nhầm trung bình {1} người; M2 báo nhầm {2}.	In S2 (DAG-shaped cascade), {0} wrongly flag {1} users on average; M2 wrongly flags {2}.
+Ở S3 (cụm mở), {0} báo nhầm trung bình {1} người; M2 báo nhầm {2}.	In S3 (open cluster), {0} wrongly flag {1} users on average; M2 wrongly flags {2}.
+Chế độ {0} · {1} hạt giống/kịch bản ({2})	Mode {0} · {1} seeds/scenario ({2})
+{0} hạt giống/kịch bản ({1})	{0} seeds/scenario ({1})
+chạy {0} ({1}s)	run {0} ({1}s)
+tham số	parameters
+{0} người dùng · Lõi	{0} users · Core
+Vùng buồng: {0} ({1})	Chamber zone: {0} ({1})
+Trong buồng: {0} ({1})	In chamber: {0} ({1})
+Lõi: {0} ({1})	Core: {0} ({1})
+Rìa: {0} ({1})	Periphery: {0} ({1})
+Ngoài: {0} ({1})	Outside: {0} ({1})
+Bong bóng: {0} ({1})	Bubble: {0} ({1})
+Cạnh buồng: {0} ({1})	Chamber-adjacent: {0} ({1})
+Trung lập: {0} ({1})	Neutral: {0} ({1})
+Lệch môi trường: {0} ({1})	At odds with surroundings: {0} ({1})
+Thiếu dữ liệu: {0} ({1})	Insufficient data: {0} ({1})
+Trong buồng	In chamber
+Hai phe: hai buồng lập trường đối lập	Two sides: two chambers with opposing stances
+web: không phải buồng – trượt {0} (có dấu hiệu buồng)	EchoScope: not a chamber – fails {0} (shows chamber signs)
+EchoScope: không phải buồng – trượt {0} (có dấu hiệu buồng)	EchoScope: not a chamber – fails {0} (shows chamber signs)
+— đã được người khác huấn luyện sẵn (fine-tuned) trên dữ liệu tin giả tiếng Anh, tải về từ Hugging Face và chỉ dùng để	— already fine-tuned by others on English fake-news data, downloaded from Hugging Face and used only for
+Tiếng Việt	Vietnamese
+của Google — không còn chạy model dịch cục bộ. Hiểu ngữ cảnh/từ lóng tốt hơn model cũ, nhưng CẦN Internet + khoá truy cập + có hạn mức miễn phí hằng ngày.	by Google — the local translation model is no longer used. It understands context/slang better than the old model, but NEEDS Internet + an API key + has a free daily quota.
+của Google — không còn chạy mô hình dịch cục bộ. Hiểu ngữ cảnh/từ lóng tốt hơn mô hình cũ, nhưng CẦN Internet + khoá truy cập + có hạn mức miễn phí hằng ngày.	by Google — the local translation model is no longer used. It understands context/slang better than the old model, but NEEDS Internet + an API key + has a free daily quota.
+không còn chạy model dịch cục bộ. Hiểu ngữ cảnh/từ lóng tốt hơn model cũ, nhưng CẦN Internet + khoá truy cập + có hạn mức miễn phí hằng ngày.	the local translation model is no longer used. It understands context/slang better than the old model, but NEEDS Internet + an API key + has a free daily quota.
+không còn chạy mô hình dịch cục bộ. Hiểu ngữ cảnh/từ lóng tốt hơn mô hình cũ, nhưng CẦN Internet + khoá truy cập + có hạn mức miễn phí hằng ngày.	the local translation model is no longer used. It understands context/slang better than the old model, but NEEDS Internet + an API key + has a free daily quota.
+Nếu Gemini lỗi hoặc hết hạn mức, hệ thống báo lỗi trực tiếp thay vì âm thầm trả bản dịch khác.	If Gemini fails or the quota runs out, the system reports the error directly instead of silently returning a different translation.
+nhanh	quick
+Ghim	Pin
+{0} về {1} ({2})	{0} about {1} ({2})
+{0} về {1}	{0} about {1}
+Xem	View
+{0}% nên chọn	{0}% recommended
+# Mô phỏng kéo-thả (what-if): câu so sánh rủi ro và nhãn cộng đồng
+cộng đồng	community
+buồng âm vang #{0}	echo chamber #{0}
+cộng đồng #{0} (có dấu hiệu buồng)	community #{0} (chamber signs)
+Rủi ro giảm {0} điểm so với {1} (nơi họ đang ở).	Risk is {0} points lower than in {1}, where the user is now.
+Rủi ro tăng {0} điểm so với {1} (nơi họ đang ở).	Risk is {0} points higher than in {1}, where the user is now.
+Rủi ro không đổi so với {0} (nơi họ đang ở).	Risk is unchanged compared with {0}, where the user is now.
+{0}% nội dung ở {1} là tin giả.	{0}% of the content in {1} is fake news.
+Rủi ro giảm {0} điểm so với cộng đồng #{1} (có dấu hiệu buồng) (nơi họ đang ở).	Risk is {0} points lower than in community #{1} (chamber signs), where the user is now.
+Rủi ro tăng {0} điểm so với cộng đồng #{1} (có dấu hiệu buồng) (nơi họ đang ở).	Risk is {0} points higher than in community #{1} (chamber signs), where the user is now.
+Chỉ số rủi ro là heuristic trên cấu trúc mạng và tỉ lệ tin giả, không phải xác suất.	The risk score is a heuristic based on network structure and fake-news rate, not a probability.
+Chỉ số rủi ro là quy tắc kinh nghiệm trên cấu trúc mạng và tỉ lệ tin giả, không phải xác suất.	The risk score is a heuristic based on network structure and fake-news rate, not a probability.
+ⓘ Chỉ số rủi ro là heuristic trên cấu trúc mạng và tỉ lệ tin giả, không phải xác suất.	ⓘ The risk score is a heuristic based on network structure and fake-news rate, not a probability.
+ⓘ Chỉ số rủi ro là quy tắc kinh nghiệm trên cấu trúc mạng và tỉ lệ tin giả, không phải xác suất.	ⓘ The risk score is a heuristic based on network structure and fake-news rate, not a probability.
+# Rà soát 2026-11: chuỗi còn sót khi giao diện tiếng Anh
+Đã chạy phân tích	Analysis run
+Không thấy cột nào giống văn bản thật - chọn đúng cột nội dung, nếu không mọi dòng sẽ rơi vào “Khác”.	No column looks like real text — pick the right content column, otherwise every row will fall into “Other”.
+β₁ = {0}, cần > {1} (thiếu {2} vòng)	β₁ = {0}, needs > {1} ({2} loops short)
+Mã phân tích	Analysis ID
+Mã sao lưu	Backup ID
+Cập nhật	Updated
+Chỉ giữ dòng đúng chủ đề	Keep only on-topic rows
+Chủ đề đã chọn	Selected topics
+Cột tự sinh	Auto-generated columns
+Đã xoá file gốc	Original file deleted
+Đã xoá tệp gốc	Original file deleted
+Chiều dịch	Direction
+Đường dẫn	Path
+Thuật ngữ (EN)	Term (EN)
+Tên	Name
+Phân vị	Percentile
+Số dòng sau lọc	Rows after filtering
+Số buồng âm vang	Echo chambers
+Số ký tự	Characters
+Số phân tích chủ đề đã xoá	Topic analyses deleted
+Tên file lưu	Stored file name
+Tên tệp lưu	Stored file name
+Thời gian (giây)	Time (s)
+Tóm tắt	Summary
+Phiên bản	Version
+Số người mỗi cộng đồng	Users per community
+Giữ toàn bộ {0} dòng	Keep all {0} rows
+Chưa đạt mục tiêu {0} buồng (có {1}); đã thử {2}	Target of {0} chambers not reached ({1} found); already tried {2}
+Dataset kết quả không có buồng âm vang nào: {0}	The resulting dataset has no echo chambers: {0}
+Bộ dữ liệu kết quả không có buồng âm vang nào: {0}	The resulting dataset has no echo chambers: {0}
+{0} giây	{0} s
+{0} phút	{0} min
+{0} giờ	{0} h
+Theo thời gian	By time
+Theo sự kiện	By event
+Theo vùng mạng (snowball)	By network region (snowball)
+Giữ các dòng mới nhất theo cột thời gian (timestamp).	Keep the most recent rows by the timestamp column.
+Giữ trọn các sự kiện/tin lan truyền lớn nhất, mỗi sự kiện lấy đủ mọi dòng.	Keep the largest events/stories whole, with every row of each event.
+Bắt đầu từ người hoạt động nhiều nhất rồi lan sang hàng xóm, giữ nguyên các cụm và vòng lan truyền.	Start from the most active users and expand to their neighbours, keeping clusters and propagation loops intact.
+Dataset không có cột thời gian đọc được.	The dataset has no readable time column.
+Bộ dữ liệu không có cột thời gian đọc được.	The dataset has no readable time column.
+Dataset không có cột sự kiện (event_id).	The dataset has no event column (event_id).
+Bộ dữ liệu không có cột sự kiện (event_id).	The dataset has no event column (event_id).
+Gần như mỗi dòng là một sự kiện riêng (event_id tự sinh) — cắt theo sự kiện không có ý nghĩa.	Almost every row is its own event (auto-generated event_id) — cutting by event is meaningless.
+Giữ {0} dòng mới nhất, từ {1} đến {2}.	Kept the {0} most recent rows, from {1} to {2}.
+Giữ {0} dòng mới nhất.	Kept the {0} most recent rows.
+Sự kiện lớn nhất đã vượt {0} dòng — chỉ giữ {1} dòng đầu của sự kiện này.	The largest event already exceeds {0} rows — kept only its first {1} rows.
+Giữ trọn {0}/{1} sự kiện lớn nhất ({2} dòng).	Kept {0}/{1} largest events whole ({2} rows).
+Giữ {0}/{1} người dùng quanh {2} điểm xuất phát hoạt động mạnh nhất ({3} dòng).	Kept {0}/{1} users around {2} most-active starting point(s) ({3} rows).
+Số dòng sau rút gọn phải từ {0} trở lên.	The reduced dataset must have at least {0} rows.
+Số dòng sau rút gọn phải nhỏ hơn số dòng hiện có ({0}).	The reduced row count must be smaller than the current row count ({0}).
+Cách rút gọn không hợp lệ.	Invalid reduction method.
+Chưa có dữ liệu để rút gọn.	No data to reduce yet.
+Số dòng phải là số nguyên.	Row count must be an integer.
+Dataset sau rút gọn không hợp lệ: {0}	The reduced dataset is invalid: {0}
+Bộ dữ liệu sau rút gọn không hợp lệ: {0}	The reduced dataset is invalid: {0}
+File vượt quá {0} MB. Hãy dùng 'Thêm file từ thư mục' hoặc rút gọn dataset trước khi tải lên.	File exceeds {0} MB. Use 'Add file from folder' or reduce the dataset before uploading.
+Tệp vượt quá {0} MB. Hãy dùng 'Thêm tệp từ thư mục' hoặc rút gọn bộ dữ liệu trước khi tải lên.	File exceeds {0} MB. Use 'Add file from folder' or reduce the dataset before uploading.
+Rút gọn dataset lớn	Reduce a large dataset
+Rút gọn bộ dữ liệu lớn	Reduce a large dataset
+Đã rút gọn từ {0} còn {1} dòng	Reduced from {0} to {1} rows
+File gốc vẫn giữ nguyên trong danh sách file.	The original file is kept unchanged in the file list.
+Tệp gốc vẫn giữ nguyên trong danh sách tệp.	The original file is kept unchanged in the file list.
+Dataset có {0} dòng · {1} người dùng.	The dataset has {0} rows · {1} users.
+Bộ dữ liệu có {0} dòng · {1} người dùng.	The dataset has {0} rows · {1} users.
+Ước tính chạy phân tích khoảng {0}, RAM cao nhất khoảng {1}.	Estimated pipeline run about {0}, peak RAM about {1}.
+Vượt ngưỡng gợi ý {0} dòng — có thể chạy toàn bộ (máy cần đủ RAM) hoặc rút gọn.	Above the suggested limit of {0} rows — you can run it in full (the machine needs enough RAM) or reduce it.
+Cách rút gọn	Reduction method
+Số dòng giữ lại	Rows to keep
+Rút gọn dataset	Reduce dataset
+Rút gọn bộ dữ liệu	Reduce dataset
+Rút gọn dataset…	Reduce dataset…
+Rút gọn bộ dữ liệu…	Reduce dataset…
+{0} — không dùng được	{0} — unavailable
+Sau rút gọn: ước tính khoảng {0}, RAM khoảng {1}.	After reduction: about {0}, RAM about {1}.
+Không cắt dòng ngẫu nhiên (sẽ làm đứt vòng lan truyền, β₁ giảm).	Rows are not dropped at random (that would break propagation loops and lower β₁).
+Bản rút gọn được lưu thành file mới, file gốc giữ nguyên.	The reduced version is saved as a new file; the original is kept.
+Bản rút gọn được lưu thành tệp mới, tệp gốc giữ nguyên.	The reduced version is saved as a new file; the original is kept.
+Đã rút gọn còn {0} dòng — lưu thành file mới.	Reduced to {0} rows — saved as a new file.
+Đã rút gọn còn {0} dòng — lưu thành tệp mới.	Reduced to {0} rows — saved as a new file.
+Chỉ số đồ thị	Graph metrics
+1 lưu ý	1 note
+Có lưu ý về hướng cạnh	There is a note about edge direction
+Betti₀ (thành phần liên thông)	Betti₀ (connected components)
+Betti₁ (vòng không bị lấp)	Betti₁ (unfilled loops)
+Mật độ toàn đồ thị	Whole-graph density
+Các cộng đồng	Communities
+Hiện chỉ số chi tiết	Show detailed metrics
+Bấm vào một dòng để xem cộng đồng đó trên sơ đồ và luồng thông tin của nó.	Click a row to see that community on the graph together with its information flow.
+Còn thiếu	Still missing
+Hiện {0} cộng đồng bình thường	Show {0} normal communities
+Ẩn {0} cộng đồng bình thường	Hide {0} normal communities
+Chiều thông tin chảy	Direction of information flow
+Xem trên sơ đồ + luồng thông tin	Show on graph + information flow
+Cách thao tác trên sơ đồ	How to use the graph
+Kéo nền để di chuyển; Ctrl + cuộn để phóng to/thu nhỏ.	Drag the background to pan; Ctrl + scroll to zoom.
+Bấm một nút để xem hồ sơ người dùng; kéo một nút sang vùng khác để mô phỏng đổi buồng.	Click a node to see the user profile; drag a node into another area to simulate a chamber change.
+Ghim: bật rồi bấm vào nút để giữ nó trong danh sách.	Pin: turn it on, then click a node to keep it in the list.
+Mũi tên chỉ chiều thông tin chảy.	Arrows show the direction of information flow.
+Theo cách cũ (chỉ nhóm): {0} buồng	Old method (group-level only): {0} chambers
+Biến thể chính quy	Regular variant
+Biến thể không chính quy	Non-regular variant
+Xem {0} bước	Show {0} steps
+So sánh phương pháp của web (M2) với 5 phương pháp phát hiện buồng âm vang mà các nghiên cứu khác dùng.	Compares EchoScope's method (M2) with 5 echo-chamber detection methods used in other studies.
+So sánh phương pháp của EchoScope (M2) với 5 phương pháp phát hiện buồng âm vang mà các nghiên cứu khác dùng.	Compares EchoScope's method (M2) with 5 echo-chamber detection methods used in other studies.
+Hiệu quả (có đáp án)	Effectiveness (ground truth)
+Trên dataset hiện tại	On the current dataset
+Trên bộ dữ liệu hiện tại	On the current dataset
+Đổi từng khâu của web	Swap one stage of EchoScope's method
+Đổi từng khâu của EchoScope	Swap one stage of EchoScope's method
+Phương pháp & tài liệu	Methods & references
+⚙ Tuỳ chọn	⚙ Options
+Ngưỡng và độ kỹ khi đo	Thresholds and measurement depth
+▶ Đo độ chính xác	▶ Measure accuracy
+Đo lại	Measure again
+Chạy trên 8 kịch bản tổng hợp có đáp án (S1–S8); 4 kịch bản bẫy (S2, S3, S5, S6) không có buồng.	Runs on 8 synthetic scenarios with ground truth (S1–S8); the 4 trap scenarios (S2, S3, S5, S6) contain no chamber.
+Bấm “▶ Đo độ chính xác”. Chế độ nhanh mất khoảng một đến vài phút.	Click “▶ Measure accuracy”. Quick mode takes about one to a few minutes.
+F1 (kịch bản có buồng)	F1 (scenarios with a chamber)
+Báo nhầm ở kịch bản bẫy	False alarms in trap scenarios
+Gọi nhầm người rìa (S4)	Peripheral users mislabelled (S4)
+Thời gian / lần	Time / run
+Ô tốt nhất mỗi cột in đậm. Rê chuột lên tiêu đề cột để xem cách tính.	The best cell in each column is bold. Hover a column header to see how it is computed.
+Nhận xét chi tiết	Detailed observations
+▶ Chạy so sánh	▶ Run comparison
+Dataset này không có đáp án: chỉ cho thấy các phương pháp khác nhau ở đâu, không cho biết phương pháp nào đúng hơn.	This dataset has no ground truth: it only shows where the methods differ, not which one is more correct.
+Bộ dữ liệu này không có đáp án: chỉ cho thấy các phương pháp khác nhau ở đâu, không cho biết phương pháp nào đúng hơn.	This dataset has no ground truth: it only shows where the methods differ, not which one is more correct.
+Bấm “▶ Chạy so sánh” (cần chạy phân tích ở trang Sơ đồ mạng trước).	Click “▶ Run comparison” (run the analysis on the Network map page first).
+Trùng với Lõi M2	Overlap with M2 core
+Mỗi phương pháp gọi người này là gì, và vì sao. Bấm vào ô để chọn trong danh sách thành viên các buồng, hoặc gõ mã bất kỳ.	What each method labels this user, and why. Click the box to pick from chamber members, or type any code.
+Mức trùng khớp và phân bố nhãn	Overlap and label distribution
+Trùng khớp (Jaccard) tập người “trong buồng”	Overlap (Jaccard) of “in-chamber” users
+▶ Chạy phân tích	▶ Run analysis
+Thay từng khâu một của phương pháp web (cách chia cộng đồng, hoặc quy tắc kết luận buồng), giữ nguyên khâu còn lại.	Swaps one stage of EchoScope's method at a time (community detection, or the chamber decision rule), keeping the other stage unchanged.
+Thay từng khâu một của phương pháp EchoScope (cách chia cộng đồng, hoặc quy tắc kết luận buồng), giữ nguyên khâu còn lại.	Swaps one stage of EchoScope's method at a time (community detection, or the chamber decision rule), keeping the other stage unchanged.
+Hãy chạy phân tích ở trang "Sơ đồ mạng" trước, sau đó bấm “Chạy phân tích”.	Run the pipeline on the "Network map" page first, then click “Run analysis”.
+A. Đổi thuật toán chia cộng đồng (bước 3)	A. Swap the community detection algorithm (step 3)
+Mỗi cách chia đều được áp đúng bộ điều kiện của web, nên khác biệt ở cột “Số buồng” chỉ do bước chia cộng đồng gây ra.	Each partition gets exactly EchoScope's conditions, so differences in the “Chambers” column come only from community detection.
+Mỗi cách chia đều được áp đúng bộ điều kiện của EchoScope, nên khác biệt ở cột “Số buồng” chỉ do bước chia cộng đồng gây ra.	Each partition gets exactly EchoScope's conditions, so differences in the “Chambers” column come only from community detection.
+Bấm một hàng để xem danh sách cộng đồng.	Click a row to see the list of communities.
+6 phương pháp được so sánh	The 6 methods compared
+Bấm một hàng để xem nguồn, phần phỏng theo và các ví dụ bắt được / không bắt được.	Click a row to see the source, what was adapted, and examples caught / missed.
+Hướng cạnh	Edge direction
+Các bước của pipeline mà phương pháp này dùng (tô sáng):	Pipeline steps this method uses (highlighted):
+Các bước của quy trình phân tích mà phương pháp này dùng (tô sáng):	Pipeline steps this method uses (highlighted):
+Kết luận:	Conclusion:
+M2 báo nhầm {0} người ở kịch bản bẫy (các phương pháp khác: {1} người)	M2 raises {0} false alarms in trap scenarios (other methods: {1})
+và xếp thứ {0}/{1} về F1 ở kịch bản có buồng.	and ranks {0}/{1} on F1 in scenarios with a chamber.
+F1 của M2	M2 F1
+Báo nhầm của M2	M2 false alarms
+Báo nhầm của PP khác	Other methods' false alarms
+phương pháp khác: {0}	other methods: {0}
+người / kịch bản bẫy · hạng {0}/{1}	users / trap scenario · rank {0}/{1}
+người / kịch bản bẫy	users / trap scenario
+Dùng lại kết quả đã đo với cùng tham số. Bấm “Đo lại” để đo lại.	Reused the result measured with the same parameters. Click “Measure again” to re-measure.
+Người M2 gọi là Rìa / Bong bóng / Cạnh buồng — phương pháp khác gọi là gì	Users M2 calls Periphery / Bubble / Chamber-adjacent — what other methods call them
+M2: Louvain → β₁ đồng điều đường có hướng + 5 điều kiện → P1–P6 → điều kiện 6.	M2: Louvain → β₁ Directed Path Homology + 5 conditions → P1–P6 → condition 6.
+Mọi số liệu trên trang được tính khi chạy.	Every figure on this page is computed at run time.
+Phương pháp phải thay một bước vì thiếu mã gốc/thư viện được ghi nhãn	Methods that had to replace a step because the original code/library is unavailable are labelled
+{0} — rút gọn {1} dòng	{0} — reduced to {1} rows
+Buồng = cộng đồng đạt đủ 5 điều kiện nhóm và điều kiện 6.	Chamber = a community that meets all 5 group conditions and condition 6.
+Cộng đồng có dấu hiệu = chỉ còn thiếu 1 điều kiện, được đánh dấu để theo dõi.	Community with signs = only 1 condition short, flagged for monitoring.
+Có dấu hiệu buồng	With chamber signs
+Cộng đồng bình thường	Normal communities
+Tổng cộng đồng	Total communities
+Không có cộng đồng nào đạt đủ 5 điều kiện nhóm và điều kiện 6.	No community meets all 5 group conditions and condition 6.
+Chưa phải buồng theo định nghĩa.	Not a chamber by definition yet.
+Bấm vào một cộng đồng để xem từng điều kiện và còn thiếu bao nhiêu.	Click a community to see each condition and how far it falls short.
+{0} thành viên	{0} members
+đạt {0}/5, điều kiện 6 đạt	meets {0}/5, condition 6 met
+đạt {0}/5, điều kiện 6 chưa đạt	meets {0}/5, condition 6 not met
+đạt {0}/5	meets {0}/5
+Thiếu: {0}	Missing: {0}
+{0} (còn {1} vòng)	{0} ({1} loops short)
+{0} (còn {1} người)	{0} ({1} users short)
+liên kết ngoài	external links
+lập trường	stance
+điều kiện 6	condition 6
+{0}/{1} thành viên tự đạt cá nhân	{0}/{1} members self-qualify
+{0} người nằm trên vòng.	{0} users lie on loops.
+Hồ sơ thành viên	Member profiles
+Phân tích thành viên tiêu biểu	Analyse a representative member
+Đang đánh dấu rộng hơn (cho phép thiếu nhiều hơn 1 điều kiện) — sẽ có nhiều cộng đồng bình thường được đánh dấu.	Flagging more broadly (allowing more than 1 missing condition) — many normal communities will be flagged.
+Không có cộng đồng nào chỉ thiếu ≤ {0} điều kiện.	No community is missing only ≤ {0} conditions.
+Tìm mã ẩn danh hoặc mã gốc…	Search code or ID…
+{0} người dùng	{0} users
+Trang {0}/{1}	Page {0}/{1}
+Không đủ RAM để {0}: dataset {1} dòng cần khoảng {2} GB, máy chỉ còn khoảng {3} GB dùng được.	Not enough RAM to {0}: the {1}-row dataset needs about {2} GB, but only about {3} GB is usable on this machine.
+Không đủ RAM để {0}: bộ dữ liệu {1} dòng cần khoảng {2} GB, máy chỉ còn khoảng {3} GB dùng được.	Not enough RAM to {0}: the {1}-row dataset needs about {2} GB, but only about {3} GB is usable on this machine.
+Hãy rút gọn dataset ở trang Nạp dữ liệu (mục Rút gọn dataset) hoặc đóng bớt ứng dụng khác rồi chạy lại.	Reduce the dataset on the Load data page (Reduce dataset section) or close other applications, then run again.
+Hãy rút gọn bộ dữ liệu ở trang Nạp dữ liệu (mục Rút gọn bộ dữ liệu) hoặc đóng bớt ứng dụng khác rồi chạy lại.	Reduce the dataset on the Load data page (Reduce dataset section) or close other applications, then run again.
+chạy phân tích	run the analysis
+so sánh phương pháp	compare methods
+Cột thời gian chỉ là số thứ tự (0, 1, 2…), không phải ngày giờ.	The time column is only a sequence number (0, 1, 2…), not a date/time.
+Thuật ngữ	Glossary
+Giải thích mọi thuật ngữ dùng trong web: nhãn người dùng, điều kiện của buồng, các chỉ số và từ chuyên ngành.	Explains every term used in EchoScope: user labels, chamber conditions, indicators and technical vocabulary.
+Giải thích mọi thuật ngữ dùng trong EchoScope: nhãn người dùng, điều kiện của buồng, các chỉ số và từ chuyên ngành.	Explains every term used in EchoScope: user labels, chamber conditions, indicators and technical vocabulary.
+Tìm thuật ngữ, vd: lõi buồng, Betti, P5…	Search terms, e.g. chamber core, Betti, P5…
+Đề xuất thuật ngữ mới từ dataset hiện tại	Suggest new terms from the current dataset
+Đề xuất thuật ngữ mới từ bộ dữ liệu hiện tại	Suggest new terms from the current dataset
+Tìm các cụm từ xuất hiện nhiều trong dataset đang nạp mà từ điển chưa có. Bạn duyệt thì mới được thêm.	Finds phrases that occur often in the loaded dataset and are not in the glossary yet. Nothing is added until you approve it.
+Tìm các cụm từ xuất hiện nhiều trong bộ dữ liệu đang nạp mà từ điển chưa có. Bạn duyệt thì mới được thêm.	Finds phrases that occur often in the loaded dataset and are not in the glossary yet. Nothing is added until you approve it.
+Các thuật toán	Algorithms
+Mọi thuật toán đang chạy trong web: dùng ở đâu, hoạt động thế nào và tính bằng công thức nào. Số trong ngoặc vuông dẫn tới tài liệu tham khảo ở cuối mục.	Every algorithm running in EchoScope: where it is used, how it works and which formulas it computes. Numbers in square brackets point to the references at the end of the section.
+Mọi thuật toán đang chạy trong EchoScope: dùng ở đâu, hoạt động thế nào và tính bằng công thức nào. Số trong ngoặc vuông dẫn tới tài liệu tham khảo ở cuối mục.	Every algorithm running in EchoScope: where it is used, how it works and which formulas it computes. Numbers in square brackets point to the references at the end of the section.
+Lọc thuật toán, vd: Louvain, đồng điều, TF-IDF…	Filter algorithms, e.g. Louvain, homology, TF-IDF…
+Mở tất cả	Expand all
+Các model đang học dần	Models that keep learning
+Các mô hình đang học dần	Models that keep learning
+Classifier tin giả phụ trợ — độ chính xác theo thời gian	Auxiliary fake-news classifier — accuracy over time
+Bộ phân loại tin giả phụ trợ — độ chính xác theo thời gian	Auxiliary fake-news classifier — accuracy over time
+Kiểm chứng độ chính xác thật — AI lỗi hay do file dataset?	Checking real accuracy — is it the AI or the dataset file?
+Kiểm chứng độ chính xác thật — AI lỗi hay do tệp bộ dữ liệu?	Checking real accuracy — is it the AI or the dataset file?
+Dataset COVID-19 đọc từ thư mục dataset cục bộ trên máy bạn (không tải qua mạng) — đồng thời nạp nhãn tin giả đã kiểm chứng cho classifier phụ trợ.	COVID-19 dataset read from the local dataset folder on your machine (not downloaded) — it also loads verified fake-news labels for the auxiliary classifier.
+Bộ dữ liệu COVID-19 đọc từ thư mục bộ dữ liệu cục bộ trên máy bạn (không tải qua mạng) — đồng thời nạp nhãn tin giả đã kiểm chứng cho bộ phân loại phụ trợ.	COVID-19 dataset read from the local dataset folder on your machine (not downloaded) — it also loads verified fake-news labels for the auxiliary classifier.
+Giới hạn cần biết khi báo cáo	Limitations to note when reporting
+Về các model AI	About the AI models
+Về các mô hình trí tuệ nhân tạo	About the AI models
+Về phát hiện buồng	About chamber detection
+Mức cảnh báo ở trang Phân tích URL là quy tắc kinh nghiệm theo tỉ lệ người lan truyền nằm trong buồng — không phải xác suất.	The warning level on the URL analysis page is a rule of thumb based on the share of spreaders inside a chamber — not a probability.
+Mức cảnh báo ở trang Phân tích đường dẫn là quy tắc kinh nghiệm theo tỉ lệ người lan truyền nằm trong buồng — không phải xác suất.	The warning level on the URL analysis page is a rule of thumb based on the share of spreaders inside a chamber — not a probability.
+Kiểm chứng	Validation
+⚠ Chưa dịch được (thiếu khoá Gemini, mất mạng hoặc hết hạn mức) — đang hiển thị nội dung gốc tiếng Anh, chưa có bản dịch.	⚠ Could not translate (missing Gemini key, no network or quota exceeded) — showing the original English text without a translation.
+đã nạp thêm dữ liệu học (chủ đề + nhãn tin giả) cho mô hình phụ trợ.	additional training data (topics + fake-news labels) has been loaded for the auxiliary model.
+Chưa đủ dữ liệu để huấn luyện lần đầu — cần tối thiểu {1} dòng có nhãn (hiện có {2}). Chạy thêm "Phân tích chủ đề" (có cột nhãn gốc) hoặc "Kiểm chứng dataset tham khảo" ở mục bên dưới để tích luỹ thêm.	Not enough data for the first training — at least {1} labelled rows needed (currently {2}). Run more "AI topic analysis" (with an original label column) or the "Reference dataset checks" below to accumulate more.
+Chưa đủ dữ liệu để huấn luyện lần đầu — cần tối thiểu {1} dòng có nhãn (hiện có {2}). Chạy thêm "Phân tích chủ đề" (có cột nhãn gốc) hoặc "Kiểm chứng bộ dữ liệu tham khảo" ở mục bên dưới để tích luỹ thêm.	Not enough data for the first training — at least {1} labelled rows needed (currently {2}). Run more "AI topic analysis" (with an original label column) or the "Reference dataset checks" below to accumulate more.
+Bấm một nút để xem hồ sơ người dùng và luồng thông tin của họ.	Click a node to see the user's profile and their information flow.
+Người này không thuộc buồng âm vang.	This user is not in an echo chamber.
+dữ liệu đang nạp không có đáp án đúng	the loaded data has no ground truth
+độ chính xác đo trên dữ liệu có đáp án ở tab “Hiệu quả (có đáp án)”	accuracy is measured on data with known answers in the “Effectiveness (known answers)” tab
+độ chính xác đo trên dữ liệu có đáp án ở thẻ “Hiệu quả (có đáp án)”	accuracy is measured on data with known answers in the “Effectiveness (known answers)” tab
+Đã có key (đã lưu mã hoá trong	Key present (stored encrypted in
+Đã có khoá (đã lưu mã hoá trong	Key present (stored encrypted in
+Đã có key (lấy từ biến môi trường) · thứ tự model:	Key present (taken from an environment variable) · model order:
+Đã có khoá (lấy từ biến môi trường) · thứ tự mô hình:	Key present (taken from an environment variable) · model order:
+tự nạp mỗi lần mở app) · thứ tự model:	auto-loaded every time the app opens) · model order:
+tự nạp mỗi lần mở ứng dụng) · thứ tự mô hình:	auto-loaded every time the app opens) · model order:
+thứ tự model	model order
+thứ tự mô hình	model order
+{0} người nằm trên vòng (P5 = 1)	{0} of users are on loops (P5 = 1)
+Không xác định được hướng cạnh ({0} sự kiện đủ cỡ, {1} phiếu)	Edge direction could not be determined ({0} events large enough, {1} votes)
+giả định nguồn tương tác với nội dung của đích	assuming the source interacts with the target's content
+β₁ = 0 ở mọi cộng đồng (cấu trúc cây/cascade) ⇒ không có buồng	β₁ = 0 in every community (tree/cascade structure) ⇒ no chamber
+β₁ = 0 ở mọi cộng đồng (cấu trúc cây/thác lan truyền) ⇒ không có buồng	β₁ = 0 in every community (tree/cascade structure) ⇒ no chamber
+đúng định nghĩa, không phải lỗi	as defined, not an error
+đúng định nghĩa	as defined
+không phải lỗi	not an error
+Hồ sơ hành vi	Behaviour profile
+Hồ sơ suy ra từ hành vi trong dữ liệu, không phải khảo sát.	The profile is inferred from behaviour in the data, not from a survey.
+Chủ đề tương tác	Topics interacted with
+Chưa xác định chủ đề.	Topics not identified yet.
+Phe thường tương tác	Side usually interacted with
+Vai trò	Role
+Độ cởi mở	Openness
+Mức hoạt động	Activity level
+cao hơn {0}% người dùng	higher than {0}% of users
+Nguồn thường xuyên	Frequent sources
+cùng buồng	same chamber
+Bị cô lập khỏi	Isolated from
+Cộng đồng khác	Other communities
+Tin trái chiều	Opposing news
+Chủ đề khác	Other topics
+đạt ngưỡng	passes the threshold
+chưa đạt ngưỡng	below the threshold
+không tính được	cannot be computed
+ít tương tác	few interactions
+dataset chỉ có một phe	the dataset has only one side
+bộ dữ liệu chỉ có một phe	the dataset has only one side
+dataset chỉ có một chủ đề	the dataset has only one topic
+bộ dữ liệu chỉ có một chủ đề	the dataset has only one topic
+không tương tác với ai	interacts with nobody
+không có cạnh	no edges
+Có đường tới {0} cộng đồng khác, lấy tin từ {1}; {2}/{3} tương tác thuộc phe trái chiều.	Paths lead to {0} other communities, news is taken from {1}; {2}/{3} interactions are from the opposing side.
+Luồng thông tin dẫn tới	Information flow leading to this user
+Không có sự kiện nào.	No events.
+Sự kiện là vòng khép kín, không có tác giả gốc rõ ràng.	The event is a closed loop with no clear original author.
+Không lần được tới tác giả gốc.	The original author could not be traced.
+Cổng vào buồng	Gateway into the chamber
+Tin từ {0} (cộng đồng #{1}) lọt vào buồng qua {2}.	News from {0} (community #{1}) enters the chamber through {2}.
+Vòng khép kín qua người này	Closed loops through this user
+Không nằm trên vòng thông tin nào.	Not on any information loop.
+lặp ≥ {0} lần	repeated ≥ {0} times
+chưa kiểm lấp	fill not checked
+Dòng thời gian	Timeline
+Mốc bị cô lập: {0}.	Isolation point: {0}.
+Chưa có mốc bị cô lập.	No isolation point yet.
+Lần đầu tương tác với thành viên buồng: {0}.	First interaction with a chamber member: {0}.
+Quá ít tương tác để dựng dòng thời gian.	Too few interactions to build a timeline.
+Không có thời gian thật trong dữ liệu.	The data has no real timestamps.
+tỉ lệ nội bộ	in-community share
+tỉ lệ cùng phe	same-side share
+cùng phe {0}%	same side {0}%
+ít dữ liệu	little data
+6 chỉ số cá nhân	6 individual indicators
+Chỉ số	Indicator
+Sàn	Floor
+có	yes
+(mức {0}; {1} vòng)	(level {0}; {1} loops)
+(mức {0}, xấp xỉ; {1} vòng)	(level {0}, approximate; {1} loops)
+thuộc buồng âm vang	in an echo chamber
+không thuộc buồng	not in a chamber
+vòng trong: cùng cộng đồng, vòng ngoài: cộng đồng khác	inner ring: same community, outer ring: other communities
+vòng trong: cùng cộng đồng	inner ring: same community
+vòng ngoài: cộng đồng khác	outer ring: other communities
+{0} thành viên tương tác	{0} members interact
+{0} khán giả trong buồng	{0} audience members in the chamber
+(ngoài buồng)	(outside the chamber)
+Vắng: {0}	Missing: {0}
+Tin tới {0} theo đường {1}, và quay vòng qua {2} vòng khép kín, lặp lại tối thiểu {3} lần.	News reaches {0} via the path {1} and circulates through {2} closed loops, repeated at least {3} times.
+tin giả	fake news
+tin thật	real news
+lập trường {0}	stance {0}
+Khởi phát	Originator
+Khuếch đại	Amplifier
+Cầu nối	Bridge
+Tiếp nhận	Receiver
+(buồng trong dataset mô phỏng, nhờ vá)	(chamber in a simulated dataset, created by patching)
+(buồng trong bộ dữ liệu mô phỏng, nhờ vá)	(chamber in a simulated dataset, created by patching)
+(buồng trong dataset mô phỏng, tổng hợp)	(chamber in a simulated dataset, synthetic)
+(buồng trong bộ dữ liệu mô phỏng, tổng hợp)	(chamber in a simulated dataset, synthetic)
+(ít tương tác)	(few interactions)
+(dataset chỉ có một phe)	(the dataset has only one side)
+(bộ dữ liệu chỉ có một phe)	(the dataset has only one side)
+(dataset chỉ có một chủ đề)	(the dataset has only one topic)
+(bộ dữ liệu chỉ có một chủ đề)	(the dataset has only one topic)
+(không tương tác với ai)	(interacts with nobody)
+(không có cạnh)	(no edges)
+Nạp dữ liệu	Load data
+Mô phỏng dữ liệu	Data simulation
+Xem dữ liệu	View data
+Sơ đồ mạng	Network map
+Tra tài khoản / URL	Look up account / URL
+Tra tài khoản / đường dẫn	Look up account / URL
+Lịch sử & file	History & files
+Lịch sử & tệp	History & files
+Thông tin	Info
+Dữ liệu	Data
+Phân tích	Analysis
+Khác	Other
+Phát hiện buồng âm vang	Echo chamber detection
+Chạy phân tích	Run analysis
+▶ Chạy phân tích	▶ Run analysis
+Chia người dùng thành các cộng đồng rồi kiểm tra cộng đồng nào là buồng âm vang.	Splits users into communities, then checks which communities are echo chambers.
+Tuỳ chỉnh nâng cao	Advanced settings
+Ngưỡng của 5 điều kiện nhóm lấy theo phân vị này trong chính dataset	Thresholds for the 5 group conditions are taken at this percentile within the dataset
+Ngưỡng của 5 điều kiện nhóm lấy theo phân vị này trong chính bộ dữ liệu	Thresholds for the 5 group conditions are taken at this percentile within the dataset
+Chọn thư mục chứa dữ liệu	Choose the data folder
+Hoặc dùng dữ liệu mẫu có sẵn	Or use built-in sample data
+Lọc dữ liệu theo chủ đề	Filter data by topic
+(tuỳ chọn)	(optional)
+Dùng khi file trộn nhiều chủ đề và chỉ muốn giữ lại vài chủ đề để phân tích.	Use this when a file mixes many topics and you only want to keep a few for analysis.
+Dùng khi tệp trộn nhiều chủ đề và chỉ muốn giữ lại vài chủ đề để phân tích.	Use this when a file mixes many topics and you only want to keep a few for analysis.
+File đã nạp	Loaded files
+Tệp đã nạp	Loaded files
+Lịch sử	History
+{0} dòng	{0} rows
+Mã tài khoản (vd U0012) hoặc URL bài viết	Account code (e.g. U0012) or article URL
+Mã tài khoản (vd U0012) hoặc đường dẫn bài viết	Account code (e.g. U0012) or article URL
+Tra	Look up
+Điều kiện để tra được URL	Requirements for URL lookup
+Điều kiện để tra được đường dẫn	Requirements for URL lookup
+Chọn một người trong danh sách bên trái, hoặc dán URL bài viết vào ô phía trên.	Pick a user from the list on the left, or paste an article URL into the box above.
+Chọn một người trong danh sách bên trái, hoặc dán đường dẫn bài viết vào ô phía trên.	Pick a user from the list on the left, or paste an article URL into the box above.
+Danh sách tài khoản	Accounts
+Đã nạp dữ liệu.	Data is loaded.
+Chưa nạp dữ liệu — vào trang Nạp dữ liệu trước.	No data loaded — go to the Load data page first.
+Dữ liệu có {0} URL khác nhau (cột {1}).	The data contains {0} distinct URLs (column {1}).
+Dữ liệu có {0} đường dẫn khác nhau (cột {1}).	The data contains {0} distinct URLs (column {1}).
+Dữ liệu có {0} URL khác nhau (lấy từ nội dung bài viết).	The data contains {0} distinct URLs (taken from post content).
+Dữ liệu có {0} đường dẫn khác nhau (lấy từ nội dung bài viết).	The data contains {0} distinct URLs (taken from post content).
+Dữ liệu không chứa URL nào: cần một cột có tên chứa “url” hoặc “link”, hoặc URL nằm trong nội dung bài viết.	The data contains no URLs: it needs a column whose name contains “url” or “link”, or URLs inside the post content.
+Dữ liệu không chứa đường dẫn nào: cần một cột có tên chứa “đường dẫn” hoặc “liên kết”, hoặc đường dẫn nằm trong nội dung bài viết.	The data contains no URLs: it needs a column whose name contains “url” or “link”, or URLs inside the post content.
+Đã chạy phân tích — biết được người lan truyền có nằm trong buồng âm vang không.	Analysis has been run — it is known whether spreaders are inside echo chambers.
+Chưa chạy phân tích ở trang Sơ đồ mạng — chưa biết người lan truyền thuộc buồng nào.	Analysis has not been run on the Network map page — spreaders' chambers are not known yet.
+Chỉ tìm trong dữ liệu đang nạp, không tải bài từ internet.	Searches only the loaded data; nothing is fetched from the internet.
+URL bắt đầu bằng http:// hoặc https://, hoặc dạng tenmien.com/bai-viet.	The URL starts with http:// or https://, or looks like domain.com/article.
+đường dẫn bắt đầu bằng http:// hoặc https://, hoặc dạng tenmien.com/bai-viet.	The URL starts with http:// or https://, or looks like domain.com/article.
+Không phân biệt chữ hoa/thường, “www.”, dấu “/” ở cuối và các tham số theo dõi (utm_…, fbclid…).	Letter case, “www.”, a trailing “/” and tracking parameters (utm_…, fbclid…) are ignored.
+Link bài đăng X/Twitter được khớp theo mã bài đăng; link hồ sơ (x.com/ten) sẽ chuyển sang tra tài khoản.	X/Twitter post links are matched by post ID; profile links (x.com/name) switch to account lookup.
+Liên kết bài đăng X/Twitter được khớp theo mã bài đăng; liên kết hồ sơ (x.com/ten) sẽ chuyển sang tra tài khoản.	X/Twitter post links are matched by post ID; profile links (x.com/name) switch to account lookup.
+Tick “tìm theo cả tên miền” để gom mọi bài của cùng một trang, ví dụ nytimes.com.	Tick “also match by domain” to group every article from the same site, e.g. nytimes.com.
+Đánh dấu “tìm theo cả tên miền” để gom mọi bài của cùng một trang, ví dụ nytimes.com.	Tick “also match by domain” to group every article from the same site, e.g. nytimes.com.
+Người tương tác với họ	Users who interacted with them
+Người họ tương tác	Users they interacted with
+Số người đã chia sẻ hoặc trả lời nội dung của tài khoản này	Number of users who shared or replied to this account's content
+Số người mà tài khoản này đã chia sẻ hoặc trả lời nội dung	Number of users whose content this account shared or replied to
+Người liên quan và sự kiện đã tham gia	Related users and events joined
+Người liên quan	Related users
+Xem trên sơ đồ mạng	View on network map
+Tin đến với người này qua đường nào	How information reaches this user
+6 chỉ số cá nhân (chi tiết)	6 individual indicators (details)
+Giải thích thuật ngữ, thuật toán và mô hình dùng trong EchoScope, cùng kết quả kiểm chứng và phần cài đặt.	Explains the terms, algorithms and models used in EchoScope, with validation results and settings.
+Thuật toán	Algorithms
+Mô hình AI	AI models
+Kiểm chứng & giới hạn	Validation & limitations
+Kiểm chứng mô hình trên dữ liệu tham khảo	Check models against reference data
+Thử mô hình với một đoạn văn bản	Try the models on a piece of text
+Nhập một đoạn văn bản để xem các mô hình phân loại chủ đề, tin giả và dịch máy trả về gì.	Enter some text to see what the topic, fake-news and translation models return.
+Mở trang thử mô hình	Open the model test page
+Kết quả kiểm chứng	Validation results
+Khoá truy cập Gemini (dùng cho dịch máy và tra thuật ngữ)	Gemini API key (used for machine translation and term lookup)
+Thử mô hình	Try models
+Bảng dữ liệu	Data table
+Các cột	Columns
+Mã người dùng	User codes
+Các thao tác đã làm	Actions performed
+File đang lưu trên máy	Files stored on this machine
+Tệp đang lưu trên máy	Files stored on this machine
+Dataset đã xác nhận	Confirmed datasets
+Bộ dữ liệu đã xác nhận	Confirmed datasets
+Cần chỉnh cột	Columns need mapping
+Bản rút gọn được lưu thành file mới, file gốc giữ nguyên.	The reduced version is saved as a new file; the original is kept.
+Bản rút gọn được lưu thành tệp mới, tệp gốc giữ nguyên.	The reduced version is saved as a new file; the original is kept.
+0 = không trùng ai · 1 = trùng hoàn toàn.	0 = no overlap · 1 = identical.
+Phân tích xong	Analysis complete
+Đang phân tích…	Analysing…
+Phân tích gặp lỗi	Analysis failed
+Đã hủy phân tích	Analysis cancelled
+Cổng {0}: {1}	Gate {0}: {1}
+Khoảng: {0}	Range: {0}
+{0} — đạt (ngưỡng tương đối, phân vị {1} của các cộng đồng trong dataset này)	{0} — met (relative threshold: percentile {1} of the communities in this dataset)
+{0} — đạt (ngưỡng tương đối, phân vị {1} của các cộng đồng trong bộ dữ liệu này)	{0} — met (relative threshold: percentile {1} of the communities in this dataset)
+{0} (ngưỡng tương đối, phân vị {1} của các cộng đồng trong dataset này)	{0} (relative threshold: percentile {1} of the communities in this dataset)
+{0} (ngưỡng tương đối, phân vị {1} của các cộng đồng trong bộ dữ liệu này)	{0} (relative threshold: percentile {1} of the communities in this dataset)
+F1 ở mức buồng	Chamber-level F1
+Số người bị báo nhầm trung bình ở kịch bản bẫy S2, S3, S5, S6	Average number of users falsely flagged in trap scenarios S2, S3, S5, S6
+Trung bình trên các kịch bản có buồng S1, S4, S7, S8 · khoảng tin cậy 95%	Mean over the scenarios with a chamber (S1, S4, S7, S8) · 95% confidence interval
+Tỷ lệ người rìa bị gọi là thành viên buồng ở S4	Share of peripheral users labelled as chamber members in S4
+Chạy pipeline Echo Chamber	Run analysis
+Chạy quy trình phân tích Echo Chamber	Run analysis
+Dùng công cụ dịch thử	Use the test translator
+Mô phỏng dataset đa nguồn	Create test data
+Mô phỏng bộ dữ liệu đa nguồn	Create test data
+Tạo dữ liệu thử đa nguồn	Create test data
+% bình luận phản bác	% rebutting comments
+% bình luận tin / ủng hộ	% believing / supporting comments
+% trung lập	% neutral
++ Thêm bài viết	+ Add post
+Thêm bài viết	Add post
+Bài nhiều tương tác nhất chạm tới	The most-engaged post reaches
+Bài viết & kết quả kiểm chứng	Posts & fact-check results
+Bài viết thật đã kiểm chứng	Fact-checked real posts
+Bình luận	Comments
+Chia sẻ	Shares
+Chưa xác minh	Unverified
+Chế độ vá khi dựng dataset	Patching mode when building the dataset
+Chế độ vá khi dựng bộ dữ liệu	Patching mode when building the dataset
+Chọn tất cả bài	Select all posts
+Dataset trong mục này được mô phỏng	Datasets in this section are simulated
+Bộ dữ liệu trong mục này được mô phỏng	Datasets in this section are simulated
+hoàn toàn từ các bài viết có thật	entirely from real posts
+Gây hiểu lầm	Misleading
+Khôi phục bộ mặc định	Restore the default set
+Kết luận kiểm chứng	Fact-check verdict
+Lưu bài viết	Save post
+Mức giật gân (0–1)	Sensationalism (0–1)
+Nguồn kiểm chứng (mỗi dòng 1 link)	Fact-check sources (one link per line)
+Nguồn kiểm chứng (mỗi dòng 1 liên kết)	Fact-check sources (one link per line)
+Ngày đăng	Posted on
+Nhãn kiểm chứng	Fact-check label
+SHA-256 của file kết quả	SHA-256 of the output file
+SHA-256 của tệp kết quả	SHA-256 of the output file
+Số cộng đồng tiềm ẩn	Latent communities
+Số tương tác của mỗi bài được co giãn theo bài nhiều tương tác nhất, rồi hệ số lan truyền được hiệu chỉnh để khớp.	Each post's engagement is scaled relative to the most-engaged post, then the spread factor is calibrated to match.
+Mức đồng tính và bỏ theo dõi càng cao thì buồng hình thành càng rõ.	The higher the homophily and unfollow rate, the more clearly chambers form.
+Số vòng lan truyền	Propagation rounds
+Sửa	Edit
+Tham số mô phỏng	Simulation parameters
+Tiêu đề / nội dung chính *	Title / main content *
+Từ bài viết thật	From real posts
+Từ bộ dữ liệu đã nạp	From loaded datasets
+Vá cạnh (ghi rõ trong hồ sơ)	Patch edges (recorded in the manifest)
+Vì sao thật / giả, ai đã đưa tin hoặc bác bỏ…	Why it is real / fake, who reported or debunked it…
+Xem trước mô phỏng	Preview simulation
+Xuất cạnh theo dõi	Export follow edges
+Xác suất bỏ theo dõi khi bất đồng	Probability of unfollowing on disagreement
+bài	posts
+nghĩa là A tương tác với nội dung do B đăng, chia sẻ hoặc bình luận.	means A interacted with content that B posted, shared or commented.
+tin cậy {0}	confidence {0}
+Đồng tính ban đầu	Initial homophily
+Độ tin cậy (0–1)	Confidence (0–1)
+▶ Tạo dataset & nạp vào phiên	▶ Create dataset & load into session
+▶ Tạo bộ dữ liệu & nạp vào phiên	▶ Create dataset & load into session
+Khoa học	Science
+Giải trí – An toàn	Entertainment – Safety
+Thời sự – Pháp luật	News – Law
+Đời sống sinh viên	Student life
+(không thu thập tên hay mã người dùng thật). Cạnh	(no real user names or IDs are collected). An edge
+người dùng là ẩn danh, do mô phỏng sinh ra	users are anonymous and generated by the simulation
+đã kiểm chứng: nội dung, chủ đề, nhãn kiểm chứng và số reaction / bình luận / chia sẻ tổng hợp là thật;	that have been fact-checked: the content, topic, fact-check label and the aggregate reaction / comment / share counts are real;
+đã kiểm chứng: nội dung, chủ đề, nhãn kiểm chứng và số cảm xúc / bình luận / chia sẻ tổng hợp là thật;	that have been fact-checked: the content, topic, fact-check label and the aggregate reaction / comment / share counts are real;
+Số người dùng ẩn danh	Anonymous users
+Không — chỉ tương tác	No — interactions only
+Không vá — giữ thuần mô phỏng	No patching — keep the pure simulation
+Cổng G1: Có vòng thông tin không bị lấp (β₁ tuyệt đối)	Gate G1: Has unfilled information loops (absolute β₁)
+Cổng G2: Số người nằm trên vòng (P5 = 1)	Gate G2: Users on loops (P5 = 1)
+β₁ = {0}, cần > {1} (thiếu {2} vòng) (ngưỡng tương đối, phân vị {3} của các cộng đồng trong dataset này)	β₁ = {0}, needs > {1} ({2} loops short) (relative threshold: percentile {3} of the communities in this dataset)
+β₁ = {0}, cần > {1} (thiếu {2} vòng) (ngưỡng tương đối, phân vị {3} của các cộng đồng trong bộ dữ liệu này)	β₁ = {0}, needs > {1} ({2} loops short) (relative threshold: percentile {3} of the communities in this dataset)
+Tra cứu	Look up
+Chọn model lọc chủ đề tốt nhất	Choose the best topic-filter model
+Chọn mô hình lọc chủ đề tốt nhất	Choose the best topic-filter model
+Phân loại tin giả	Fake-news classification
+Dịch máy	Machine translation
+Đổi thuật toán chia cộng đồng (bước 3)	Swap the community detection algorithm (step 3)
+Giữ cách chia của web, đổi quy tắc kết luận buồng (bước 5–7)	Keep EchoScope's partition, change the chamber decision rule (steps 5–7)
+Giữ cách chia của EchoScope, đổi quy tắc kết luận buồng (bước 5–7)	Keep EchoScope's partition, change the chamber decision rule (steps 5–7)
+Bước tiếp theo	Next step
+✓ Đã lọc theo chủ đề	✓ Filtered by topic
+Dữ liệu đã sẵn sàng để phân tích.	The data is ready for analysis.
+Xác nhận để dùng nguyên dataset, hoặc phân tích chủ đề để chỉ giữ lại vài chủ đề.	Confirm to use the whole dataset, or analyse topics to keep only some of them.
+Xác nhận để dùng nguyên bộ dữ liệu, hoặc phân tích chủ đề để chỉ giữ lại vài chủ đề.	Confirm to use the whole dataset, or analyse topics to keep only some of them.
+Dataset này không có cột nội dung để phân tích chủ đề.	This dataset has no text column for topic analysis.
+Bộ dữ liệu này không có cột nội dung để phân tích chủ đề.	This dataset has no text column for topic analysis.
+Minh chứng	Evidence
+Bấm một dòng để xem chi tiết.	Click a row for details.
+Hiện hồ sơ {0} buồng lớn nhất.	Showing profiles of the {0} largest chambers.
+Hồng	Pink
+Tối	Dark
+Sáng	Light
+hoặc	or
+tuỳ chọn	optional
+Dùng nguyên dataset — phù hợp với hầu hết trường hợp.	Use the whole dataset — fits most cases.
+Dùng nguyên bộ dữ liệu — phù hợp với hầu hết trường hợp.	Use the whole dataset — fits most cases.
+Chỉ cần khi file trộn nhiều chủ đề và muốn giữ lại vài chủ đề.	Only needed when the file mixes many topics and you want to keep just a few.
+Chỉ cần khi tệp trộn nhiều chủ đề và muốn giữ lại vài chủ đề.	Only needed when the file mixes many topics and you want to keep just a few.
+Chọn dữ liệu	Choose data
+Chưa có dữ liệu. Hãy nạp dữ liệu ở trang Nạp dữ liệu hoặc Mô phỏng dữ liệu.	No data yet. Load data on the Load data or Data simulation page.
+Dữ liệu từ một nền tảng chỉ cho thấy cộng đồng cùng quan điểm trên nền tảng đó, chưa đủ để kết luận một người sống trong buồng: họ còn đọc báo, xem TV, dùng nền tảng khác. Các khảo sát nhiều nền tảng ở Anh ước tính chỉ khoảng 6–8% công chúng ở trong buồng tin tức đảng phái trực tuyến, và phân tích chỉ dựa trên Twitter có xu hướng phóng đại kích thước buồng (Ross Arguedas et al. 2022).	Data from a single platform only shows like-minded communities on that platform; it is not enough to conclude that a person lives in a chamber, since they also read newspapers, watch TV and use other platforms. Cross-platform surveys in the UK estimate that only about 6–8% of the public are in partisan online news echo chambers, and analyses based on Twitter alone tend to overestimate chamber size (Ross Arguedas et al. 2022).
+Kết quả phụ thuộc nền tảng: cùng một cách đo, Facebook và Twitter cho thấy buồng rõ ràng còn Reddit và Gab thì không (Cinelli et al. 2020). Không nên khái quát kết quả từ một dataset sang “mạng xã hội nói chung”.	Results depend on the platform: with the same measures, Facebook and Twitter show clear chambers while Reddit and Gab do not (Cinelli et al. 2020). Do not generalise results from one dataset to “social media in general”.
+Kết quả phụ thuộc nền tảng: cùng một cách đo, Facebook và Twitter cho thấy buồng rõ ràng còn Reddit và Gab thì không (Cinelli et al. 2020). Không nên khái quát kết quả từ một bộ dữ liệu sang “mạng xã hội nói chung”.	Results depend on the platform: with the same measures, Facebook and Twitter show clear chambers while Reddit and Gab do not (Cinelli et al. 2020). Do not generalise results from one dataset to “social media in general”.
+↻ Tạo lại dataset	↻ Rebuild dataset
+↻ Tạo lại bộ dữ liệu	↻ Rebuild dataset
+Tick ô bên trái để chọn nhiều file và gộp thành một dataset.	Tick the boxes on the left to select several files and merge them into one dataset.
+Đánh dấu ô bên trái để chọn nhiều tệp và gộp thành một bộ dữ liệu.	Tick the boxes on the left to select several files and merge them into one dataset.
+Các file được nối dòng thành 1 dataset, thêm cột	The files' rows are joined into one dataset, with an added column
+Các tệp được nối dòng thành 1 bộ dữ liệu, thêm cột	The files' rows are joined into one dataset, with an added column
+ghi file nguồn của từng dòng. File gốc trên máy giữ nguyên.	recording each row's source file. The original files on your computer stay unchanged.
+ghi tệp nguồn của từng dòng. Tệp gốc trên máy giữ nguyên.	recording each row's source file. The original files on your computer stay unchanged.
+Gộp & thêm {0} file	Merge & add {0} files
+Gộp & thêm {0} tệp	Merge & add {0} files
+Chọn để gộp	Select to merge
+Đã gộp {0} file ({1} dòng).	Merged {0} files ({1} rows).
+Đã gộp {0} tệp ({1} dòng).	Merged {0} files ({1} rows).
+Chỉ gộp tối đa 20 file mỗi lần.	You can merge at most 20 files at a time.
+Chỉ gộp tối đa 20 tệp mỗi lần.	You can merge at most 20 files at a time.
+# --- Tab "Mạng xã hội mô phỏng" (02/12/2026)
+Mạng xã hội mô phỏng	Simulated social network
+Mô phỏng một mạng xã hội lớn (mặc định 20.000, tối đa 50.000 người dùng ẩn danh) chạy cùng lúc trên toàn bộ kho nội dung: bài thật đã kiểm chứng, bài lấy từ bộ dữ liệu nghiên cứu ViFN và VFND, biến thể tổng hợp sinh từ bài thật (đăng lại, giật tít, cắt ghép, hỏi thực hư, đính chính) và tin rác (ảnh chế, câu like, rao vặt, check-in…).	Simulates a large social network (20,000 anonymous users by default, up to 50,000) running over the whole content pool at once: verified real posts, posts from the ViFN and VFND research datasets, synthetic variants generated from real posts (reposts, clickbait headlines, spliced clips, "is this true?" posts, corrections) and junk posts (memes, like-bait, classified ads, check-ins…).
+Mô phỏng một mạng xã hội lớn (mặc định 20.000, tối đa 50.000 người dùng ẩn danh) chạy cùng lúc trên toàn bộ kho nội dung: bài thật đã kiểm chứng, bài lấy từ bộ dữ liệu nghiên cứu ViFN và VFND, biến thể tổng hợp sinh từ bài thật (đăng lại, giật tít, cắt ghép, hỏi thực hư, đính chính) và tin rác (ảnh chế, câu lượt thích, rao vặt, đánh dấu địa điểm…).	Simulates a large social network (20,000 anonymous users by default, up to 50,000) running over the whole content pool at once: verified real posts, posts from the ViFN and VFND research datasets, synthetic variants generated from real posts (reposts, clickbait headlines, spliced clips, "is this true?" posts, corrections) and junk posts (memes, like-bait, classified ads, check-ins…).
+Người dùng có vai trò (người thường, người im lặng, người có ảnh hưởng, trang tin, tài khoản tự động, người kiểm chứng, người hay cãi), sở thích và quan điểm riêng cho từng chủ đề; họ thả cảm xúc, bình luận, trả lời nhau, chia sẻ, chia sẻ kèm bác bỏ, bỏ theo dõi người bất đồng.	Users have roles (regular, silent, KOL, news page, bot, fact-checker, arguer) and their own interests and stance per topic; they react, comment, reply to each other, share, share with a rebuttal and unfollow people they disagree with.
+Người dùng có vai trò (người thường, người im lặng, người có ảnh hưởng, trang tin, tài khoản tự động, người kiểm chứng, người hay cãi), sở thích và quan điểm riêng cho từng chủ đề; họ thả cảm xúc, bình luận, trả lời nhau, chia sẻ, chia sẻ kèm bác bỏ, bỏ theo dõi người bất đồng.	Users have roles (regular, silent, KOL, news page, bot, fact-checker, arguer) and their own interests and stance per topic; they react, comment, reply to each other, share, share with a rebuttal and unfollow people they disagree with.
+Một số cộng đồng được thiết kế để trở thành buồng âm vang — đáp án dùng để chấm bộ phát hiện.	Some communities are designed to become echo chambers — the ground truth used to score the detector.
+Kho nội dung mặc định: {0} bài thật đã kiểm chứng · {1} bài lấy từ bộ dữ liệu ngoài (kho có {2} bài, {3} chủ đề) · {4} biến thể · {5} tin rác — tổng {6} bài thuộc {7} chủ đề lớn.	Default content pool: {0} verified real posts · {1} posts from external datasets (pool of {2} posts, {3} topics) · {4} variants · {5} junk posts — {6} posts in total across {7} main topics.
+Tham số mạng xã hội	Social network parameters
+Cấu hình nhanh	Quick presets
+Nhỏ · 5.000 người	Small · 5,000 users
+Chuẩn · 20.000 người	Standard · 20,000 users
+Lớn · 50.000 người	Large · 50,000 users
+~3 giây mô phỏng, ~15 giây phân tích	~3 s simulation, ~15 s analysis
+~3–5 giây mô phỏng, ~45 giây phân tích	~3–5 s simulation, ~45 s analysis
+~6 giây mô phỏng, ~1–2 phút phân tích	~6 s simulation, ~1–2 min analysis
+Số buồng thiết kế	Designed chambers
+Số tin rác	Junk posts
+Biến thể / tin cổ xuý	Variants per promoted (fake) post
+Bài từ bộ dữ liệu ngoài	Posts from external datasets
+Chủ đề lõi của buồng	Chamber core topics
+Ưu tiên chủ đề thống nhất ứng viên	Prefer coherent candidate topics
+Chủ đề nhiều tin cổ xuý nhất	Topics with the most promoted posts
+Số ngày mô phỏng	Simulated days
+Số giai đoạn (rewiring)	Epochs (rewiring)
+Theo dõi trung bình / người	Average follows per user
+Đồng loại – cộng đồng thường	Homophily – regular communities
+Đồng loại – buồng	Homophily – chambers
+Hệ số hoạt động của buồng	Chamber activity factor
+Bỏ theo dõi khi bất đồng	Unfollow on disagreement
+Mô phỏng {0} người dùng thường mất vài giây; bước dựng dataset chạy cả pipeline phát hiện nên mất {1}. Số buồng thiết kế nên dưới 15% số cộng đồng: ngưỡng của bộ phát hiện là phân vị nên buồng phải là thiểu số mới nổi bật.	Simulating {0} users usually takes a few seconds; building the dataset also runs the detection pipeline, so it takes {1}. Keep designed chambers under 15% of communities: the detector's thresholds are percentiles, so chambers only stand out when they are a minority.
+Mô phỏng {0} người dùng thường mất vài giây; bước dựng bộ dữ liệu chạy cả quy trình phân tích phát hiện nên mất {1}. Số buồng thiết kế nên dưới 15% số cộng đồng: ngưỡng của bộ phát hiện là phân vị nên buồng phải là thiểu số mới nổi bật.	Simulating {0} users usually takes a few seconds; building the dataset also runs the detection pipeline, so it takes {1}. Keep designed chambers under 15% of communities: the detector's thresholds are percentiles, so chambers only stand out when they are a minority.
+1–3 phút	1–3 min
+khoảng 1 phút	about 1 min
+khoảng 20 giây	about 20 s
+Chủ đề từ bộ dữ liệu ngoài & ứng viên buồng	Topics from external datasets & chamber candidates
+Gieo {0} chủ đề bằng từ khoá (trùng tên 7 bộ bài thật), phần còn lại KMeans k={1} trên TF-IDF 1–2 âm tiết; độ thống nhất = cosine trung bình của bài tới tâm chủ đề.	{0} topics seeded by keywords (7 share their names with the real-post sets); the rest clustered with KMeans k={1} on 1–2-syllable TF-IDF; coherence = mean cosine of posts to the topic centroid.
+Nhãn thật / giả là nhãn của tác giả bộ dữ liệu ViFN, VFND (phần "giả" có nhiều tin câu view, tử vi, chuyện lạ). Đã bỏ bài chính trị và bài về tự tử, xâm hại.	Real / fake labels are those of the ViFN and VFND dataset authors (the "fake" class is mostly clickbait, horoscopes and "strange stories"). Political posts and posts about suicide or abuse were removed.
+Nhãn thật / giả là nhãn của tác giả bộ dữ liệu ViFN, VFND (phần "giả" có nhiều tin câu lượt xem, tử vi, chuyện lạ). Đã bỏ bài chính trị và bài về tự tử, xâm hại.	Real / fake labels are those of the ViFN and VFND dataset authors (the "fake" class is mostly clickbait, horoscopes and "strange stories"). Political posts and posts about suicide or abuse were removed.
+Ứng viên buồng = chủ đề gieo theo một câu chuyện, ≥ 30 bài, ≥ 25% tin giả và đủ thống nhất. Hiện 30 chủ đề điểm cao nhất.	Chamber candidate = a keyword-seeded story topic with ≥ 30 posts, ≥ 25% fake and enough coherence. Showing the 30 highest-scoring topics.
+Ứng viên buồng	Chamber candidate
+Chủ đề · ví dụ	Topic · examples
+Thống nhất	Coherence
+Kết quả mô phỏng mạng xã hội	Social network simulation results
+người dùng ẩn danh	anonymous users
+dòng dữ liệu (cạnh)	data rows (edges)
+buồng theo đáp án	ground-truth chambers
+Mô phỏng {0}s · {1} quan hệ theo dõi cuối kỳ (đầu kỳ {2}) · {3} cạnh theo dõi xuất ra · {4} chủ đề	Simulation {0}s · {1} follow relations at the end (start: {2}) · {3} follow edges exported · {4} topics
+Hành vi người dùng	User behaviour
+Thả cảm xúc	Reactions
+Trả lời bình luận	Comment replies
+Thích bình luận	Comment likes
+Chia sẻ / đăng lại	Shares / reposts
+Chia sẻ kèm bác bỏ	Shares with a rebuttal
+Tương tác theo loại nội dung	Interactions by content type
+Bài thật (đã kiểm chứng)	Real posts (verified)
+Biến thể tổng hợp	Synthetic variants
+Tin rác	Junk posts
+Vai trò người dùng	User roles
+Người dùng thường	Regular users
+Người im lặng (chỉ xem, thả cảm xúc)	Silent users (read and react only)
+KOL / người có ảnh hưởng	KOLs / influencers
+người có ảnh hưởng / người có ảnh hưởng	KOLs / influencers
+Trang tin / fanpage	News pages / fanpages
+Tài khoản bot / spam	Bot / spam accounts
+Tài khoản tài khoản tự động / tin rác	Bot / spam accounts
+Người kiểm chứng	Fact-checkers
+Người hay tranh cãi	Arguers
+Bài nhiều tương tác nhất	Most-engaged posts
+Người thấy	Reach
+Người đăng	Posted by
+{0} người thấy bài	{0} users saw the post
+{0} tương tác	{0} interactions
+đã chia sẻ	shared
+đã chia sẻ kèm lời bác bỏ	shared with a rebuttal
+Một vài lượt chia sẻ đầu tiên	The first few shares
+Người dùng và bình luận do mô phỏng sinh ra từ mẫu câu, không phải người thật.	Users and comments are generated by the simulation from sentence templates; they are not real people.
+Chưa có bình luận mẫu cho bài này.	No sample comments for this post.
+viết tắt, teencode	abbreviations, teencode
+viết tắt, kiểu viết tắt tuổi teen	abbreviations, teencode
+thông thường	plain
+nghiêm túc	serious
+Đáp án buồng âm vang (sự thật nền của mô phỏng)	Echo chamber ground truth (the simulation's truth)
+Buồng = cộng đồng có ≥ {0}% quan hệ theo dõi trỏ vào nội bộ, độ lệch quan điểm về chủ đề lõi ≤ {1} và quan điểm trung bình cực đoan (|TB| ≥ {2}). Hiện các buồng trước, tối đa 40 cộng đồng.	Chamber = a community with ≥ {0}% of follow relations pointing inside, stance spread on its core topics ≤ {1} and an extreme mean stance (|mean| ≥ {2}). Chambers first, at most 40 communities.
+Thiết kế	Design
+Chủ đề lõi	Core topics
+Theo dõi nội bộ	Internal follows
+Quan điểm TB	Mean stance
+Lệch	Spread
+Đáp án	Ground truth
+Buồng dễ tin	Credulous chamber
+Buồng phản bác	Debunking chamber
+Thường	Regular
+Giai đoạn {0}: {1} bài, {2} sự kiện, bỏ theo dõi {3}, theo dõi mới {4}	Epoch {0}: {1} posts, {2} events, {3} unfollows, {4} new follows
+A → B: A tương tác (cảm xúc / bình luận / trả lời / chia sẻ / chia sẻ kèm bác bỏ) với nội dung do B đăng, chia sẻ hoặc bình luận; follow = A theo dõi B.	A → B: A interacted (reaction / comment / reply / share / share with rebuttal) with content B posted, shared or commented on; follow = A follows B.
+Người dùng ẩn danh, sinh ra. Biến thể và tin rác là nội dung tổng hợp (tong_hop). Bình luận sinh từ mẫu câu, không phải bình luận thật.	Users are anonymous and generated. Variants and junk posts are synthetic content (tong_hop). Comments come from sentence templates, not real comments.
+Tải đáp án theo người dùng (CSV)	Download per-user ground truth (CSV)
+Tải báo cáo mô phỏng (JSON)	Download simulation report (JSON)
+Đang mô phỏng mạng xã hội & dựng dataset…	Simulating the social network & building the dataset…
+Đang mô phỏng mạng xã hội & dựng bộ dữ liệu…	Simulating the social network & building the dataset…
+Mô phỏng gặp lỗi	Simulation failed
+Mô phỏng xong sau {0} giây.	Simulation finished in {0} s.
+phản bác	rebuts
+tin / ủng hộ	believes / supports
+hay đùa	joking
+1 phút	1 min
+2 phút	2 min
+3 phút	3 min
+4 phút	4 min
+5 phút	5 min
+6 phút	6 min
+7 phút	7 min
+8 phút	8 min
+9 phút	9 min
+10 phút	10 min
+11 phút	11 min
+12 phút	12 min
+13 phút	13 min
+14 phút	14 min
+15 phút	15 min
+16 phút	16 min
+17 phút	17 min
+18 phút	18 min
+19 phút	19 min
+20 phút	20 min
+21 phút	21 min
+22 phút	22 min
+23 phút	23 min
+24 phút	24 min
+25 phút	25 min
+26 phút	26 min
+27 phút	27 min
+28 phút	28 min
+29 phút	29 min
+30 phút	30 min
+31 phút	31 min
+32 phút	32 min
+33 phút	33 min
+34 phút	34 min
+35 phút	35 min
+36 phút	36 min
+37 phút	37 min
+38 phút	38 min
+39 phút	39 min
+40 phút	40 min
+41 phút	41 min
+42 phút	42 min
+43 phút	43 min
+44 phút	44 min
+45 phút	45 min
+46 phút	46 min
+47 phút	47 min
+48 phút	48 min
+49 phút	49 min
+50 phút	50 min
+51 phút	51 min
+52 phút	52 min
+53 phút	53 min
+54 phút	54 min
+55 phút	55 min
+56 phút	56 min
+57 phút	57 min
+58 phút	58 min
+59 phút	59 min
+1 giờ	1 h
+2 giờ	2 h
+3 giờ	3 h
+4 giờ	4 h
+5 giờ	5 h
+6 giờ	6 h
+7 giờ	7 h
+8 giờ	8 h
+9 giờ	9 h
+10 giờ	10 h
+11 giờ	11 h
+12 giờ	12 h
+13 giờ	13 h
+14 giờ	14 h
+15 giờ	15 h
+16 giờ	16 h
+17 giờ	17 h
+18 giờ	18 h
+19 giờ	19 h
+20 giờ	20 h
+21 giờ	21 h
+22 giờ	22 h
+23 giờ	23 h
+1 ngày	1 d
+2 ngày	2 d
+3 ngày	3 d
+4 ngày	4 d
+5 ngày	5 d
+6 ngày	6 d
+7 ngày	7 d
+8 ngày	8 d
+9 ngày	9 d
+10 ngày	10 d
+11 ngày	11 d
+12 ngày	12 d
+13 ngày	13 d
+14 ngày	14 d
+15 ngày	15 d
+16 ngày	16 d
+17 ngày	17 d
+18 ngày	18 d
+19 ngày	19 d
+20 ngày	20 d
+21 ngày	21 d
+22 ngày	22 d
+23 ngày	23 d
+24 ngày	24 d
+25 ngày	25 d
+26 ngày	26 d
+27 ngày	27 d
+28 ngày	28 d
+29 ngày	29 d
+30 ngày	30 d
+31 ngày	31 d
+32 ngày	32 d
+33 ngày	33 d
+34 ngày	34 d
+35 ngày	35 d
+36 ngày	36 d
+37 ngày	37 d
+38 ngày	38 d
+39 ngày	39 d
+40 ngày	40 d
+41 ngày	41 d
+42 ngày	42 d
+43 ngày	43 d
+44 ngày	44 d
+45 ngày	45 d
+46 ngày	46 d
+47 ngày	47 d
+48 ngày	48 d
+49 ngày	49 d
+50 ngày	50 d
+51 ngày	51 d
+52 ngày	52 d
+53 ngày	53 d
+54 ngày	54 d
+55 ngày	55 d
+56 ngày	56 d
+57 ngày	57 d
+58 ngày	58 d
+59 ngày	59 d
+60 ngày	60 d
+61 ngày	61 d
+62 ngày	62 d
+63 ngày	63 d
+64 ngày	64 d
+65 ngày	65 d
+66 ngày	66 d
+67 ngày	67 d
+68 ngày	68 d
+69 ngày	69 d
+70 ngày	70 d
+71 ngày	71 d
+72 ngày	72 d
+73 ngày	73 d
+74 ngày	74 d
+75 ngày	75 d
+76 ngày	76 d
+77 ngày	77 d
+78 ngày	78 d
+79 ngày	79 d
+80 ngày	80 d
+81 ngày	81 d
+82 ngày	82 d
+83 ngày	83 d
+84 ngày	84 d
+85 ngày	85 d
+86 ngày	86 d
+87 ngày	87 d
+88 ngày	88 d
+89 ngày	89 d
+90 ngày	90 d
+91 ngày	91 d
+92 ngày	92 d
+93 ngày	93 d
+94 ngày	94 d
+95 ngày	95 d
+96 ngày	96 d
+97 ngày	97 d
+98 ngày	98 d
+99 ngày	99 d
+100 ngày	100 d
+101 ngày	101 d
+102 ngày	102 d
+103 ngày	103 d
+104 ngày	104 d
+105 ngày	105 d
+106 ngày	106 d
+107 ngày	107 d
+108 ngày	108 d
+109 ngày	109 d
+110 ngày	110 d
+111 ngày	111 d
+112 ngày	112 d
+113 ngày	113 d
+114 ngày	114 d
+115 ngày	115 d
+116 ngày	116 d
+117 ngày	117 d
+118 ngày	118 d
+119 ngày	119 d
+120 ngày	120 d
+# --- Mạng lưới tự lớn (02/12/2026 tối)
+Người dùng tham gia dần	Gradual user growth
+Tỉ lệ người dùng vào mạng sau giai đoạn 1, phần lớn qua lời mời của người quen	Share of users who join after epoch 1, mostly invited by someone they know
+Theo dõi bạn của bạn	Follow friends of friends
+Tỉ lệ người theo dõi thêm một người bạn của bạn cùng quan điểm sau mỗi giai đoạn	Share of users who follow a like-minded friend of a friend after each epoch
+Sở thích trôi theo tương tác	Interest drift from engagement
+Sở thích dịch về chủ đề vừa tương tác, nên bảng tin gợi ý thêm chủ đề đó	Interests shift toward topics just engaged with, so the feed recommends more of them
+Rời mạng mỗi giai đoạn	Churn per epoch
+Tỉ lệ người ít hoạt động rời mạng sau mỗi giai đoạn	Share of low-activity users who leave after each epoch
+Gắn thẻ bạn bè khi bình luận	Tag friends in comments
+Xác suất người bình luận gắn thẻ một người bạn vào xem bài	Probability that a commenter tags a friend to see the post
+Giờ đăng bài	Posting hours
+Theo nhịp trong ngày (trưa, tối cao điểm)	Daily rhythm (noon and evening peaks)
+Đều cả ngày	Uniform over the day
+Mạng lưới qua từng giai đoạn	Network over epochs
+{0} người tham gia muộn · {1} người rời mạng · {2} lượt gắn thẻ bạn bè · {3} bài mang số tương tác thật (ReINTEL)	{0} late joiners · {1} users left · {2} friend tags · {3} posts carrying real engagement counts (ReINTEL)
+Giai đoạn	Epoch
+Đang hoạt động	Active
+Tham gia	Joined
+Rời mạng	Left
+Bài	Posts
+Sự kiện	Events
+Quan hệ theo dõi	Follow relations
+Theo dõi mới / bỏ	New follows / unfollows
+Bạn của bạn	Friend-of-friend
+Bậc ra TB	Mean out-degree
+Theo dõi lại	Reciprocity
+Khép tam giác	Closure
+Số bài đăng theo giờ trong ngày	Posts by hour of day
+Mô phỏng một mạng xã hội lớn (mặc định 20.000, tối đa 50.000 người dùng ẩn danh) chạy cùng lúc trên toàn bộ kho nội dung: bài thật đã kiểm chứng, bài lấy từ bộ dữ liệu nghiên cứu ViFN, VFND, ReINTEL, ViFactCheck và hai bộ tiêu đề giật tít, biến thể tổng hợp sinh từ bài thật (đăng lại, giật tít, cắt ghép, hỏi thực hư, đính chính) và tin rác (ảnh chế, câu like, rao vặt, check-in…).	Simulates a large social network (20,000 anonymous users by default, up to 50,000) running over the whole content pool at once: verified real posts, posts from the ViFN, VFND, ReINTEL and ViFactCheck research datasets and two clickbait-headline sets, synthetic variants generated from real posts (reposts, clickbait headlines, spliced clips, "is this true?" posts, corrections) and junk posts (memes, like-bait, classified ads, check-ins…).
+Mô phỏng một mạng xã hội lớn (mặc định 20.000, tối đa 50.000 người dùng ẩn danh) chạy cùng lúc trên toàn bộ kho nội dung: bài thật đã kiểm chứng, bài lấy từ bộ dữ liệu nghiên cứu ViFN, VFND, ReINTEL, ViFactCheck và hai bộ tiêu đề giật tít, biến thể tổng hợp sinh từ bài thật (đăng lại, giật tít, cắt ghép, hỏi thực hư, đính chính) và tin rác (ảnh chế, câu lượt thích, rao vặt, đánh dấu địa điểm…).	Simulates a large social network (20,000 anonymous users by default, up to 50,000) running over the whole content pool at once: verified real posts, posts from the ViFN, VFND, ReINTEL and ViFactCheck research datasets and two clickbait-headline sets, synthetic variants generated from real posts (reposts, clickbait headlines, spliced clips, "is this true?" posts, corrections) and junk posts (memes, like-bait, classified ads, check-ins…).
+Người dùng có vai trò (người thường, người im lặng, người có ảnh hưởng, trang tin, tài khoản tự động, người kiểm chứng, người hay cãi), sở thích và quan điểm riêng cho từng chủ đề; họ thả cảm xúc, bình luận, trả lời nhau, chia sẻ, chia sẻ kèm bác bỏ, gắn thẻ bạn bè, bỏ theo dõi người bất đồng. Mạng tự lớn dần: người mới vào qua lời mời của người quen, theo dõi bạn của bạn, sở thích trôi theo những gì họ tương tác, người ít hoạt động rời mạng.	Users have roles (regular, silent, KOL, news page, bot, fact-checker, arguer) and their own interests and stance per topic; they react, comment, reply to each other, share, share with a rebuttal, tag friends and unfollow people they disagree with. The network grows by itself: newcomers join through invitations from people they know, follow friends of friends, their interests drift toward what they engage with, and low-activity users leave.
+Người dùng có vai trò (người thường, người im lặng, người có ảnh hưởng, trang tin, tài khoản tự động, người kiểm chứng, người hay cãi), sở thích và quan điểm riêng cho từng chủ đề; họ thả cảm xúc, bình luận, trả lời nhau, chia sẻ, chia sẻ kèm bác bỏ, gắn thẻ bạn bè, bỏ theo dõi người bất đồng. Mạng tự lớn dần: người mới vào qua lời mời của người quen, theo dõi bạn của bạn, sở thích trôi theo những gì họ tương tác, người ít hoạt động rời mạng.	Users have roles (regular, silent, KOL, news page, bot, fact-checker, arguer) and their own interests and stance per topic; they react, comment, reply to each other, share, share with a rebuttal, tag friends and unfollow people they disagree with. The network grows by itself: newcomers join through invitations from people they know, follow friends of friends, their interests drift toward what they engage with, and low-activity users leave.
+Nhãn thật / giả là nhãn của tác giả từng bộ dữ liệu (phần "giả" gồm tin câu view, tin đồn mạng xã hội năm 2020 và nhận định sai lệch chi tiết; tiêu đề giật tít được coi là tin thật). Đã bỏ bài chính trị, bài về tự tử, xâm hại và mọi định danh người dùng.	Real / fake labels are those of each dataset's authors (the "fake" class covers clickbait, 2020 social-media rumours and claims with wrong details; clickbait headlines count as real news). Political posts, posts about suicide or abuse and all user identifiers were removed.
+Nhãn thật / giả là nhãn của tác giả từng bộ dữ liệu (phần "giả" gồm tin câu lượt xem, tin đồn mạng xã hội năm 2020 và nhận định sai lệch chi tiết; tiêu đề giật tít được coi là tin thật). Đã bỏ bài chính trị, bài về tự tử, xâm hại và mọi định danh người dùng.	Real / fake labels are those of each dataset's authors (the "fake" class covers clickbait, 2020 social-media rumours and claims with wrong details; clickbait headlines count as real news). Political posts, posts about suicide or abuse and all user identifiers were removed.
+Ứng viên buồng = chủ đề gieo theo một câu chuyện, ≥ 30 bài, ≥ 20% tin giả và đủ thống nhất. Hiện 30 chủ đề điểm cao nhất.	Chamber candidate = a keyword-seeded story topic with ≥ 30 posts, ≥ 20% fake and enough coherence. Showing the 30 highest-scoring topics.
+Gieo {0} chủ đề bằng từ khoá (trùng tên 7 bộ bài thật); bài không khớp dùng chuyên mục gốc của nguồn ({1} chuyên mục), phần còn lại KMeans k={2} trên TF-IDF 1–2 âm tiết; độ thống nhất = cosine trung bình của bài tới tâm chủ đề.	{0} topics seeded by keywords (7 share their names with the real-post sets); posts matching none use the source's own section ({1} sections); the rest are clustered with KMeans k={2} on 1–2-syllable TF-IDF; coherence = mean cosine of posts to the topic centroid.
+# --- Cơ chế tạo buồng tự nhiên (02/12/2026 khuya)
+Mạng xã hội · 40.000 người	Social network · 40,000 users
+~12 giây mô phỏng, ~5 phút phân tích; 10 buồng thiết kế + cộng đồng dễ phân cực	~12 s simulation, ~5 min analysis; 10 designed chambers + polarisation-prone communities
+Dễ phân cực	Polarisation-prone
+Gợi ý thiên quan điểm	Stance-biased recommendations
+Thuật toán gợi ý bài cổ xuý cho người đang tin, bài bác bỏ cho người đang bác	The algorithm recommends promoting posts to believers and debunking posts to sceptics
+Chịu ảnh hưởng số đông	Conformity
+Mỗi giai đoạn, quan điểm dịch về trung bình người mình theo dõi nếu không quá khác mình (Hegselmann–Krause)	Each epoch, stance moves toward the mean of the people one follows if it is not too different (Hegselmann–Krause)
+Phân cực nhóm	Group polarisation
+Cùng phe với người mình theo dõi thì cực đoan thêm mỗi giai đoạn	Agreeing with the people one follows makes one more extreme each epoch
+Hiệu ứng phản tác dụng	Backfire effect
+Phản bác nội dung trái quan điểm làm mình tin chắc hơn	Rebutting opposing content strengthens one's own conviction
+Cộng đồng dễ phân cực	Polarisation-prone communities
+Tỉ lệ cộng đồng thường đã nghiêng về một phía, có thể tự thành buồng qua tương tác	Share of regular communities that already lean one way and may become chambers through interaction
+({0} tự hình thành)	({0} emerged)
+Bỏ theo dõi chọn lọc	Selective unfollowing
+Người đã phân cực bỏ theo dõi người lệch xa và theo dõi người cùng phe trong nhóm	Polarised users unfollow people far from them and follow like-minded members of their group
+Biến thể / tin thật	Variants per real post
+Có (relation = follow)	Yes (relation = follow)
+Tra tài khoản	Look up account
+Mã tài khoản (vd U0012)	Account code (e.g. U0012)
+Chọn một người trong danh sách bên trái, hoặc nhập mã tài khoản vào ô phía trên.	Pick a person from the list on the left, or enter an account code in the box above.
+Mô phỏng mạng xã hội	Social network simulation
+Các bài viết đã thêm	Added posts
+Mô phỏng	Simulation
+Các bài viết có thật đã kiểm chứng: nội dung, chủ đề, nhãn kiểm chứng và số reaction / bình luận / chia sẻ là thật.	Real, fact-checked posts: the content, topic, fact-check label and reaction / comment / share counts are real.
+Các bài viết có thật đã kiểm chứng: nội dung, chủ đề, nhãn kiểm chứng và số cảm xúc / bình luận / chia sẻ là thật.	Real, fact-checked posts: the content, topic, fact-check label and reaction / comment / share counts are real.
+Mọi bài trong danh sách	Every post in this list
+đều được đưa vào kho nội dung của mục	goes into the content pool of the
+(kèm biến thể sinh từ bài).	tab (together with variants generated from it).
+Người dùng tương tác với bài là ẩn danh, do mô phỏng sinh ra.	The users who interact with the posts are anonymous and generated by the simulation.
+Xoá bài ${id} khỏi kho bài viết?	Delete post ${id} from the post pool?
+Tìm mã tài khoản (vd U0012)…	Search account code (e.g. U0012)…
+Gõ để lọc danh sách, bấm vào một người để xem thông tin. Enter để mở ngay tài khoản đúng mã.	Type to filter the list, click a person to see their details. Press Enter to open the account with that exact code.
+Đang tải thông tin {0}…	Loading details for {0}…
+Đang tải thông tin tài khoản…	Loading account details…
+Tùy chỉnh nâng cao	Advanced settings
+— đang dùng giá trị mặc định của cấu hình đã chọn	— using the defaults of the selected preset
+— đã chỉnh {0} mục so với cấu hình đã chọn	— {0} settings changed from the selected preset
+Nội dung	Content
+Mạng &amp; cộng đồng	Network &amp; communities
+Mạng & cộng đồng	Network & communities
+Thời gian & tăng trưởng	Time & growth
+Hành vi người dùng	User behaviour
+Xuất dataset	Dataset export
+Xuất bộ dữ liệu	Dataset export
+Tỷ lệ tin giả cao	High fake-news rate
+Tỷ lệ tin giả (nếu random_ratio)	Fake-news rate (if random_ratio)
+Đồng nhất QĐ / tỷ lệ tin giả	Stance uniformity / fake-news rate
+Ngẫu nhiên — theo dữ liệu	Random — depends on the data
+Ngẫu nhiên: không đặt mục tiêu và không vá. Dataset giữ nguyên như dữ liệu đã chọn, nên kết quả có thể có 0, 1 hoặc nhiều buồng.	Random: no target and no patching. The dataset stays as the selected data, so the result may have 0, 1 or several chambers.
+Ngẫu nhiên: không đặt mục tiêu và không vá. Bộ dữ liệu giữ nguyên như dữ liệu đã chọn, nên kết quả có thể có 0, 1 hoặc nhiều buồng.	Random: no target and no patching. The dataset stays as the selected data, so the result may have 0, 1 or several chambers.
+Số buồng ngẫu nhiên: mô phỏng tự bốc theo seed 0, 1 hoặc nhiều buồng (không biết trước), cộng đồng dễ phân cực có thể tự thành buồng hoặc không. Số thật hiện trong báo cáo sau khi chạy.	Random chamber count: the simulation draws 0, 1 or several chambers from the seed (not known in advance); easily polarised communities may or may not turn into chambers. The actual number appears in the report after the run.
+Số buồng ngẫu nhiên: mô phỏng tự bốc theo hạt giống 0, 1 hoặc nhiều buồng (không biết trước), cộng đồng dễ phân cực có thể tự thành buồng hoặc không. Số thật hiện trong báo cáo sau khi chạy.	Random chamber count: the simulation draws 0, 1 or several chambers from the seed (not known in advance); easily polarised communities may or may not turn into chambers. The actual number appears in the report after the run.
+buồng theo đáp án (số buồng ngẫu nhiên)	ground-truth chambers (random count)
+% tin giả	% fake
+Độ thuần TB	Mean purity
+Độ dẫn TB	Mean conductance
+# ---- bổ sung 2026-12-06: chuỗi còn sót tiếng Việt ở chế độ tiếng Anh
+Tham số dữ liệu mẫu ngoài miền cho phép: 2–50 cộng đồng, 5–500 người/cộng đồng, tỷ lệ buồng 0–1.	Sample-data parameters out of range: 2–50 communities, 5–500 users per community, chamber ratio 0–1.
+Tham số dữ liệu mẫu phải là số.	Sample-data parameters must be numbers.
+Gộp {0} tệp: {1}	Merge of {0} files: {1}
+và {0} tệp khác	and {0} more files
+Dữ liệu phản hồi không hợp lệ: 'items' phải là danh sách {text, chu_de}.	Invalid feedback data: 'items' must be a list of {text, chu_de}.
+Không đủ RAM để {0}: dataset {1} dòng cần khoảng {2} GB, máy chỉ còn khoảng {3} GB dùng được. Hãy rút gọn bộ dữ liệu ở trang Dữ liệu đầu vào (mục Rút gọn bộ dữ liệu) hoặc đóng bớt ứng dụng khác rồi chạy lại.	Not enough RAM to {0}: a {1}-row dataset needs about {2} GB but only about {3} GB is free. Reduce the dataset on the Input data page (Reduce dataset section) or close other applications and try again.
+Không tìm thấy bài viết.	Post not found.
+Chọn ít nhất 1 bài viết.	Select at least 1 post.
+Chưa có báo cáo mô phỏng cho tệp này.	There is no simulation report for this file yet.
+Không còn bảng nút đáp án cho tệp này.	The ground-truth node table for this file is no longer available.
+[cảnh báo] Chưa có GEMINI_API_KEY — dịch máy và trợ lý trò chuyện Gemini sẽ chạy chế độ ngoại tuyến. Nhập khoá ở trang Thông tin (thẻ Cài đặt) hoặc đặt biến môi trường GEMINI_API_KEY.	[warning] GEMINI_API_KEY is not set — machine translation and the Gemini chat assistant will run offline. Enter the key on the Info page (Settings tab) or set the GEMINI_API_KEY environment variable.
+Không gộp được các tệp: {0}	Could not merge the files: {0}
+Chỉ gộp tối đa {0} tệp mỗi lần.	You can merge at most {0} files at a time.
+Đuôi tệp '{0}' ({1}) chưa được hỗ trợ. Hỗ trợ: {2}.	File extension '{0}' ({1}) is not supported. Supported: {2}.
+Đuôi '{0}' ({1}) chưa hỗ trợ. Hỗ trợ: {2}.	Extension '{0}' ({1}) is not supported. Supported: {2}.
+Bài viết thật (mô phỏng)	Real posts (simulated)
+Mô phỏng từ bài viết thật (Facebook)	Simulated from real posts (Facebook)
+EchoScope — mô phỏng lan truyền hiệu chỉnh theo tương tác thật	EchoScope — spread simulation calibrated to real engagement
+Các bài viết thật đã kiểm chứng (mục "Từ bài viết thật")	Fact-checked real posts ("From real posts" section)
+Nội dung, nhãn kiểm chứng và số tương tác tổng hợp là thật; người dùng là ẩn danh, sinh bởi mô phỏng.	Content, fact-check labels and aggregate engagement counts are real; users are anonymous and generated by the simulation.
+Độ tin cậy < 0.5 (giả / chưa xác minh) → giả; thật / gây hiểu lầm → thật.	Credibility < 0.5 (false / unverified) → fake; true / misleading → real.
+Mạng xã hội mô phỏng quy mô lớn	Large-scale simulated social network
+EchoScope — social_world_sim (đa chủ đề, 20k–50k người dùng)	EchoScope — social_world_sim (multi-topic, 20k–50k users)
+Toàn bộ kho bài thật + biến thể tổng hợp + tin rác, nhiều chủ đề	The whole real-post pool + synthetic variants + noise posts, many topics
+Bài gốc là thật đã kiểm chứng; biến thể và tin rác là nội dung tổng hợp; người dùng ẩn danh, sinh ra.	Original posts are real and fact-checked; variants and noise posts are synthetic; users are anonymous and generated.
+giả = giả / gây hiểu lầm / chưa xác minh (độ tin cậy < 0,5); thật = thật, đính chính, tin rác.	fake = false / misleading / unverified (credibility < 0.5); real = true, corrections, noise posts.
+(mô phỏng từ bài viết thật)	(simulated from real posts)
+(mạng xã hội mô phỏng quy mô lớn)	(large-scale simulated social network)
+File '{0}' thiếu cột bắt buộc: {1}. Cột bắt buộc cho bộ dữ liệu loại '{2}': {3}	File '{0}' is missing required columns: {1}. Required columns for dataset type '{2}': {3}
+chủ đề {0}	topic {0}
+dễ tin	credulous
+hay phản biện	critical
+A → B: A tương tác (cảm xúc / trả lời / retweet = chia sẻ / quote = chia sẻ kèm bác bỏ) với nội dung do B đăng, chia sẻ hoặc bình luận.	A → B: A interacts (reaction / reply / retweet = share / quote = share with rebuttal) with content that B posted, shared or commented on.
+Người dùng hoàn toàn ẩn danh, sinh ra bởi mô phỏng; bình luận do bộ sinh mẫu câu tạo ra, không phải bình luận thật. Số tương tác của bài có đánh dấu "ước lượng" không phải số thật.	Users are fully anonymous and generated by the simulation; comments come from a sentence-template generator, not real comments. Engagement counts of posts marked "estimated" are not real numbers.
+Thiếu tiêu đề bài viết.	Post title is missing.
+Thiếu chủ đề.	Topic is missing.
+Cần ít nhất 1 tương tác (cảm xúc / bình luận / chia sẻ), hoặc đánh dấu "chưa có số — ước lượng".	At least 1 interaction (reaction / comment / share) is required, or tick "no numbers — estimate".
+Chưa chọn bài viết nào.	No post selected.
+Thích	Like
+Thương thương	Care
+Buồn	Sad
+Phẫn nộ	Angry
+Đã tạo người dùng và cộng đồng	Created users and communities
+Đã tạo {0} quan hệ theo dõi	Created {0} follow relations
+Đang dựng bảng cạnh	Building the edge table
+Đang tổng hợp báo cáo	Compiling the report
+Giai đoạn {0}/{1}: {2}/{3} bài, {4} sự kiện	Phase {0}/{1}: {2}/{3} posts, {4} events
+được đánh dấu trong văn bản bộ dữ liệu	highlighted in dataset text
+Không có thuật ngữ nào khớp “{0}”.	No term matches “{0}”.
+{0} thuật ngữ	{0} terms
+{0} / {1} thuật ngữ	{0} / {1} terms
+Dùng ở	Used in
+Cách hoạt động	How it works
+Phép tính	Formulas
+Tài liệu tham khảo	References
+{0} thuật toán	{0} algorithms
+Không có thuật toán nào khớp “{0}”.	No algorithm matches “{0}”.
+Không tải được:	Could not load:
+Không tải được: {0}	Could not load: {0}
+Kết nối Gemini thành công (mô hình {0}).	Gemini connection OK (model {0}).
+Bản tiếng Việt	Vietnamese version
+Giải thích ngắn	Short explanation
+Không có hàng xóm.	No neighbours.
+Điền ngược từ nhật ký cũ	Back-filled from the old log
+suy ra	inferred
+Tệp	File
+Xoá "{0}" khỏi hệ thống?	Delete "{0}" from the system?
+Nội dung sẽ được sao lưu vào CSDL (data/echoscope_backup.db) trước khi xoá — có thể khôi phục sau ở khung "Đã xoá (có thể khôi phục)" bên dưới.	The content will be backed up to the database (data/echoscope_backup.db) before deletion — you can restore it later in the "Deleted (restorable)" box below.
+Bấm Đồng ý để xoá bản làm việc trong hệ thống. Bấm Huỷ nếu không muốn xoá.	Press OK to delete the working copy from the system. Press Cancel to keep it.
+Đã khôi phục — xem trong khung "Tệp đang lưu trên máy" ở trên, dùng nút "Dùng lại" để nạp vào phiên hiện tại.	Restored — see the "Files stored on this machine" box above and use "Reuse" to load it into the current session.
+Độ mô-đun	Modularity
+Độ thuần	Purity
+Độ dẫn	Conductance
+Ẩn: {0}	Hidden: {0}
+Mũi tên = chiều thông tin chảy (từ người có nội dung → người nhận)	Arrow = direction of information flow (from the content owner → the receiver)
+Ẩn luồng	Hide flow
+Hạt giống	Seed
+Hạt giống:	Seed:
+tệp	files
+Tìm theo tiêu đề, chủ đề, mã bài…	Search by title, topic, post ID…
+Cảm xúc	Reactions
+Bộ bài viết	Post set
+Chưa có số tương tác (để mô phỏng ước lượng)	No engagement numbers (let the simulation estimate them)
+Bộ dữ liệu	Dataset
+Minh chứng từng buồng xem ở trang {0} sau khi chạy phân tích.	Evidence for each chamber is on the {0} page after running the analysis.
+Minh chứng từng buồng xem ở trang	Evidence for each chamber is on the page
+sau khi chạy phân tích.	after running the analysis.
+Chưa có bài viết nào. Bấm “+ Thêm bài viết”.	No posts yet. Click “+ Add post”.
+Không có bài nào khớp bộ lọc.	No post matches the filter.
+Chưa có số thật: mô phỏng sẽ ước lượng từ các bài có số thật và mức giật gân	No real numbers: the simulation will estimate them from posts with real numbers and the sensationalism level
+ước lượng	estimated
+Đã lưu bài {0}.	Saved post {0}.
+Xoá bài {0} khỏi kho bài viết? Các bộ dữ liệu đã tạo không bị ảnh hưởng.	Delete post {0} from the post pool? Datasets already built are not affected.
+Không xoá được	Could not delete
+Khôi phục bộ 4 bài mặc định? Tất cả các bài khác (kể cả bộ Epstein và Tin giả VN 2026) sẽ bị bỏ khỏi danh sách.	Restore the default set of 4 posts? All other posts (including the Epstein set and Tin giả VN 2026) will be removed from the list.
+trung lập	neutral
+Mô phỏng {0} người dùng thường mất vài giây; bước dựng bộ dữ liệu chạy cả quy trình phân tích phát hiện nên mất {1}.	Simulating {0} users usually takes a few seconds; building the dataset also runs the detection pipeline, so it takes {1}.
+khoảng 1 phút	about 1 minute
+khoảng 20 giây	about 20 seconds
+1–3 phút	1–3 minutes
+Số buồng thiết kế nên dưới 15% số cộng đồng: ngưỡng của bộ phát hiện là phân vị nên buồng phải là thiểu số mới nổi bật.	Designed chambers should be under 15% of communities: the detector uses percentile thresholds, so chambers only stand out when they are a minority.
+Số buồng ngẫu nhiên: mô phỏng tự bốc theo hạt giống 0, 1 hoặc nhiều buồng (không biết trước), cộng đồng dễ phân cực có thể tự thành buồng hoặc không.	Random chamber count: the simulation draws 0, 1 or several chambers from the seed (not known in advance); polarisable communities may or may not become chambers on their own.
+Số thật hiện trong báo cáo sau khi chạy.	The actual number appears in the report after the run.
+Đang đọc thư mục…	Reading folder…
+Thư mục không có tệp {0} nào.	The folder has no {0} files.
+Không có tệp hoặc thư mục nào khớp “{0}”.	No file or folder matches “{0}”.
+{0} tệp: {1}	{0} files: {1}
+Chọn 1 tệp dữ liệu	Choose 1 data file
+Mở gần đây:	Recently opened:
+Thư mục bộ dữ liệu	Dataset folder
+Bấm vào 1 tệp để chọn	Click a file to select it
+Đang đọc…	Reading…
+Không có thư mục con hoặc tệp dữ liệu nào.	No subfolders or data files.
+Bấm chọn 1 tệp trong danh sách trước.	Select a file in the list first.
+{0} tệp	{0} files
+Các cột không có ở mọi tệp: {0} — dòng thiếu để trống.	Columns not present in every file: {0} — missing values are left blank.
+Đã gộp {0} tệp ({1} dòng).	Merged {0} files ({1} rows).
+Đã thêm '{0}' — thiếu {1} cột bắt buộc, hãy ánh xạ ở khung bên dưới.	Added '{0}' — {1} required columns are missing, map them in the box below.
+Đã thêm '{0}': {1} dòng.	Added '{0}': {1} rows.
+Xoá tệp khỏi máy? {0} Nội dung được sao lưu vào cơ sở dữ liệu trước, khôi phục được ở trang Lưu trữ dữ liệu.	Delete the file from this machine? {0} The content is backed up to the database first and can be restored on the Data archive page.
+Đã xoá tệp (sao lưu #{0}).	File deleted (backup #{0}).
+… và {0} lần khác	… and {0} more times
+Sẽ hiện lại kết quả phân tích chủ đề đã lưu	Shows the saved topic-analysis results again
+Xem các lần phân tích chủ đề đã lưu	View saved topic analyses
+Đã phân tích chủ đề · {0}	Topics analysed · {0}
+Đã phân tích chủ đề	Topics analysed
+Đã lọc chủ đề{0}	Topics filtered{0}
+Đã lọc chủ đề	Topics filtered
+Đã chạy phân tích{0}	Analysis run{0}
+Đã chạy phân tích	Analysis run
+{0} bản dịch	{0} translations
+không dùng được	not usable
+'{0}' đã được xác nhận trước đó.	'{0}' was already confirmed earlier.
+(đề xuất)	(suggested)
+(khớp từ khoá "{0}")	(matches keyword "{0}")
+Bắt buộc ánh xạ	Mapping required
+Có thể tự sinh	Can be auto-generated
+— Chọn cột nguồn —	— Choose source column —
+Hoàn tất & xử lý dữ liệu	Finish & process data
+⚠ (gần 1 lần — dấu hiệu có thể đã ánh xạ sai)	⚠ (close to 1 — the mapping may be wrong)
+dòng — trung bình mỗi tài khoản xuất hiện	rows — on average each account appears
+{0} lần	{0} times
+Trước khi hoàn tất:	Before finishing:
+tài khoản (source) duy nhất trên	unique (source) accounts across
+→ Hệ thống tự sinh giá trị cho cột này.	→ The system will generate values for this column.
+→ Xem trước giá trị cột '{0}': {1}	→ Preview of column '{0}': {1}
+→ Cột '{0}' sẽ được dùng làm '{1}'.	→ Column '{0}' will be used as '{1}'.
+Vui lòng chọn nguồn cho cột '{0}'.	Please choose a source for column '{0}'.
+Đã xử lý xong: {0} dòng.	Done: {0} rows processed.
+Đã xử lý xong: {0} dòng (tự sinh: {1}).	Done: {0} rows processed (auto-generated: {1}).
+Chọn cột nội dung văn bản.	Choose the text content column.
+Đã dùng kết quả đã lưu (tiết kiệm thời gian chạy). Bấm 'Chạy lại' nếu muốn phân tích mới.	Used the saved results (saves run time). Click 'Run again' for a fresh analysis.
+Đã phân tích xong	Analysis finished
+Phân tích tự động gặp lỗi	AI analysis failed
+▾ Ẩn chi tiết	▾ Hide details
+Chủ đề bài này do mô hình không cần mẫu chấm lại, không phải mô hình tự học mặc định	This post's topic was re-scored by the zero-shot AI, not the default self-learning AI model
+Chạy lại phân tích	Run the analysis again
+Kết quả chỉ để xem — chạy lại phân tích để lọc	Results are view-only — run the analysis again to filter
+Áp dụng lựa chọn & tiếp tục	Apply selection & continue
+Luồng thông tin	Information flow
+Bấm Đồng ý để xoá bản làm việc trong hệ thống.	Press OK to delete the working copy from the system.
+Bấm Huỷ nếu không muốn xoá.	Press Cancel to keep it.
+bộ dữ liệu gần như không có tin trái chiều	the dataset has almost no opposing content
+không xác định được phe	sides could not be determined
+bộ dữ liệu chỉ có một chủ đề	the dataset has only one topic
+chưa xác định được chủ đề	topics not determined yet
+Khôi phục bộ 4 bài mặc định? Tất cả các bài khác (kể cả bộ Epstein và Tin giả VN 2026) sẽ bị bỏ khỏi danh sách.	Restore the default set of 4 posts? All other posts (including the Epstein set and the 2026 Vietnamese fake-news set) will be removed from the list.
+Số buồng ngẫu nhiên: mô phỏng tự bốc theo hạt giống 0, 1 hoặc nhiều buồng (không biết trước), cộng đồng dễ phân cực có thể tự thành buồng hoặc không.	Random chamber count: the simulation draws 0, 1 or several chambers from the seed (not known in advance); polarisable communities may or may not become chambers on their own.
+Số thật hiện trong báo cáo sau khi chạy	The actual number appears in the report after the run
+{0} lần	{0} times
+Ổ {0}:	Drive {0}:
+▶ Tạo bộ dữ liệu mô phỏng	▶ Build simulated dataset
+Tạo bộ dữ liệu mô phỏng	Build simulated dataset
+Dùng lại kết quả đã đo với cùng tham số.	Reused the result measured with the same parameters.
+Hiệu quả	Effectiveness
+độ chính xác đo trên dữ liệu có đáp án ở thẻ “Hiệu quả”	accuracy is measured on data with known answers in the “Effectiveness” tab
+M2 · kết quả EchoScope	M2 · EchoScope result
+Mô hình huấn luyện	Trained models
+Tệp '{0}' thiếu cột bắt buộc: {1}. Cột bắt buộc cho bộ dữ liệu loại '{2}': {3}	File '{0}' is missing required columns: {1}. Required columns for dataset type '{2}': {3}
+Hãy rút gọn bộ dữ liệu ở trang Dữ liệu đầu vào (mục Rút gọn bộ dữ liệu) hoặc đóng bớt ứng dụng khác rồi chạy lại.	Reduce the dataset on the Input data page (Reduce dataset section) or close other applications and try again.
+Dùng nguyên bộ dữ liệu	Use the whole dataset
+Giải thích thuật ngữ, thuật toán và mô hình dùng trong EchoScope, cùng kết quả kiểm chứng.	Explains the terms, algorithms and models used in EchoScope, with validation results.
+Buồng tổng hợp (dữ liệu sinh).	Synthetic chamber (generated data).
+Chỉ P5 (và điều kiện 4 ở tầng nhóm) dùng đồng điều đường; P1–P4, P6 là thống kê mạng thông thường. Giá trị riêng của đồng điều đường phải được chứng minh bằng đối chứng (kết quả kiểm chứng ở đầu thẻ này), không phải mặc định.	Only P5 (and condition 4 at group level) uses path homology; P1–P4 and P6 are ordinary network statistics. The specific value of path homology has to be shown by controlled comparison (the validation results at the top of this tab), not assumed.
+Thuật toán chia cụm ảnh hưởng kết quả (Louvain ngẫu nhiên, độ phân giải). Độ ổn định được báo ở thí nghiệm E5 trong report.md.	The clustering algorithm affects the results (random Louvain, resolution). Stability is reported in experiment E5 in report.md.
+Về dữ liệu mô phỏng	About simulated data
+Trong mô phỏng mạng xã hội chỉ nội dung bài thật, nhãn kiểm chứng và số tương tác tổng hợp là thật; người dùng, mạng theo dõi, lượt tương tác và bình luận đều do máy sinh.	In the social network simulation only the real posts' content, fact-check labels and aggregate engagement counts are real; users, the follow network, interactions and comments are all generated.
+Hệ thống tìm đúng buồng trên dữ liệu mô phỏng chỉ cho thấy nó bắt được buồng theo đúng cơ chế mà mô phỏng giả định, chưa chứng minh được điều tương tự trên mạng xã hội thật.	Finding the right chambers in simulated data only shows that the system catches chambers produced by the mechanism the simulation assumes; it does not prove the same on a real social network.
+Buồng nhờ vá và buồng tổng hợp trong bộ dữ liệu mô phỏng là buồng do máy thêm vào; khi báo cáo nên tách riêng khỏi buồng tự nhiên (xem khối “Nguồn gốc buồng” ở trang Buồng âm vang).	Patched and synthetic chambers in a simulated dataset were added by the machine; report them separately from natural chambers (see the “Chamber origin” box on the Echo chambers page).
+TF-IDF ký tự 2–5 + từ 1–2, hồi quy logistic; học lại từ đầu mỗi khi có thêm 20 nhãn thật (kiểm chứng / nhãn gốc của bộ dữ liệu, kèm các bộ dữ liệu tham khảo có trên máy). Đo trên 20% mẫu giữ lại của mỗi bộ.	Character 2–5 + word 1–2 TF-IDF, logistic regression; retrained from scratch every 20 new true labels (verification / the dataset's original labels, plus the reference datasets on this machine). Measured on 20% held out from each dataset.
+dùng chung	shared
+do chủ máy chia sẻ	shared by the owner
+Bỏ chia sẻ	Unshare
+Bộ dữ liệu dùng chung: máy nào tải dự án về cũng có, chỉ đọc	Shared dataset: every machine that downloads the project has it, read-only
+Đã chia sẻ (bản nén {0}). Đưa lên kho GitHub để máy khác nhận.	Shared (compressed copy {0}). Push it to the GitHub repository so other machines receive it.
+Đã bỏ chia sẻ.	Unshared.
+Bản mới nhất của máy chủ	Latest version from the owner
+Đây là bộ dữ liệu dùng chung nên không xoá được.	This is a shared dataset, so it cannot be deleted.
+Đây là bộ dữ liệu dùng chung nên không xoá được. Bỏ chia sẻ trước rồi mới xoá.	This is a shared dataset, so it cannot be deleted. Unshare it first, then delete.
+Nén xong vẫn {0} MB, vượt giới hạn 95 MB mỗi tệp của GitHub. Hãy rút gọn bộ dữ liệu rồi chia sẻ bản rút gọn.	Even compressed it is {0} MB, over GitHub's 95 MB per-file limit. Reduce the dataset and share the reduced version.
+Không tìm thấy tệp trên máy.	File not found on this machine.
+
+# --- lượt rà ngôn ngữ 12/2026: chuỗi tiếng Việt mới / đã đổi
+Thiếu tên tệp.	File name missing.
+[đồng bộ] Kho bài viết: +{0} bài mới, {1} bài sửa, {2} bài xoá (từ app/seed/real_posts.json).	[sync] Post pool: +{0} new, {1} edited, {2} deleted posts (from app/seed/real_posts.json).
+[đồng bộ] Bộ dữ liệu dùng chung: +{0} bộ, gỡ {1} bộ (từ app/seed/datasets).	[sync] Shared datasets: +{0} added, {1} removed (from app/seed/datasets).
+[đồng bộ] Đã nhận mô hình mới nhất từ máy chủ: {0}.	[sync] Received the latest models from the owner's machine: {0}.
+Bỏ chia sẻ trước rồi mới xoá.	Unshare it first, then delete.
+[đồng bộ] Đã ghi bản mới nhất của {0} vào app/seed/models (đưa lên kho GitHub để máy khác nhận).	[sync] Wrote the latest version of {0} to app/seed/models (push it to the GitHub repository so other machines receive it).
+(hiện {0}% so với {1}%).	(currently {0}% vs {1}%).
+Nhãn giả: bài giả / gây hiểu lầm / chưa xác minh (độ tin cậy < 0,5); nhãn thật: bài thật, đính chính, tin rác.	Fake label: false / misleading / unverified posts (credibility < 0.5); real label: true posts, corrections, junk posts.
+Không có nhãn thật/giả → nhãn = thật; điều kiện 5 dùng độ đồng nhất quan điểm.	No real/fake labels → label = real; condition 5 uses stance homogeneity.
+Phe 1/Phe 2 dùng làm quan điểm; không có nhãn thật/giả → nhãn = thật.	Side 1/Side 2 used as stances; no real/fake labels → label = real.
+chuỗi không phải tin đồn và tin đồn 'true' → thật; tin đồn 'false' hoặc chưa xác minh → giả.	non-rumour threads and 'true' rumours → real; 'false' or unverified rumours → fake.
+Độ tin cậy < 0.5 (giả / chưa xác minh) → giả; thật / gây hiểu lầm → thật.	Credibility < 0.5 (false / unverified) → fake; true / misleading → real.
+Cây lan truyền đăng lại/trả lời với mã người dùng thật (lặp lại giữa nhiều tin) và nhãn giả/thật đã kiểm chứng.	Retweet/reply propagation trees with real user IDs (repeated across many stories) and verified fake/real labels.
+phía {0}: RWC {1}, độ thuần {2}	side {0}: RWC {1}, purity {2}
+mô-đun {0}: độ nghiêng TB {1}, RWC {2}	module {0}: mean leaning {1}, RWC {2}
+cộng đồng {0}: độ thuần {1}, độ dẫn {2}	community {0}: purity {1}, conductance {2}
+[cảnh báo] topic_analysis: bản lưu {0} hỏng — bỏ khỏi chỉ mục.	[warning] topic_analysis: saved snapshot {0} is corrupt — removed from the index.
+[cảnh báo] topic_analysis: thiếu tệp bản lưu {0} — bỏ khỏi chỉ mục.	[warning] topic_analysis: saved snapshot file {0} is missing — removed from the index.
+  đối chứng {0}: {1} mẫu	  null model {0}: {1} samples
+## E3 — Thử bỏ thành phần (ΔF1 so với M2)	## E3 — Ablation (ΔF1 vs M2)
+## E4 — Kiểm định mô hình ngẫu nhiên đối chứng (p thực nghiệm, hiệu chỉnh BH)	## E4 — Null-model tests (empirical p, BH-corrected)
+E3 — Thử bỏ thành phần (ΔF1 so với M2)	E3 — Ablation (ΔF1 vs M2)
+Giải thích thuật ngữ, thuật toán và mô hình dùng trong EchoScope, cùng kết quả kiểm chứng	Explains the terms, algorithms and models used in EchoScope, with validation results
+và phần cài đặt	and settings
+giả {0}	fake {0}
+Không có.	None.
+Xoá "{0}" khỏi hệ thống?	Delete "{0}" from the system?
+Đã khôi phục — xem trong khung "Tệp đang lưu trên máy" ở trên, dùng nút "Dùng lại" để nạp vào phiên hiện tại.	Restored — see the "Files stored on this machine" box above and use "Reuse" to load it into the current session.
+độ đồng nhất	homogeneity
+độ nghiêng	leaning
+độ dẫn	conductance
+độ thuần	purity
+phân vị	percentile
+Đồng điều đường	Path homology
+Mức tiếp xúc tin giả	Fake-news exposure
+Bộ dữ liệu	Dataset
+p đối chứng cấu hình	configuration-null p
+p đối chứng giữ cộng đồng	community-preserving-null p
+{0} thành viên · đạt {1}/5{2}	{0} members · meets {1}/5{2}
+Bậc: {0}{1}	Degree: {0}{1}
+Suy luận không cần mẫu (bart-large-mnli / mDeBERTa)	Zero-shot NLI (bart-large-mnli / mDeBERTa)
+Suy luận không cần mẫu (NLI): facebook/bart-large-mnli (tiếng Anh) + mDeBERTa (tiếng Việt)	Zero-shot NLI: facebook/bart-large-mnli (English) + mDeBERTa (Vietnamese)
+Suy luận không cần mẫu (NLI): MoritzLaurer/mDeBERTa-v3-base-mnli-xnli (đa ngôn ngữ)	Zero-shot NLI: MoritzLaurer/mDeBERTa-v3-base-mnli-xnli (multilingual)
+Mô hình không cần mẫu cao hơn rõ rệt trên tập con chung ({0}%).	Zero-shot is clearly better on the shared subset ({0}%).
+F1 trung bình các lớp cao nhất trên {0} câu kiểm tra ({1}%).	Highest macro-F1 on {0} test sentences ({1}%).
+F1 trung bình các lớp %	Macro-F1 %
+F1 trung bình các lớp	Macro-F1
+Độ chính xác %	Accuracy %
+{0} câu có nhãn (huấn luyện {1} / kiểm tra {2})	{0} labelled sentences (train {1} / test {2})
+TF-IDF từ + hồi quy logistic	Word TF-IDF + logistic regression
+TF-IDF từ + SVM tuyến tính	Word TF-IDF + linear SVM
+TF-IDF từ + ký tự + SVM tuyến tính	Word + character TF-IDF + linear SVM
+TF-IDF từ + Bayes ngây thơ bù	Word TF-IDF + Complement Naive Bayes
+Chủ đề của {0}	Topic of {0}
+Tất cả chủ đề của {0}	All topics of {0}
+{0} bài	{0} posts
+Nguồn {0}	Source {0}
+Sửa bài	Edit post
+Mô phỏng {0} người dùng thường mất vài giây; bước dựng bộ dữ liệu chạy cả quy trình phân tích phát hiện nên mất {1}. {2}	Simulating {0} users usually takes a few seconds; building the dataset also runs the detection pipeline, so it takes {1}. {2}
+Chọn tệp này	Choose this file
+{0} · {1} chủ đề · {2} dòng{3}	{0} · {1} topics · {2} rows{3}
+Chia sẻ bộ dữ liệu này? Bản nén được lưu vào app/seed/datasets. Đưa lên kho GitHub thì máy khác tải dự án về sẽ có sẵn bộ này (chỉ đọc, không xoá được).	Share this dataset? A compressed copy is saved to app/seed/datasets. Once it is pushed to the GitHub repository, other machines that download the project get it (read-only, cannot be deleted).
+Đã xác nhận '{0}' ({1} dòng).	Confirmed '{0}' ({1} rows).
+(tự sinh:	(auto-generated:
+Đã xử lý xong: {0} dòng{1}.	Done: {0} rows processed{1}.
+Tin giả (máy đoán)	Fake (predicted)
+Tin thật (máy đoán)	Real (predicted)
+Không cần mẫu	Zero-shot
+Máy gợi ý	Suggested
+Máy dự đoán	Predicted
+Độ chính xác của máy	Model accuracy
+Số dòng máy kiểm tra thật/giả	Rows checked real/fake by the model
+Phân tích tự động gặp lỗi	Analysis failed
+Đang có một lần phân tích tự động chạy — chờ xong hoặc bấm Hủy.	An analysis is already running — wait for it to finish or click Cancel.
+Lỗi khi phân tích tự động: {0}	Error during analysis: {0}
+Lỗi khi lọc dữ liệu tự động: {0}	Error while filtering the data: {0}
+{0} (đã lọc tự động theo chủ đề)	{0} (filtered by topic)
+Chưa chạy 'Phân tích chủ đề & đúng/sai' cho dữ liệu này.	'Topic & true/false analysis' has not been run for this data.
+Chạy phân tích chủ đề tự động	Run topic analysis
+Áp dụng lọc theo chủ đề (tự động)	Apply topic filter
+Máy tự sinh dữ liệu	Generated data
+Huấn luyện mô hình (độ dễ bị ảnh hưởng)	Train model (susceptibility)
+Đã lọc tự động	Filtered
+Về các mô hình trí tuệ nhân tạo	About the AI models
+Đã lọc tự động & nạp dữ liệu: {0} dòng.	Filtered & loaded data: {0} rows.
+Kết nối Gemini thành công (mô hình {0}).	Gemini connection works (model {0}).
+Khoá truy cập Gemini (dùng cho dịch máy và tra thuật ngữ)	Gemini API key (used for machine translation and term lookup)
+Mô hình phụ trợ tự học (cần đã huấn luyện ≥30 mẫu)	Self-learning auxiliary model (needs ≥ 30 trained samples)
+Mô hình phụ trợ tự học	Self-learning auxiliary model
+Hiển thị người dùng dưới dạng mã ẩn danh (U0001...)	Show users as anonymous codes (U0001...)
+Tìm mã ẩn danh hoặc mã gốc…	Search anonymous or original code…
+Mã gốc	Original ID
+Nối người dùng trùng mã	Join users with the same ID
+Không tìm thấy người dùng '{0}' (đã thử cả mã gốc lẫn mã ẩn danh) trong dữ liệu hiện tại.	User '{0}' not found (tried both the original ID and the anonymous code) in the current data.
+EchoScope đang dùng	Used by EchoScope
+Bộ dữ liệu đã từng thêm vào EchoScope	Datasets previously added to EchoScope
+Chưa có bộ dữ liệu nào được thêm vào EchoScope.	No dataset has been added to EchoScope yet.
+Đáp án buồng âm vang (sự thật nền của mô phỏng)	Echo chamber ground truth (the simulation's truth)
+Chưa chạy phân tích phát hiện buồng âm vang.	The echo-chamber detection pipeline has not been run.
+Bấm Đồng ý để xoá bản làm việc trong hệ thống. Bấm Huỷ nếu không muốn xoá.	Click OK to delete the working copy in the system. Click Cancel to keep it.
+Bấm Đồng ý để XOÁ LUÔN tệp gốc tại đường dẫn trên (không thể khôi phục tệp gốc này qua CSDL sao lưu).	Click OK to ALSO DELETE the original file at the path above (it cannot be restored from the backup database).
+Chỉ mật độ: cộng đồng có mật độ > α	Density only: communities with density > α
+Mật độ + đóng kín: B1 và liên kết ngoài < β	Density + closure: B1 and external links < β
+M2 bỏ P5 và điều kiện 4 (thử bỏ đồng điều đường)	M2 without P5 and condition 4 (path-homology ablation)
+Lan truyền nhãn	Label Propagation
+Lan truyền nhãn (asyn_lpa, hạt giống 42) trên đồ thị vô hướng hoá	Label Propagation (asyn_lpa, seed 42) on the undirected graph
+Lan truyền nhãn chia thành	Label Propagation splits into
+Hạt giống {0} · tham số `{1}` · {2} · {3} giây	Seed {0} · parameters `{1}` · {2} · {3} seconds
+Mô hình ngẫu nhiên đối chứng chỉ hoán đổi được {0}/{1} lần.	The null model could only swap {0}/{1} times.
+Xem hướng dẫn mở rộng trong data_loader.py để thêm bộ đọc mới.	See the extension guide in data_loader.py to add a new reader.
+Nén xong vẫn {0} MB, vượt giới hạn {1} MB mỗi tệp của GitHub. Hãy rút gọn bộ dữ liệu rồi chia sẻ bản rút gọn.	Even compressed it is {0} MB, over GitHub's {1} MB per-file limit. Reduce the dataset and share the reduced version.
+1 lần bị từ chối	1 rejection
+1 bộ dữ liệu · cần ≥ {0}	1 dataset · needs ≥ {0}
+Bộ dữ liệu đồ thị lan truyền tin trên Twitter theo khung UPFD (User Preference-aware Fake News Detection): mỗi tin là 1 cây lan truyền (gốc = bài báo, các nhánh = người dùng đăng lại), gán nhãn giả/thật theo kết quả kiểm chứng của Politifact và Gossipcop.	Twitter news-propagation graph dataset in the UPFD framework (User Preference-aware Fake News Detection): each news item is one propagation tree (root = article, branches = retweeting users), labelled fake/real by Politifact and Gossipcop fact-checks.
+Do chính sách Twitter, KHÔNG phân phối lại nội dung bài đăng gốc — chỉ cấp sẵn véc-tơ đặc trưng đã trích (BERT/spaCy/hồ sơ, ~1.2GB, lưu trên Google Drive). Vì là số đã mã hoá nên không thể đưa thẳng vào một mô hình ngôn ngữ (PhoBERT/RoBERTa) để phân loại lại — ở đây chỉ dùng làm bối cảnh tham khảo, không tải dữ liệu thô này về.	Due to Twitter policy, the original tweet text is NOT redistributed — only pre-extracted feature vectors (BERT/spaCy/profile, ~1.2GB, hosted on Google Drive). Since they are encoded numbers, they cannot be fed directly into a language model (PhoBERT/RoBERTa) for re-classification — used here only as reference context; the raw data is not downloaded.
+Bản tối giản chỉ có TIÊU ĐỀ, không có toàn văn bài báo (muốn có toàn văn phải tự thu thập từ đường dẫn, và muốn có nội dung bài đăng/lượt đăng lại thật phải có khoá Twitter Developer API — đề tài này không dùng khoá đó nên chỉ phân tích ở mức tiêu đề).	Minimal version with HEADLINES only, no full article text (full text requires crawling the URL, and real tweet/retweet content needs a Twitter Developer API key — this project does not use one, so analysis is at headline level only).
+Nhóm / trang	Group / page
+báo nhầm {0}	FP {0}
+
+# Thống nhất tiếng Việt (12/2026)
+Số giai đoạn	Epochs
+Có (quan hệ theo dõi)	Yes (follow relations)
+Nhãn thật/giả gốc của bộ dữ liệu.	The dataset's original fake/real label.
+Quan hệ trả lời giữa người dùng trong các luồng tin đồn / không phải tin đồn.	Reply relations between users in rumour / non-rumour threads.
+Liên thông mạnh	Strongly connected
+Thẻ mô hình: {0}	Model card: {0}
+Dán 1 câu, tiêu đề hoặc bài đăng vào đây...	Paste a sentence, headline or post here...
+Sang Sơ đồ mạng →	Go to Network map →
+Xác nhận dùng bộ dữ liệu này	Confirm this dataset
+Chạy so sánh	Run comparison
+Hiện cạnh vá	Show patched edges
+Tạo bộ dữ liệu & nạp vào phiên	Build dataset & load into session
+EchoScope tìm các nhóm tài khoản chỉ nghe tin của nhau (buồng âm vang) từ dữ liệu chia sẻ bài trên mạng xã hội.	EchoScope finds groups of accounts that only hear each other (echo chambers) from social media sharing data.
+▶ Thử với dữ liệu mẫu	▶ Try sample data
+Dữ liệu tổng hợp, cấy sẵn 2 buồng âm vang. Có kết quả sau vài giây.	Synthetic data with 2 planted echo chambers. Results in a few seconds.
+Dữ liệu tổng hợp, cấy sẵn 2 buồng âm vang. Có kết quả sau vài giây. Đã có tệp riêng thì chọn ở ngay bên dưới.	Synthetic data with 2 planted echo chambers. Results in a few seconds. If you have your own file, choose it just below.
+Chưa có dữ liệu để phân tích.	No data to analyze yet.
+Nạp tệp của bạn	Load your own file
+(dữ liệu mẫu, cấy sẵn 2 buồng)	(sample data, 2 planted chambers)
+Đang phân tích dữ liệu mẫu…	Analyzing sample data…
+Mở menu	Open menu
+Menu chính	Main menu
+Chưa có kết quả. Bấm “Chạy phân tích” ở trên.	No results yet. Click “Run analysis” above.
+Chọn một người trong danh sách, hoặc nhập mã tài khoản vào ô tìm kiếm.	Pick someone from the list, or type an account ID in the search box.
+Tin giả, cả nhận và gửi	Fake news, received and sent
+“Tin giả, cả nhận và gửi” tính trên tương tác hai chiều. Phần kết luận chỉ đếm lượt chính người này tương tác với bài của người khác, nên tỷ lệ có thể khác.	“Fake news, received and sent” covers interactions in both directions. The conclusion only counts this person's own interactions with other people's posts, so the rates can differ.
+Tính trên mọi tương tác của tài khoản: lượt họ chia sẻ hoặc trả lời người khác, cộng lượt người khác chia sẻ hoặc trả lời họ. Phần kết luận ở trên chỉ đếm chiều thứ nhất nên hai con số có thể khác nhau.	Counts every interaction of the account: when they share or reply to others, plus when others share or reply to them. The conclusion above only counts the first direction, so the two numbers can differ.
+Tỷ lệ tin giả trong mọi tương tác, cả nhận và gửi	Share of fake news in all interactions, received and sent
+tin giả {0}%	fake {0}%
+Đang đọc danh sách nguồn…	Reading the list of sources…
+Trước tiên, chọn ít nhất 1 nguồn bên dưới.	First, select at least 1 source below.
+Sẽ lấy từ	Will sample from
+nguồn đang chọn.	selected source(s).
+{0} nguồn chưa có tệp trên máy	{0} sources have no files on this computer
+Tải các bộ này về thư mục bộ dữ liệu, hoặc đổi thư mục ở mục Nâng cao bên dưới.	Download these datasets into the dataset folder, or change the folder under Advanced below.
+Nâng cao	Advanced
+(thư mục bộ dữ liệu, số buồng, chế độ vá, hạt giống)	(dataset folder, chamber count, patch mode, seed)
+Cùng hạt giống và cùng nguồn thì ra cùng một bộ dữ liệu.	The same seed and sources give the same dataset.
+từ 1 đến 10 phút tuỳ máy	1 to 10 minutes depending on the computer
+từ 1 đến 5 phút tuỳ máy	1 to 5 minutes depending on the computer
+từ 20 giây đến 3 phút tuỳ máy	20 seconds to 3 minutes depending on the computer
+khoảng {0} (đo ở lần chạy trước trên máy này)	about {0} (measured on the last run on this computer)
+Tên miền này không được phép truy cập EchoScope.	This domain is not allowed to access EchoScope.
+Yêu cầu đến từ trang web khác nên bị chặn.	The request came from another website, so it was blocked.
+Chức năng này chỉ dùng được trên máy đang chạy EchoScope.	This feature only works on the computer running EchoScope.
+Tệp này là bản lưu trong hệ thống — hãy xoá ở trang Lịch sử & tệp.	This file is a copy stored in the system — delete it on the History & files page.
+Xoá tệp khỏi máy? {0} Nội dung được sao lưu vào cơ sở dữ liệu trước, khôi phục được ở trang Lịch sử & tệp.	Delete the file from this computer? {0} Its contents are backed up to the database first and can be restored on the History & files page.
+Hãy rút gọn bộ dữ liệu ở trang Nạp dữ liệu (mục Rút gọn bộ dữ liệu) hoặc đóng bớt ứng dụng khác rồi chạy lại.	Reduce the dataset on the Load data page (Reduce dataset section) or close other apps, then run again.
+Đường dẫn thư mục	Folder path
+Tìm tệp hoặc thư mục	Find a file or folder
+Cách tô màu nút	Node coloring
+Tìm mã người dùng	Find a user ID
+Tìm mã tài khoản	Find an account ID
+Sắp xếp danh sách	Sort the list
+Danh sách tài khoản, dùng phím mũi tên để chọn	Account list, use arrow keys to select
+Lọc theo tệp	Filter by file
+Lọc theo hành động	Filter by action
+Danh sách thuật ngữ	Glossary list
+Tìm bộ dữ liệu theo tên	Find a dataset by name
+Người dùng tối đa: {0}	Maximum users: {0}
+{0} đến {1}	{0} to {1}
+Chọn cách chạy	Choose how to run
+Bộ dữ liệu này chắc chắn không có buồng âm vang.	This dataset definitely has no echo chambers.
+Buồng cần ít nhất 3 người tương tác thành vòng khép kín, mà bộ này không có vòng nào. Chỉ nên chạy nếu bạn muốn xem sơ đồ mạng.	A chamber needs at least 3 people interacting in a closed loop, and this dataset has no loops. Only run it if you want to see the network map.
+Không chạy	Don't run
+Vẫn chạy (khoảng {0})	Run anyway (about {0})
+Bộ dữ liệu lớn, chạy thường mất khoảng {0}.	Large dataset: a standard run takes about {0}.
+Ước tính cho bộ đang dùng: {0} dòng · {1} người dùng.	Estimate for the dataset in use: {0} rows · {1} users.
+Nên chạy theo chủ đề: EchoScope quét lần lượt từng chủ đề và cả mạng, rồi gộp thành một sơ đồ buồng duy nhất.	Running by topic is recommended: EchoScope scans each topic in turn plus the whole network, then merges everything into a single chamber map.
+Nên chạy nhanh: EchoScope chia cộng đồng bằng thư viện nhanh hơn và tìm thêm buồng nhỏ nằm lẫn trong cộng đồng lớn.	A fast run is recommended: EchoScope uses a faster community library and also looks for small chambers hidden inside large communities.
+Chủ đề sẽ được gán tự động ở bước đầu khi chạy.	Topics will be assigned automatically in the first step.
+Cách này so β₁ theo đầu người nên kết quả có thể khác cách chạy thường. Số liệu trong báo cáo nên dùng cùng một cách chạy.	This mode compares β₁ per person, so results can differ from a standard run. Use the same mode for all figures in a report.
+Máy chưa cài igraph nên chưa nhanh được. Chạy lệnh	igraph is not installed, so this is not faster yet. Run
+rồi mở lại app.	then restart the app.
+Chạy theo chủ đề rồi gộp (khoảng {0})	Run by topic and merge (about {0})
+Chạy nhanh (khoảng {0})	Fast run (about {0})
+Chạy thường	Standard run
+Để sau	Later
+Cách chia cộng đồng	Community detection method
+Louvain gốc (mặc định, dùng trong báo cáo)	Original Louvain (default, used in the report)
+Louvain nhanh (igraph)	Fast Louvain (igraph)
+Louvain nhanh (igraph) + chia nhỏ	Fast Louvain (igraph) + small groups
+Louvain gốc + chia nhỏ	Original Louvain + small groups
+Theo chủ đề rồi gộp thành một sơ đồ	By topic, merged into one map
+Theo chủ đề rồi gộp	By topic, then merged
+Tìm buồng nhỏ nằm lẫn trong cộng đồng lớn (so β₁ theo đầu người)	Find small chambers hidden in large communities (compare β₁ per person)
+Cách chia:	Method:
+Đã tách {0} nhóm nhỏ ra khỏi cộng đồng lớn.	Separated {0} small groups from large communities.
+Đã quét {0} chủ đề	Scanned {0} topics
+Nhóm nghi ngờ	Suspected groups
+Chủ đề {0} / {1}: {2}	Topic {0} / {1}: {2}
+Chia cộng đồng chung	Detecting overall communities
+Gộp các chủ đề thành một sơ đồ	Merging topics into one map
+Vượt ngưỡng gợi ý {0} dòng — có thể chạy theo chủ đề ở trang Sơ đồ mạng (máy cần đủ RAM) hoặc rút gọn.	Above the suggested limit of {0} rows — run by topic on the Network map page (needs enough RAM) or reduce the dataset.
+Với bộ này, chạy theo chủ đề không nhanh hơn, nhưng tìm được thêm buồng nhỏ nằm lẫn trong cộng đồng lớn.	For this dataset, running by topic is not faster, but it can find small chambers hidden inside large communities.
+Nghiên cứu	Research
+Lọc theo chủ đề	Filter by topic
+Máy tìm các chủ đề có trong tệp, bạn chọn chủ đề muốn giữ lại. Bỏ qua bước này nếu muốn dùng nguyên bộ dữ liệu.	EchoScope finds the topics in the file and you choose which to keep. Skip this step to use the whole dataset.
+Tìm chủ đề	Find topics
+Có {0} tệp trùng, {1} tệp hỏng hoặc rỗng.	{0} duplicate files and {1} broken or empty files.
+Có {0} tệp trùng.	{0} duplicate files.
+Có {0} tệp hỏng hoặc rỗng.	{0} broken or empty files.
+Dọn để lấy lại {0}.	Clean up to free {0}.
+Xem và dọn	Review and clean up
+Đã gộp {0} tệp trùng	{0} identical files merged
+Đã dùng	Used
+Xem tất cả {0} tệp	Show all {0} files
+Chỉ hiện 3 tệp gần nhất	Show only the 3 most recent
+Bộ dữ liệu này không có nhãn thật/giả, nên EchoScope tìm buồng theo cấu trúc mạng và chủ đề, không kết luận là tin giả hay tin thật.	This dataset has no real/fake labels, so EchoScope finds chambers from network structure and topics and does not say whether the news is fake or real.
+Muốn có kết luận đó, thêm cột label (fake hoặc real) vào tệp rồi nạp lại.	For that conclusion, add a label column (fake or real) to the file and load it again.
+không có nhãn thật/giả	no real/fake labels
+Không có nhãn thật/giả	No real/fake labels
+Cách sửa	How to fix
+Tệp '{0}' chỉ có dòng tiêu đề, không có dòng dữ liệu nào nên không được nạp.	'{0}' only has a header row and no data, so it was not loaded.
+mở tệp kiểm tra, xuất lại từ nguồn cho có dữ liệu rồi nạp lại.	open the file to check it, export it again with data, then reload it.
+Không đọc được tệp: {0}	The file could not be read: {0}
+tệp không phải dạng chữ UTF-8 hoặc nội dung đã hỏng.	it is not UTF-8 text or its content is damaged.
+mở tệp bằng Excel, chọn Tệp → Lưu thành → “CSV UTF-8 (phân tách bằng dấu phẩy)”, rồi nạp lại.	open it in Excel, choose File → Save As → “CSV UTF-8 (Comma delimited)”, then reload it.
+tệp rỗng, không có dữ liệu.	it is empty.
+mở tệp kiểm tra, xuất lại từ nguồn rồi nạp lại.	open the file to check it, export it again, then reload it.
+các dòng trong tệp có số cột không đều nhau.	its rows have different numbers of columns.
+tệp JSON sai cú pháp.	the JSON syntax is invalid.
+tệp phải là một danh sách các bản ghi, ví dụ [{"source": "A", "target": "B"}].	the file must be a list of records, for example [{"source": "A", "target": "B"}].
+tệp Excel bị hỏng hoặc sai định dạng.	the Excel file is damaged or in the wrong format.
+mở bằng Excel, lưu lại dạng .xlsx rồi nạp lại.	open it in Excel, save it as .xlsx, then reload it.
+máy không đủ RAM.	this computer does not have enough RAM.
+đóng bớt ứng dụng khác, hoặc rút gọn bộ dữ liệu ở trang Nạp dữ liệu.	close other apps, or reduce the dataset on the Load data page.
+tệp đang được chương trình khác mở hoặc bị khoá.	the file is open in another program or locked.
+đóng Excel hay chương trình đang mở tệp rồi thử lại.	close Excel or whichever program has it open, then try again.
+không tìm thấy tệp, có thể tệp đã bị xoá hoặc đổi tên.	the file was not found; it may have been deleted or renamed.
+chọn lại tệp.	choose the file again.
+ổ đĩa đã đầy.	the disk is full.
+dọn bớt tệp ở mục Tệp đã nạp rồi thử lại.	clean up files under Loaded files, then try again.
+không kết nối được mạng.	there is no network connection.
+kiểm tra Internet rồi thử lại.	check the internet connection, then try again.
+máy chưa cài đủ thư viện cho chức năng này.	a library needed for this feature is not installed.
+chạy lệnh pip install -r requirements.txt rồi mở lại app.	run pip install -r requirements.txt, then restart the app.
+có lỗi ngoài dự kiến.	an unexpected error occurred.
+thử lại; nếu vẫn lỗi, xem dòng báo lỗi ở cửa sổ đang chạy app.	try again; if it still fails, check the error in the window running the app.
+Chưa đọc được tệp đuôi '{0}'.	Files ending in '{0}' are not supported.
+Chưa đọc được tệp '{0}' (đuôi '{1}').	'{0}' (type '{1}') is not supported.
+lưu dữ liệu thành một trong các dạng {0} rồi nạp lại.	save the data as one of {0}, then reload it.
+lưu thành {0} rồi nạp lại.	save it as {0}, then reload it.
+Tệp '{0}' không còn dòng nào dùng được sau khi bỏ dòng thiếu dữ liệu.	'{0}' has no usable rows left after rows with missing data were removed.
+kiểm tra các cột source, target, relation, event_id, label, timestamp có để trống không.	check whether the source, target, relation, event_id, label or timestamp columns are empty.
+Chưa nạp được tệp do app trả lời không đúng.	The file was not loaded because the app returned an invalid response.
+Chưa nạp được tệp (mã lỗi {0}).	The file was not loaded (error code {0}).
+tải lại trang rồi thử lại; nếu vẫn lỗi, tắt app rồi mở lại.	reload the page and try again; if it still fails, restart the app.
+Tệp quá lớn để tải lên từ trình duyệt.	The file is too large to upload from the browser.
+dùng nút Chọn thư mục để nạp thẳng từ máy, hoặc chia nhỏ tệp.	use the Choose folder button to load it directly from this computer, or split the file.
+Tệp này giống hệt '{0}' đã nạp lúc {1}.	This file is identical to '{0}', loaded at {1}.
+Đã gộp làm một: dùng lại bản cũ, không lưu thêm.	They were merged: the earlier copy is used and nothing extra was saved.
+Đã dừng lần phân tích đang chạy của '{0}' vì bạn vừa nạp bộ khác.	The running analysis of '{0}' was stopped because you loaded another dataset.
+Cột label trong tệp là nhãn ngẫu nhiên do bản EchoScope cũ tự sinh nên không được dùng.	The label column holds random labels generated by an older EchoScope version, so it is not used.
+Bộ này được coi là không có nhãn thật/giả.	This dataset is treated as having no real/fake labels.
+Đã thêm '{0}', còn thiếu {1} cột bắt buộc.	'{0}' was added but {1} required columns are missing.
+Hãy chọn cột ở khung bên dưới.	Choose the columns in the panel below.
+Tệp thiếu {0} cột. Chọn cột tương ứng trong tệp; cột nào không có thì để hệ thống tự điền.	The file is missing {0} columns. Choose the matching columns; leave any that do not exist for EchoScope to fill in.
+Tệp thiếu {0} cột.	The file is missing {0} columns.
+Chọn cột tương ứng trong tệp; cột nào không có thì để hệ thống tự điền.	Choose the matching columns; leave any that do not exist for EchoScope to fill in.
+Có thể để trống	Can be left out
+Bắt buộc chọn cột	Column required
+— Để hệ thống tự điền —	— Let EchoScope fill it in —
+— Tệp không có cột này —	— The file has no such column —
+Cách điền	How to fill it
+Xử lý cột này thế nào	How to handle this column
+Đánh số theo thứ tự dòng	Number by row order
+Không có nhãn thật/giả (khuyên dùng)	No real/fake labels (recommended)
+Cả tệp là một loại tin	The whole file is one kind of news
+Cả tệp là	The whole file is
+Một giá trị cho mọi dòng	One value for every row
+Không có nhãn thì vẫn tìm được buồng theo cấu trúc mạng và chủ đề, nhưng không kết luận là tin giả hay tin thật.	Without labels EchoScope can still find chambers from network structure and topics, but it does not say whether the news is fake or real.
+Chọn tệp muốn xoá	Choose files to delete
+Mỗi nhóm tệp trùng luôn giữ lại một bản giống hệt. Chỉ xoá bản lưu trong EchoScope, tệp gốc trên máy không bị đụng tới.	One identical copy of each duplicate group is always kept. Only copies stored in EchoScope are deleted; your original files are not touched.
+Mỗi nhóm tệp trùng luôn giữ lại một bản giống hệt.	One identical copy of each duplicate group is always kept.
+Chỉ xoá bản lưu trong EchoScope, tệp gốc trên máy không bị đụng tới.	Only copies stored in EchoScope are deleted; your original files are not touched.
+Chỉ có dòng tiêu đề, không có dữ liệu	Header row only, no data
+Tệp rỗng	Empty file
+Không đọc được nội dung	Content cannot be read
+Nạp lúc {0}	Loaded at {0}
+giống hệt '{0}'	identical to '{0}'
+Xoá {0} tệp ({1})	Delete {0} files ({1})
+Xoá {0} tệp đã chọn?	Delete {0} selected files?
+Tệp trùng bị xoá hẳn, không khôi phục được (vẫn còn một bản giống hệt).	Duplicates are deleted permanently and cannot be restored (one identical copy is kept).
+Xác nhận xoá	Confirm delete
+Không còn tệp nào cần dọn.	No files need cleaning up.
+Đã xoá {0} tệp, lấy lại {1}.	Deleted {0} files and freed {1}.
+Chưa xoá được {0} tệp: {1}.	{0} files could not be deleted: {1}.
+đóng chương trình đang mở tệp rồi thử lại.	close the program that has the file open, then try again.
+Chưa chọn tệp nào để xoá.	No files selected.
+Đã xử lý xong: {0} dòng (tự điền: {1}).	Done: {0} rows (filled in: {1}).
+Dữ liệu đã sẵn sàng. Chỉ lọc khi tệp trộn nhiều chủ đề và bạn muốn giữ lại vài chủ đề.	The data is ready. Filter only if the file mixes several topics and you want to keep a few.
+Đã lọc theo chủ đề, sẵn sàng để phân tích.	Filtered by topic and ready to analyse.
+Tìm thấy {0} buồng âm vang	{0} echo chambers found
+Không tìm thấy buồng âm vang	No echo chambers found
+{0} người trong buồng: {1} lõi và {2} rìa.	{0} people in chambers: {1} core and {2} peripheral.
+{0} người trong buồng	{0} people in chambers
+Không có ai trong buồng	Nobody is in a chamber
+Có {0} cộng đồng có dấu hiệu buồng.	{0} communities show chamber signs.
+Không có cộng đồng nào đủ điều kiện.	No community meets the conditions.
+Xem các buồng âm vang	View the echo chambers
+Xem cộng đồng có dấu hiệu	View communities with signs
+Xem điều kiện từng cộng đồng	View each community's conditions
+Tra tài khoản trong buồng	Look up accounts in chambers
+Tra tài khoản của nhóm này	Look up accounts in this group
+Đồng nhất chủ đề	Topic homogeneity
+đồng nhất chủ đề	topic homogeneity
+Đồng nhất nội dung	Content homogeneity
+Nội dung (không có dữ liệu)	Content (no data)
+nội dung (không có dữ liệu)	content (no data)
+{0} lõi (tự đạt đủ điều kiện cá nhân) và {1} rìa (thuộc buồng nhưng chưa tự đạt).	{0} core (meet the personal conditions themselves) and {1} peripheral (in the chamber but do not meet them).
+Còn {0} thành viên có quá ít tương tác để chấm.	{0} more members have too few interactions to be scored.
+Chưa rõ thật/giả	Real/fake unknown
+{0} người: {1} lõi · {2} rìa · {3} thiếu dữ liệu	{0} people: {1} core · {2} peripheral · {3} not enough data
+{0} người: {1} lõi · {2} rìa	{0} people: {1} core · {2} peripheral
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền tin giả về {1} ({2}).	In the observed interactions, chamber #{0} mainly spreads fake news about {1} ({2}).
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền tin thật về {1} ({2}).	In the observed interactions, chamber #{0} mainly spreads real news about {1} ({2}).
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền nội dung về {1} ({2}).	In the observed interactions, chamber #{0} mainly spreads content about {1} ({2}).
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền quan điểm {1} về {2} ({3}).	In the observed interactions, chamber #{0} mainly spreads the {1} opinion about {2} ({3}).
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền tin giả về {1} ({2}), xoay quanh {3}.	In the observed interactions, chamber #{0} mainly spreads fake news about {1} ({2}), centred on {3}.
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền tin thật về {1} ({2}), xoay quanh {3}.	In the observed interactions, chamber #{0} mainly spreads real news about {1} ({2}), centred on {3}.
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền nội dung về {1} ({2}), xoay quanh {3}.	In the observed interactions, chamber #{0} mainly spreads content about {1} ({2}), centred on {3}.
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền tin giả.	In the observed interactions, chamber #{0} mainly spreads fake news.
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền tin thật.	In the observed interactions, chamber #{0} mainly spreads real news.
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền tin giả, xoay quanh {1}.	In the observed interactions, chamber #{0} mainly spreads fake news, centred on {1}.
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền tin thật, xoay quanh {1}.	In the observed interactions, chamber #{0} mainly spreads real news, centred on {1}.
+Trong các tương tác quan sát được, buồng #{0} chủ yếu lan truyền quan điểm {1}.	In the observed interactions, chamber #{0} mainly spreads the {1} opinion.
+Ẩn: không xác định được phe	Hidden: the side could not be determined
+Cổng vào: tin bên ngoài lọt vào qua ai	Entry points: who lets outside news in
+Hiện chỉ số P1–P6	Show indicators P1–P6
+Lõi {0}	Core {0}
+Rìa {0}	Peripheral {0}
+Không {0}	None {0}
+Trong buồng {0} = {1} lõi + {2} rìa.	In chambers {0} = {1} core + {2} peripheral.
+Lõi tự đạt đủ điều kiện cá nhân; rìa thuộc buồng nhưng chưa tự đạt.	Core members meet the personal conditions themselves; peripheral members are in the chamber but do not meet them.
+Thêm {0} thành viên buồng có quá ít tương tác để chấm, tính vào Thiếu dữ liệu.	{0} more chamber members have too few interactions to be scored and count as Not enough data.
+Nhóm #{0} ✕	Group #{0} ✕
+Bỏ lọc theo nhóm	Remove the group filter
+Tài khoản này thuộc buồng #{0}, {1} thành viên.	This account belongs to chamber #{0} with {1} members.
+Tài khoản này thuộc cộng đồng #{0}, {1} thành viên, không phải buồng âm vang.	This account belongs to community #{0} with {1} members, which is not an echo chamber.
+Xem buồng #{0} →	View chamber #{0} →
+Xem cộng đồng #{0} →	View community #{0} →
+bộ dữ liệu không có nhãn thật/giả	the dataset has no real/fake labels
+Đồng nhất chủ đề {0}, cần ≥ {1} — đạt (ngưỡng tương đối, phân vị {2} của các cộng đồng trong bộ dữ liệu này)	Topic homogeneity {0}, needs ≥ {1} — met (relative threshold: percentile {2} of the communities in this dataset)
+Đồng nhất chủ đề {0}, cần ≥ {1} (ngưỡng tương đối, phân vị {2} của các cộng đồng trong bộ dữ liệu này)	Topic homogeneity {0}, needs ≥ {1} (relative threshold: percentile {2} of the communities in this dataset)
+Bộ dữ liệu không có nhãn thật/giả và không có chủ đề nên không đo được độ đồng nhất nội dung	The dataset has no real/fake labels and no topics, so content homogeneity cannot be measured
+{0} dòng · {1} cột · {2} cột tự sinh	{0} rows · {1} columns · {2} auto-generated columns
+{0} dòng · {1} cột	{0} rows · {1} columns
+Đang phân tích…	Analysing…
+Kết quả sẽ hiện khi chạy xong.	Results appear when the run finishes.
+Môi trường	Environment
+Chọn {0}	Select {0}
+Danh sách thuật ngữ	Glossary list
+Bộ dữ liệu này không có chủ đề	This dataset has no topics
+(dữ liệu mẫu, cấy sẵn 2 buồng)	(sample data with 2 planted chambers)
+Tệp '{0}' không có nhãn thật/giả nên không trộn vào bộ mô phỏng được.	'{0}' has no real/fake labels, so it cannot be mixed into a simulated dataset.
+bỏ chọn tệp này, hoặc thêm cột label (fake/real) rồi nạp lại.	deselect this file, or add a label column (fake/real) and reload it.
+Mất kết nối, đang thử lại…	Connection lost, retrying…
+Mất kết nối, đang thử lại… Nếu app đã tắt, hãy mở lại app.	Connection lost, retrying… If the app was closed, open it again.
+Mất kết nối với EchoScope.	Lost connection to EchoScope.
+kiểm tra mạng, xem app còn đang mở không, rồi thử lại.	check your network and that the app is still open, then try again.
+Dùng hai ngón để kéo và phóng sơ đồ.	Use two fingers to move and zoom the graph.
+Cột '{0}' đang được chọn cho cả người gửi (source) và người nhận (target).	Column '{0}' is selected for both the sender (source) and the receiver (target).
+chọn hai cột khác nhau.	choose two different columns.
+Dữ liệu mới đã nạp xong trước khi kịp hủy. Đang tải lại trang để hiện đúng bộ đang dùng…	The new data finished loading before it could be cancelled. Reloading the page to show the dataset in use…
+Chưa chắc đã hủy được vì app không trả lời.	The app did not respond, so the cancellation is not confirmed.
+tải lại trang để xem bộ dữ liệu đang dùng.	reload the page to see which dataset is in use.
+Thiếu mã lượt.	Missing request code.
+Không tìm thấy trang	Page not found
+Đường dẫn này không có trong EchoScope. Có thể bạn gõ nhầm hoặc trang đã đổi địa chỉ.	This address does not exist in EchoScope. It may be mistyped, or the page may have moved.
+Về trang Nạp dữ liệu	Go to Load data
+Không tìm thấy chức năng này.	This function was not found.
+tải lại trang rồi thử lại.	reload the page and try again.
+Đã nhận {0}/{1} dòng.	{0} of {1} rows were kept.
+Bỏ {0} dòng có nhãn không phải thật/giả.	{0} rows dropped: the label is not real/fake.
+Bỏ {0} dòng thiếu ô bắt buộc.	{0} rows dropped: a required cell is empty.
+Bỏ {0} dòng trùng y hệt dòng khác.	{0} rows dropped: exact duplicates.
+Xoá dữ liệu đang dùng và kết quả phân tích của nó? Tệp đã tải lên vẫn còn ở mục Tệp đã nạp, bấm Dùng lại để nạp lại.	Remove the current data and its analysis results? Uploaded files stay under Loaded files; press Reuse to load them again.
+Đã mở lại nội dung đang viết dở.	Your unsaved draft was reopened.
+Viết tiếp bài dở	Continue draft
+Bỏ nội dung đang viết dở?	Discard the unsaved draft?
+Nhập từ {0} đến {1}.	Enter a value from {0} to {1}.
+Dữ liệu đã đổi ở tab khác. Số liệu trên trang này là của bộ cũ.	The data was changed in another tab. The figures on this page belong to the previous dataset.
+Tải lại	Reload
+để trống	empty
+Vì sao chọn EchoScope?	Why choose EchoScope?
+So với {0} phương pháp lấy từ bài báo, đo trên cùng dữ liệu có đáp án.	Compared with {0} methods taken from research papers, measured on the same data with known answers.
+EchoScope hơn	Where EchoScope is better
+EchoScope kém hơn	Where EchoScope is worse
+Ngang nhau	About equal
+Không có điểm nào hơn rõ.	No clear advantage.
+Không có điểm nào kém rõ.	No clear weakness.
+Tìm đúng người trong buồng: F1 {0}, phương pháp khác cao nhất là {1} với {2}. Hai khoảng tin cậy chồng nhau nên chưa thể nói bên nào hơn.	Finding the right members: F1 {0}; the best other method is {1} with {2}. The two confidence intervals overlap, so neither can be called better.
+Tìm đúng người trong buồng: F1 {0}, phương pháp khác cao nhất là {1} với {2}.	Finding the right members: F1 {0}; the best other method is {1} with {2}.
+Báo nhầm khi thật ra không có buồng: {0} người mỗi lần, phương pháp khác ít nhất là {1} với {2} người.	False alarms when there is no chamber: {0} people per run; the lowest among the other methods is {1} with {2} people.
+Tách người đứng rìa khỏi buồng: gọi nhầm {0}, các phương pháp khác có tìm ra buồng đều gọi nhầm ít nhất {1}.	Separating edge users from the chamber: {0} mislabelled; every other method that does find chambers mislabels at least {1}.
+Chạy được cả khi dữ liệu không có nhãn thật/giả hay phe; các phương pháp còn lại bắt buộc phải có.	Works even when the data has no real/fake or side labels; the other methods all require them.
+Kịch bản {0} ({1}): F1 {2}, thấp hơn {3} ({4}).	Scenario {0} ({1}): F1 {2}, lower than {3} ({4}).
+Tốc độ: {0} giây mỗi lần, chậm hơn {1} ({2} giây).	Speed: {0} s per run, slower than {1} ({2} s).
+dưới {0}	under {0}
+Đọc kết quả này thế nào	How to read these results
+Dữ liệu đo là 8 kịch bản tổng hợp do EchoScope tự dựng, trong đó bẫy S2 và S5 nhắm đúng vào thứ mà điều kiện β₁ kiểm tra. Kết quả trên dữ liệu thật có thể khác.	The test data is 8 synthetic scenarios built by EchoScope itself, and traps S2 and S5 target exactly what the β₁ condition checks. Results on real data may differ.
+EchoScope đang chạy với {0} tham số đã chỉnh khác mặc định:	EchoScope is running with {0} parameters changed from the defaults:
+Các phương pháp khác đang dùng ngưỡng theo bài báo. Muốn so công bằng hơn, mở ⚙ Tuỳ chọn và chọn “Hiệu chỉnh công bằng”.	The other methods use the thresholds from their papers. For a fairer comparison, open ⚙ Options and choose the fair calibration setting.
+Đây là chế độ nhanh, 3 lần chạy mỗi kịch bản. Chế độ đầy đủ chạy 10 lần nên đáng tin hơn.	This is the quick mode, 3 runs per scenario. The full mode uses 10 runs and is more reliable.
+Đánh giá chung	Overall rating
+Đánh giá từng phương pháp	Rating of each method
+Tốt	Good
+Kém	Poor
+Chưa đo được	Not measured
+Cách xếp loại (quy ước của EchoScope): F1 từ 0,9 là Tốt, từ 0,7 là Trung bình. Báo nhầm tới 5% số người là Tốt, tới 15% là Trung bình. Gọi nhầm người rìa tới 10% là Tốt, tới 50% là Trung bình. Thời gian tới 1 giây là Tốt, tới 10 giây là Trung bình. Còn lại là Kém.	How ratings work (EchoScope's own convention): F1 from 0.9 is Good, from 0.7 is Medium. False alarms up to 5% of people are Good, up to 15% Medium. Mislabelled edge users up to 10% are Good, up to 50% Medium. Time up to 1 second is Good, up to 10 seconds Medium. Anything else is Poor.
+Đánh giá chung: Tốt khi cả bốn chỉ số độ chính xác đều Tốt, Kém khi F1 là Kém. Thời gian không tính vào đánh giá chung.	Overall: Good when all four accuracy metrics are Good, Poor when F1 is Poor. Time does not count towards the overall rating.
+Tìm đúng người trong buồng (F1 {0}).	Finds the right members (F1 {0}).
+Tìm người trong buồng chưa thật đúng (F1 {0}).	Does not find members accurately enough (F1 {0}).
+Gần như không tìm ra buồng nào trong bộ thử này.	Finds almost no chambers in this test set.
+Khoanh đúng ranh giới từng buồng.	Draws the boundary of each chamber correctly.
+Khoanh ranh giới buồng chưa đúng (F1 buồng {0}).	Chamber boundaries are inaccurate (chamber F1 {0}).
+Ít báo nhầm ({0} người mỗi lần khi không có buồng).	Few false alarms ({0} people per run when there is no chamber).
+Hay báo nhầm ({0} người mỗi lần khi không có buồng).	Frequent false alarms ({0} people per run when there is no chamber).
+Không gộp người đứng rìa vào buồng.	Keeps edge users out of the chamber.
+Gộp {0} người đứng rìa vào buồng.	Puts {0} of edge users into the chamber.
+Bắt buộc dữ liệu có nhãn thật/giả hoặc phe.	Requires real/fake or side labels in the data.
+Không cần nhãn thật/giả vẫn chạy được.	Works without real/fake labels.
+Bản chạy ở đây là phỏng theo, có thể khác bản gốc: Ngưỡng 0,7 chọn theo MPR; bài gốc không nêu ngưỡng.	The version run here is an adaptation and may differ from the original: the 0.7 threshold follows MPR because the paper gives none.
+Bản chạy ở đây là phỏng theo, có thể khác bản gốc: Độ dẫn dùng định nghĩa chuẩn cut/min(vol).	The version run here is an adaptation and may differ from the original: conductance uses the standard cut/min(vol) definition.
+Bản chạy ở đây là phỏng theo, có thể khác bản gốc: Eva → Louvain (thiếu gói cdlib); Độ dẫn dùng định nghĩa chuẩn cut/min(vol).	The version run here is an adaptation and may differ from the original: Eva → Louvain (cdlib is missing); conductance uses the standard cut/min(vol) definition.
+Bản chạy ở đây là phỏng theo, có thể khác bản gốc: METIS → Kernighan–Lin.	The version run here is an adaptation and may differ from the original: METIS → Kernighan–Lin.
+Bản chạy ở đây là phỏng theo, có thể khác bản gốc: Bài gốc đọc buồng từ bản đồ mật độ (x, xᴺ), không có ngưỡng; ngưỡng τ là phỏng theo.	The version run here is an adaptation and may differ from the original: the paper reads chambers from a density map (x, xᴺ) without a threshold; the τ threshold is ours.
+Nên dùng khi:	Use it when:
+Cần xem nhanh mạng chia thành những phe nào, chưa cần kết luận buồng.	You need a quick look at how the network splits into sides, without a chamber verdict.
+Có nhãn quan điểm rõ và chỉ cần danh sách cộng đồng đồng nhất, khép kín.	Stance labels are clear and you only need a list of homogeneous, closed communities.
+Có nhãn đầy đủ, cần kết quả rất nhanh và chấp nhận báo nhầm ở cụm lan truyền dày.	Labels are complete, you need results very fast, and false alarms in dense cascades are acceptable.
+Đo mức tranh cãi giữa hai phe của một chủ đề, không dùng để tìm nhiều buồng nhỏ.	You want to measure controversy between two sides of one topic, not to find many small chambers.
+Muốn theo dòng chảy thông tin có hướng và có nhãn quan điểm rõ.	You want to follow directed information flow and have clear stance labels.
+Cần kết luận ít báo nhầm, cần biết từng người là lõi hay rìa, hoặc dữ liệu không có nhãn thật/giả.	You need few false alarms, need to know who is core or edge, or the data has no real/fake labels.
+Đường dẫn này không có trong EchoScope.	This address does not exist in EchoScope.
+# --- chọn chủ đề cho mạng xã hội mô phỏng 26/12/2026
+Chủ đề đưa vào mô phỏng	Topics in the simulation
+Tích chủ đề để lấy toàn bộ bài của chủ đề đó (bài thật, biến thể và bài từ bộ dữ liệu ngoài); kho bài được lọc trước khi chạy. Thanh kéo là mức được chú ý: lớn hơn 1 thì nhiều cộng đồng quan tâm hơn và bài lan xa hơn.	Tick a topic to include all of its posts (real posts, variants and posts from external datasets); the post pool is filtered before the run. The slider sets how much attention a topic gets: above 1, more communities care about it and its posts spread further.
+Lọc chủ đề…	Filter topics…
+Chọn tất cả	Select all
+Bỏ chọn tất cả	Clear all
+Đảo chọn	Invert selection
+Chỉ chọn chủ đề đang hiện	Select only the topics shown
+Chọn đúng các chủ đề đang hiện theo ô lọc	Select exactly the topics matching the filter
+Chỉ chủ đề nhiều tin giả (≥ 50%)	Only fake-heavy topics (≥ 50%)
+Chỉ ứng viên buồng	Only chamber candidates
+Đặt lại tỉ trọng	Reset weights
+Có tin rác (meme, câu tương tác)	Include junk posts (memes, engagement bait)
+Chọn / bỏ chọn tất cả chủ đề đang hiện	Select / clear all topics shown
+Tỉ trọng quan tâm	Attention weight
+Buồng thiết kế	Designed chambers
+Hệ thống tự chọn chủ đề (theo ô “Số buồng thiết kế”)	System picks the topics (using the “Designed chambers” box)
+Tự chỉ định chủ đề và kiểu buồng	Choose topics and chamber types yourself
++ Thêm buồng	+ Add chamber
+Mỗi chủ đề một buồng dễ tin	One credulous chamber per topic
+Mỗi chủ đề đang chọn một buồng dễ tin	One credulous chamber for each selected topic
+Mỗi chủ đề một buồng phản bác	One debunking chamber per topic
+Mỗi chủ đề đang chọn một buồng phản bác	One debunking chamber for each selected topic
+Xoá hết buồng	Remove all chambers
+Buồng dễ tin: thành viên tin và lan truyền tin giả của chủ đề. Buồng phản bác: cùng bác bỏ, ít tin giả. Có thể đặt nhiều buồng cùng một chủ đề (là các nhóm tách biệt).	Credulous chamber: members believe and spread the topic's fake news. Debunking chamber: members jointly reject it and share little fake news. Several chambers can share a topic (they are separate groups).
+Chọn chủ đề	Select topic
++ Buồng	+ Chamber
+Thêm một buồng quanh chủ đề này	Add a chamber around this topic
+quá ít bài	too few posts
+{0} bài thật · {1} bài ngoài	{0} real posts · {1} external posts
+{0} bài thật · {1} bài ngoài · quá ít bài	{0} real posts · {1} external posts · too few posts
+Không có chủ đề khớp ô lọc.	No topic matches the filter.
+Đang chọn {0} chủ đề · {1} bài có sẵn	{0} topics selected · {1} posts available
+Đang chọn {0} chủ đề · {1} bài có sẵn · {2} chủ đề đổi tỉ trọng	{0} topics selected · {1} posts available · {2} topics with changed weight
+có tin rác.	with junk posts.
+không có tin rác.	without junk posts.
+Chọn tất cả = dùng toàn bộ kho như mặc định.	Everything selected = the whole pool, as by default.
+Bài từ bộ dữ liệu ngoài lấy tối đa theo ô “Bài từ bộ dữ liệu ngoài”, chỉ trong các chủ đề đã chọn.	External posts are capped by the “Posts from external datasets” box and taken only from the selected topics.
+Chủ đề của buồng	Chamber topic
+Kiểu buồng	Chamber type
+Dễ tin (lan truyền tin giả)	Credulous (spreads fake news)
+Phản bác (bác bỏ tin giả)	Debunking (rejects fake news)
+Bỏ buồng này	Remove this chamber
+chủ đề này chưa được tích chọn	this topic is not ticked
+Buồng {0}	Chamber {0}
+Chưa có buồng nào — mô phỏng sẽ không có buồng thiết kế.	No chambers yet — the simulation will have no designed chambers.
+Đang tự chỉ định buồng ở mục Chủ đề đưa vào mô phỏng	Chambers are being set in “Topics in the simulation”
+Đang tự chỉ định {0} buồng ở mục Chủ đề đưa vào mô phỏng (ô Số buồng thiết kế không dùng).	{0} chambers set manually in “Topics in the simulation” (the Designed chambers box is not used).
+Chọn ít nhất {0} chủ đề để mô phỏng (đang chọn {1}).	Select at least {0} topics to simulate ({1} selected).
+Buồng quanh chủ đề “{0}” nhưng chủ đề này chưa được tích chọn.	A chamber is set on “{0}”, but that topic is not ticked.
+Buồng chỉ định quanh chủ đề “{0}” nhưng chủ đề này không có trong mô phỏng — hãy tích chọn chủ đề đó.	A chamber is set on “{0}”, but that topic is not in the simulation — tick it.
+Buồng chỉ định quanh chủ đề “{0}” nhưng chủ đề này không có trong mô phỏng.	A chamber is set on “{0}”, but that topic is not in the simulation.
+Mỗi chủ đề cần ít nhất {0} bài; chưa đủ: {1}. Bỏ chủ đề đó hoặc tăng số bài từ bộ dữ liệu ngoài.	Each topic needs at least {0} posts; not enough: {1}. Drop that topic or raise the number of external posts.
+“{0}” ({1} bài)	“{0}” ({1} posts)
+Chỉ định tối đa {0} buồng (số cộng đồng tiềm ẩn hiện là {1}, phải còn ít nhất 2 cộng đồng thường).	At most {0} chambers can be set (there are {1} latent communities and at least 2 must stay ordinary).
+Đang chọn {0} chủ đề	{0} topics selected
+{0} bài có sẵn	{0} posts available
+{0} chủ đề đổi tỉ trọng	{0} topics with changed weight
+Họ đang bàn về	What they are talking about
+Từ khoá nổi bật:	Top keywords:
+Đang bàn về:	Talking about:
+Gom từ nội dung bài trong buồng theo các cụm từ đặc trưng, chạy trên máy. Tên nhóm ghép từ cụm từ, không phải câu do người viết.	Grouped from the chamber's posts by their distinctive phrases, computed on this machine. Group names are joined phrases, not sentences written by a person.
+Tỉ lệ bài trong buồng thuộc vấn đề này	Share of the chamber's posts in this issue
+Tệp của bạn cần có gì?	What does your file need?
+Mỗi dòng là một lần người A chia sẻ, trả lời hoặc trích dẫn bài của người B. Tên cột khác cũng được, bạn chọn lại cột ở bước sau.	Each row is one time person A shared, replied to or quoted person B's post. Other column names are fine: you match the columns in the next step.
+⬇ Tải tệp mẫu (CSV)	⬇ Download sample file (CSV)
+Nếu tệp không có	If your file lacks it
+Người chia sẻ, trả lời hoặc trích dẫn	The person who shares, replies or quotes
+Người được tương tác, thường là tác giả bài gốc	The person being interacted with, usually the original author
+Mã của bài hoặc tin đang lan truyền	ID of the post or story being spread
+Tin giả hay tin thật	Fake or real news
+Nội dung hoặc tiêu đề bài viết	Post text or title
+Uống nước chanh nóng chữa mọi bệnh	Hot lemon water cures every disease
+Phải có	Required
+Tự đánh số, mỗi dòng thành một tin riêng	Numbered automatically, each row becomes its own story
+Tự điền interact cho mọi dòng	Filled with interact for every row
+Vẫn tìm được buồng, nhưng không biết buồng tin giả hay tin thật	Chambers are still found, but not whether they are fake-news or real-news chambers
+Không bắt buộc	Optional
+Không bắt buộc, cần khi muốn lọc theo chủ đề	Optional, needed to filter by topic
+Tệp chỉ có bài viết và nhãn, không ghi ai tương tác với ai, thì chưa tìm được buồng âm vang. Đọc được tệp {0}.	A file with only posts and labels, without who interacted with whom, cannot reveal echo chambers. Readable file types: {0}.
+Chờ bạn xác nhận	Waiting for your answer
+Trong cột label, true nghĩa là gì?	In the label column, what does true mean?
+Trong cột label, số 1 nghĩa là gì?	In the label column, what does 1 mean?
+Mỗi bộ dữ liệu quy ước một kiểu. Chọn sai thì kết quả tin giả và tin thật bị đảo ngược.	Each dataset has its own convention. A wrong choice swaps fake and real news in the results.
+true là tin giả, false là tin thật	true is fake news, false is real news
+1 là tin giả, 0 là tin thật	1 is fake news, 0 is real news
+true là tin thật, false là tin giả	true is real news, false is fake news
+1 là tin thật, 0 là tin giả	1 is real news, 0 is fake news
+Tệp gốc trên máy của bạn giữ nguyên.	The original file on your computer is not changed.
+Đã ghi nhận ý nghĩa của nhãn.	Label meaning saved.
+Hãy chọn tin giả hoặc tin thật.	Please choose fake or real news.
+Bộ dữ liệu đang dùng không cần xác nhận nhãn. Hãy tải lại trang.	The current dataset does not need a label answer. Please reload the page.
+chờ xác nhận nhãn	waiting for label answer
+Dữ liệu: {0} dòng · chờ xác nhận nhãn	Data: {0} rows · waiting for label answer
+{0} dòng · chờ xác nhận nhãn	{0} rows · waiting for label answer

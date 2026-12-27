@@ -1,0 +1,5 @@
+﻿dataset,n_fake,n_real,loi_fake_tb,loi_real_tb,loi_p,loi_cliffs_delta,b1_fake_tb,b1_real_tb,b1_p,b1_cliffs_delta,ket_luan
+Tổng hợp S1,10,5,0.292,0.0,0.21949155770198803,0.3,6.9,4.4,0.2908624587183051,0.36,Không thấy khác biệt có ý nghĩa thống kê giữa cộng đồng tin giả và tin thật.
+MC-Fake,0,35,,0.0,,,,10.314285714285715,,,Chưa đủ cộng đồng mỗi phe để so sánh.
+PHEME,2,26,0.0,0.0,,0.0,0.0,46.76923076923077,0.12865981482727573,-0.6538461538461539,Không thấy khác biệt có ý nghĩa thống kê giữa cộng đồng tin giả và tin thật.
+Twitter16,116,72,0.0,0.0,,0.0,0.0,0.0,,0.0,Không thấy khác biệt có ý nghĩa thống kê giữa cộng đồng tin giả và tin thật.

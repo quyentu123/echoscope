@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Xem dữ liệu{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Xem dữ liệu</h1>
+</div>
+
+<div class="btn-row" style="margin-bottom:20px;">
+  <label class="checkbox-row" style="margin:0;">
+    <input type="checkbox" id="chk-anonymize" checked onchange="loadPreview(1)">
+    <span class="muted" style="font-size:12.5px;">Hiển thị người dùng dưới dạng mã ẩn danh (U0001...)</span>
+  </label>
+</div>
+
+<div class="seg" role="tablist" style="max-width:520px;margin-bottom:20px;">
+  <button type="button" role="tab" class="on" id="subtab-view" onclick="switchSubtab('view')" style="font-size:13.5px;padding:8px 12px;">Bảng dữ liệu</button>
+  <button type="button" role="tab" id="subtab-cols" onclick="switchSubtab('cols')" style="font-size:13.5px;padding:8px 12px;">Các cột</button>
+  <button type="button" role="tab" id="subtab-codes" onclick="switchSubtab('codes')" style="font-size:13.5px;padding:8px 12px;">Mã người dùng</button>
+</div>
+
+<div id="empty-state" class="empty-hint">{% include "_du_lieu_mau.html" %}</div>
+
+<div id="panel-view" style="display:none;">
+  <div class="card sec sec-nonum">
+    <div class="sec-head">Bảng dữ liệu</div>
+    <div class="card-sub" id="view-summary"></div>
+    <div style="overflow-x:auto;" tabindex="0" role="region" aria-label="Bảng dữ liệu">
+      <table id="tbl-data"><thead id="tbl-data-head"></thead><tbody id="tbl-data-body"></tbody></table>
+    </div>
+    <div class="btn-row" style="margin-top:14px;justify-content:space-between;">
+      <button class="btn ghost" onclick="changePage(-1)">← Trang trước</button>
+      <span class="muted mono" id="page-indicator">Trang 1</span>
+      <button class="btn ghost" onclick="changePage(1)">Trang sau →</button>
+    </div>
+  </div>
+</div>
+
+<div id="panel-cols" style="display:none;">
+  <div class="card sec sec-nonum">
+    <div class="sec-head">Thông tin từng cột (sau khi xử lý/chuẩn hoá)</div>
+    <div class="card-sub" id="autocols-note"></div>
+    <table>
+      <thead><tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Giá trị thiếu</th><th>Giá trị duy nhất</th><th>Nguồn gốc</th></tr></thead>
+      <tbody id="tbl-cols-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="panel-codes" style="display:none;">
+  <div class="card sec sec-nonum">
+    <div class="sec-head">Bảng mã hoá người dùng</div>
+    <div class="btn-row" style="margin:6px 0 10px;">
+      <input type="search" id="code-q" placeholder="Tìm mã ẩn danh hoặc mã gốc…" style="max-width:260px;" onkeydown="if(event.key==='Enter'){codePage=1;loadCodeMap();}">
+      <button class="btn ghost small" onclick="codePage=1;loadCodeMap()">Tìm</button>
+      <span class="small-text muted" id="code-info"></span>
+      <span style="margin-left:auto;display:flex;gap:6px;align-items:center;">
+        <button class="btn ghost small" id="code-prev" onclick="codePage--;loadCodeMap()">‹</button>
+        <span class="small-text" id="code-page"></span>
+        <button class="btn ghost small" id="code-next" onclick="codePage++;loadCodeMap()">›</button></span>
+    </div>
+    <table>
+      <thead id="tbl-codes-head"></thead>
+      <tbody id="tbl-codes-body"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const currentDataset = "social";
+let currentPage = 1;
+let totalPages = 1;
+
+function switchSubtab(tab){
+  ["view","cols","codes"].forEach(t=>{
+    document.getElementById(`panel-${t}`).style.display = (t===tab && document.getElementById("empty-state").style.display==="none") ? "block" : "none";
+    document.getElementById(`subtab-${t}`).classList.toggle("on", t===tab);
+  });
+  if (tab === "codes") loadCodeMap();
+}
+
+function changePage(delta){
+  const next = currentPage + delta;
+  if (next < 1 || next > totalPages) return;
+  loadPreview(next);
+}
+
+async function loadPreview(page){
+  currentPage = page;
+  const anonymize = document.getElementById("chk-anonymize").checked ? 1 : 0;
+  try{
+    const r = await apiGet(`/api/data_preview?dataset_type=${currentDataset}&page=${page}&page_size=20&anonymize=${anonymize}`);
+    document.getElementById("empty-state").style.display = "none";
+    switchSubtab(document.getElementById("subtab-cols").classList.contains("on") ? "cols" :
+                 document.getElementById("subtab-codes").classList.contains("on") ? "codes" : "view");
+
+    totalPages = r.tong_so_trang;
+    document.getElementById("view-summary").textContent = `${r.tong_so_dong} dòng · ${r.cot.length} cột${r.cot_tu_sinh.length ? " · " + r.cot_tu_sinh.length + " cột tự sinh" : ""}`;
+    document.getElementById("page-indicator").textContent = `${UI_LANG === "en" ? "Page" : "Trang"} ${r.trang} / ${r.tong_so_trang}`;
+
+    const head = document.getElementById("tbl-data-head");
+    const cols = r.cot.map(c => c.ten_cot);
+    head.innerHTML = "<tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr>";
+    const body = document.getElementById("tbl-data-body");
+    body.innerHTML = r.du_lieu.map(row => "<tr>" + cols.map(c => { const v = escapeHtml(row[c] ?? ""); return `<td ${c === "chu_de" || c === "topic" ? "" : 'class="no-i18n"'} title="${v}">${v}</td>`; }).join("") + "</tr>").join("");
+
+    const colsBody = document.getElementById("tbl-cols-body");
+    colsBody.innerHTML = r.cot.map(c => `
+      <tr>
+        <td class="mono">${c.ten_cot}</td>
+        <td>${c.kieu_du_lieu}</td>
+        <td>${c.so_gia_tri_thieu}</td>
+        <td>${c.so_gia_tri_duy_nhat}</td>
+        <td>${c.la_tu_sinh ? '<span class="tag mid">✦ Tự sinh</span>' : '<span class="tag safe">Dữ liệu gốc</span>'}</td>
+      </tr>`).join("");
+    document.getElementById("autocols-note").textContent = r.cot_tu_sinh.length
+      ? `Các cột được HỆ THỐNG TỰ SINH (không phải dữ liệu gốc từ tệp): ${r.cot_tu_sinh.join(", ")}.`
+      : "Không có cột nào bị tự sinh — toàn bộ dữ liệu đến từ tệp/nguồn gốc.";
+  }catch(e){
+    document.getElementById("empty-state").style.display = "block";
+    document.getElementById("empty-state").textContent = e.message;
+    ["view","cols","codes"].forEach(t => document.getElementById(`panel-${t}`).style.display = "none");
+  }
+}
+
+let codePage = 1;
+async function loadCodeMap(){
+  try{
+    const q = encodeURIComponent((document.getElementById("code-q").value || "").trim());
+    const r = await apiGet(`/api/user_code_map?dataset_type=${currentDataset}&trang=${codePage}&kich_thuoc=100&q=${q}`);
+    codePage = r.trang;
+    document.getElementById("code-info").textContent = `${fmtNum(r.so_luong)} người dùng`;
+    document.getElementById("code-page").textContent = `${UI_LANG === "en" ? "Page" : "Trang"} ${fmtNum(r.trang)}/${fmtNum(r.tong_so_trang)}`;
+    document.getElementById("code-prev").disabled = r.trang <= 1;
+    document.getElementById("code-next").disabled = r.trang >= r.tong_so_trang;
+    const hasGraph = r.bang_ma_hoa.length && ("bac_vao" in r.bang_ma_hoa[0]);
+    const head = document.getElementById("tbl-codes-head");
+    head.innerHTML = hasGraph
+      ? "<tr><th>Mã hoá</th><th>Mã gốc</th><th>Cộng đồng</th><th>Bậc vào</th><th>Bậc ra</th><th>Mức tiếp xúc tin giả</th></tr>"
+      : "<tr><th>Mã hoá</th><th>Mã gốc</th></tr>";
+    const body = document.getElementById("tbl-codes-body");
+    body.innerHTML = r.bang_ma_hoa.map(row => hasGraph ? `
+      <tr><td class="mono">${row.ma}</td><td class="mono">${escapeHtml(row.id_that)}</td><td>${row.cong_dong ?? "—"}</td>
+      <td>${row.bac_vao ?? "—"}</td><td>${row.bac_ra ?? "—"}</td><td>${row.fake_exposure_ratio !== undefined ? (row.fake_exposure_ratio*100).toFixed(1).replace(".", UI_DEC)+"%" : "—"}</td></tr>
+    ` : `<tr><td class="mono">${row.ma}</td><td class="mono">${escapeHtml(row.id_that)}</td></tr>`).join("");
+  }catch(e){ toast(e.message, "err"); }
+}
+
+function refreshAll(){
+  loadPreview(1);
+}
+refreshAll();
+</script>
+{% endblock %}

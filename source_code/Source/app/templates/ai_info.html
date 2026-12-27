@@ -1,0 +1,566 @@
+{% extends "base.html" %}
+{% block title %}Thông tin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Thông tin</h1>
+</div>
+<div class="page-sub small-text dim" style="margin:-6px 0 14px;">Giải thích thuật ngữ, thuật toán và mô hình dùng trong EchoScope, cùng kết quả kiểm chứng{% if la_chu_may %} và phần cài đặt{% endif %}.</div>
+
+<div class="info-tabs" role="tablist">
+  <button class="info-tab" role="tab" data-pane="terms" onclick="showInfoPane('terms')">Thuật ngữ</button>
+  <button class="info-tab" role="tab" data-pane="algos" onclick="showInfoPane('algos')">Thuật toán</button>
+  <button class="info-tab" role="tab" data-pane="models" hidden onclick="showInfoPane('models')">Mô hình huấn luyện</button>
+  <button class="info-tab" role="tab" data-pane="valid" onclick="showInfoPane('valid')">Kiểm chứng &amp; giới hạn</button>
+  {% if la_chu_may %}
+  <button class="info-tab" role="tab" data-pane="settings" onclick="showInfoPane('settings')">Cài đặt</button>
+  {% endif %}
+</div>
+
+<section class="info-pane" id="pane-terms" style="display:none;">
+<div class="card info-card sec" id="glossary-card">
+  <div class="sec-head">Thuật ngữ <span class="small-text muted" id="gl-count"></span></div>
+  <div class="small-text dim" style="margin-bottom:10px;">Giải thích mọi thuật ngữ dùng trong EchoScope: nhãn người dùng, điều kiện của buồng, các chỉ số và từ chuyên ngành.</div>
+  <div class="gl-search">
+    <input type="search" id="gl-q" placeholder="Tìm thuật ngữ, vd: lõi buồng, Betti, P5…" autocomplete="off" oninput="renderGlossary()" onkeydown="if(event.key==='Enter') renderGlossary()">
+    <button class="btn secondary" type="button" title="Tìm" aria-label="Tìm" onclick="renderGlossary(); document.getElementById('gl-q').focus();"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg> Tìm</button>
+  </div>
+  <div class="gl-chips no-i18n" id="gl-chips"></div>
+  <div class="gl-list no-i18n" id="gl-list" tabindex="0" role="region" aria-label="Danh sách thuật ngữ"><div class="muted">…</div></div>
+  <details class="more-box" style="margin-top:14px;">
+    <summary>Đề xuất thuật ngữ mới từ bộ dữ liệu hiện tại</summary>
+    <div class="small-text dim" style="margin:8px 0;">Tìm các cụm từ xuất hiện nhiều trong bộ dữ liệu đang nạp mà từ điển chưa có. Bạn duyệt thì mới được thêm.</div>
+    <div class="btn-row"><button class="btn secondary" onclick="loadTermSuggestions(this)">Tìm đề xuất từ bộ dữ liệu hiện tại</button></div>
+    <div id="term-box" style="margin-top:10px;"></div>
+  </details>
+</div>
+</section>
+<section class="info-pane" id="pane-algos" style="display:none;">
+<div class="card info-card sec" id="algo-card">
+  <div class="sec-head">Các thuật toán <span class="small-text muted" id="algo-count"></span></div>
+  <div class="small-text dim" style="margin-bottom:10px;">Mọi thuật toán đang chạy trong EchoScope: dùng ở đâu, hoạt động thế nào và tính bằng công thức nào. Số trong ngoặc vuông dẫn tới tài liệu tham khảo ở cuối mục.</div>
+  <div class="gl-search">
+    <input type="search" id="algo-q" placeholder="Lọc thuật toán, vd: Louvain, đồng điều, TF-IDF…" autocomplete="off" oninput="renderAlgos()">
+    <button class="btn ghost small" type="button" onclick="toggleAllAlgos(true)">Mở tất cả</button>
+    <button class="btn ghost small" type="button" onclick="toggleAllAlgos(false)">Thu gọn</button>
+  </div>
+  <div class="no-i18n" id="algo-box"><div class="muted">…</div></div>
+</div>
+</section>
+<section class="info-pane" id="pane-models" style="display:none;">
+<div class="card info-card sec">
+  <div class="sec-head">Các mô hình đang học dần</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Mô hình</th><th>Cách học</th><th>Số mẫu</th><th>Học lại</th><th>Điểm mới nhất</th><th>Điểm theo thời gian</th><th></th></tr></thead>
+    <tbody id="learn-body"><tr><td colspan="7" class="muted">Đang tải…</td></tr></tbody>
+  </table></div>
+  <div class="card-title" style="font-size:14px;margin-top:16px;">Bộ phân loại tin giả phụ trợ — độ chính xác theo thời gian</div>
+  <div class="btn-row">
+    {% if la_chu_may %}<button class="btn secondary" onclick="runWithLoading(this, forceRetrainMl)">Huấn luyện lại ngay</button>{% endif %}
+    <button class="btn ghost" onclick="runWithLoading(this, loadMlStatus)">↻ Tải lại</button>
+  </div>
+  <div id="ml-status-box" style="margin-top:14px;"><div class="muted">Đang tải…</div></div>
+</div>
+<div class="card info-card sec">
+  <div class="sec-head">Kiểm chứng mô hình trên dữ liệu tham khảo</div>
+  <div class="btn-row">
+    <button class="btn secondary" onclick="runWithLoading(this, () => runReferenceCheck('en'))">Kiểm chứng mô hình tiếng Anh (FakeNewsNet)</button>
+    <button class="btn secondary" onclick="runWithLoading(this, () => runReferenceCheck('vi'))">Kiểm chứng mô hình tiếng Việt (VFND)</button>
+    <button class="btn secondary" onclick="runWithLoading(this, () => runReferenceCheck('covid'))">Kiểm chứng bộ dữ liệu COVID-19 (CONSTRAINT)</button>
+  </div>
+  <div id="ref-check-result" style="margin-top:10px;"></div>
+  <div class="muted" style="font-size:11px;margin-top:8px;">Bộ dữ liệu COVID-19 đọc từ thư mục bộ dữ liệu cục bộ trên máy bạn (không tải qua mạng) — đồng thời nạp nhãn tin giả đã kiểm chứng cho bộ phân loại phụ trợ.</div>
+  <div id="dataset-ref-info" style="margin-top:14px;"></div>
+</div>
+<div class="card info-card sec">
+  <div class="sec-head">Thử mô hình với một đoạn văn bản</div>
+  <div class="small-text dim" style="margin-bottom:10px;">Nhập một đoạn văn bản để xem các mô hình phân loại chủ đề, tin giả và dịch máy trả về gì.</div>
+  <div class="btn-row"><a class="btn secondary" href="/kiem-thu-mo-hinh">Mở trang thử mô hình</a></div>
+</div>
+</section>
+<section class="info-pane" id="pane-valid" style="display:none;">
+<div class="card info-card sec">
+  <div class="sec-head">Kết quả kiểm chứng</div>
+  <div id="val-box" class="small-text muted">Đang tải…</div>
+  <div class="btn-row" style="margin-top:10px;"><a class="btn ghost small" id="val-report" href="/api/validation/report" style="display:none;">Tải report.md</a>
+    <button class="btn ghost small" onclick="loadValidation(this)">Tải lại</button></div>
+</div>
+<div class="card info-card sec">
+  <div class="sec-head">Giới hạn cần biết khi báo cáo</div>
+  <div class="card-title" style="font-size:14px;">Về các mô hình trí tuệ nhân tạo</div>
+  <ul style="font-size:13px;line-height:1.9;color:var(--text-dim);margin:0;padding-left:20px;">
+    <li>Mô hình tiếng Anh chỉ được huấn luyện/kiểm chứng trên <b>tiêu đề</b> bài báo (FakeNewsNet không phân phối lại toàn văn/tweet do chính sách Twitter), không phải toàn bộ nội dung bài.</li>
+    <li>Mô hình tiếng Việt (PhoBERT) chỉ đáng tin với văn bản tiếng Việt; VFND (bộ dữ liệu kiểm chứng) chỉ có 226 bài, dừng cập nhật từ 2019 — không đại diện cho tin giả hiện tại.</li>
+    <li>Nhiều bộ dữ liệu công khai dạng "cây lan truyền" (Twitter15/16, PHEME bản cây) KHÔNG kèm nội dung bài đăng gốc do chính sách Twitter/X — với các tệp này, bước phân loại chủ đề không có gì để phân loại; đây là giới hạn dữ liệu, không phải lỗi AI (xem cảnh báo tự động ở trang Nạp dữ liệu).</li>
+    <li>Dịch máy giờ phụ thuộc hoàn toàn vào dịch vụ Gemini (Google) — không còn phương án dự phòng chạy ngoại tuyến. Nếu máy chủ thiếu cấu hình GEMINI_API_KEY, mất mạng, hoặc vượt hạn mức miễn phí hằng ngày, mọi yêu cầu dịch sẽ báo lỗi cho tới khi khắc phục.</li>
+  </ul>
+  <div class="card-title" style="font-size:14px;margin-top:14px;">Về dữ liệu mô phỏng</div>
+  <ul style="font-size:13px;line-height:1.9;color:var(--text-dim);margin:0;padding-left:20px;">
+    <li>Trong mô phỏng mạng xã hội chỉ nội dung bài thật, nhãn kiểm chứng và số tương tác tổng hợp là thật; người dùng, mạng theo dõi, lượt tương tác và bình luận đều do máy sinh.</li>
+    <li>Hệ thống tìm đúng buồng trên dữ liệu mô phỏng chỉ cho thấy nó bắt được buồng theo đúng cơ chế mà mô phỏng giả định, chưa chứng minh được điều tương tự trên mạng xã hội thật.</li>
+    <li>Buồng nhờ vá và buồng tổng hợp trong bộ dữ liệu mô phỏng là buồng do máy thêm vào; khi báo cáo nên tách riêng khỏi buồng tự nhiên (xem khối “Nguồn gốc buồng” ở trang Buồng âm vang).</li>
+  </ul>
+  <div class="card-title" style="font-size:14px;margin-top:14px;">Về phát hiện buồng</div>
+  <ul style="font-size:13px;line-height:1.9;color:var(--text-dim);margin:0;padding-left:20px;">
+    <li>Buồng xác định ở đây là buồng trong <b>dữ liệu tương tác quan sát được</b>, không phải trạng thái tâm lý. Người dùng có thể đọc nhiều nguồn khác mà ta không thấy.</li>
+    <li>"Tiếp xúc" = tiếp xúc <b>có tương tác</b>. Tin họ đọc mà không làm gì không có trong dữ liệu.</li>
+    <li>Dữ liệu từ một nền tảng chỉ cho thấy cộng đồng cùng quan điểm trên nền tảng đó, chưa đủ để kết luận một người sống trong buồng: họ còn đọc báo, xem TV, dùng nền tảng khác. Các khảo sát nhiều nền tảng ở Anh ước tính chỉ khoảng 6–8% công chúng ở trong buồng tin tức đảng phái trực tuyến, và phân tích chỉ dựa trên Twitter có xu hướng phóng đại kích thước buồng (Ross Arguedas et al. 2022).</li>
+    <li>Kết quả phụ thuộc nền tảng: cùng một cách đo, Facebook và Twitter cho thấy buồng rõ ràng còn Reddit và Gab thì không (Cinelli et al. 2020). Không nên khái quát kết quả từ một bộ dữ liệu sang “mạng xã hội nói chung”.</li>
+    <li>Ngưỡng phân vị cho kết quả <b>tương đối</b> (so với phần còn lại của bộ dữ liệu); sàn tuyệt đối giảm nhưng không loại hết nhược điểm này.</li>
+    <li>Chỉ P5 (và điều kiện 4 ở tầng nhóm) dùng đồng điều đường; P1–P4, P6 là thống kê mạng thông thường. Giá trị riêng của đồng điều đường phải được chứng minh bằng đối chứng (kết quả kiểm chứng ở đầu thẻ này), không phải mặc định.</li>
+    <li>Thuật toán chia cụm ảnh hưởng kết quả (Louvain ngẫu nhiên, độ phân giải). Độ ổn định được báo ở thí nghiệm E5 trong report.md.</li>
+    <li>Đồng điều đường mặc định dùng biến thể <b>chính quy</b>: cặp hai chiều a⇄b bị lấp (β₁ = 0). Bản cũ (không chính quy) đếm mỗi cặp hai chiều là một vòng, nên Betti₁ trên dữ liệu có đăng lại qua lại / theo dõi chéo trước đây <b>bị thổi phồng</b>; mọi kết quả cũ cần chạy lại. Cụm rất dày (mật độ ≳ 0,2) cũng thường có β₁ ≈ 0 vì tam giác và hình vuông lấp hết vòng.</li>
+  </ul>
+</div>
+</section>
+{% if la_chu_may %}
+<section class="info-pane" id="pane-settings" style="display:none;">
+<div class="card info-card sec">
+  <div class="sec-head">Khoá truy cập Gemini (dùng cho dịch máy và tra thuật ngữ)</div>
+  <div class="btn-row">
+    <input type="password" id="gemini-key" autocomplete="off" placeholder="Dán GEMINI_API_KEY (lấy miễn phí tại aistudio.google.com)" style="flex:1;min-width:260px;">
+    <input type="text" id="gemini-model" placeholder="Mô hình (để trống = tự chọn)" style="width:220px;">
+    <button class="btn" onclick="runWithLoading(this, saveGeminiSettings)">Lưu</button>
+    <button class="btn ghost" onclick="runWithLoading(this, testGemini)">Thử kết nối</button>
+    <button class="btn danger" id="btn-del-gemini" style="display:none;" onclick="runWithLoading(this, () => deleteKey('gemini_api_key', this))">Xoá khoá</button>
+  </div>
+</div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const LA_CHU_MAY = {{ 'true' if la_chu_may else 'false' }};
+function fmtPctInfo(x){ return (x === null || x === undefined) ? "—" : x + "%"; }
+function escapeHtmlInfo(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function runReferenceCheck(lang){
+  const box = document.getElementById("ref-check-result");
+  box.innerHTML = `<div class="muted" style="display:flex;align-items:center;gap:8px;"><span class="panel-spin"></span>Đang tải bộ dữ liệu tham khảo + chạy mô hình… (lần đầu tải mô hình có thể mất chút thời gian)</div>`;
+  try{
+    const url = lang === "en" ? "/api/ai_analyze_reference"
+      : lang === "covid" ? "/api/ai_analyze_covid_reference"
+      : "/api/ai_analyze_vietnamese_reference";
+    const r = await apiPost(url, {});
+    const topicRows = r.theo_chu_de.slice(0, 8).map(t => `
+      <tr>
+        <td>${t.ten_chu_de}</td>
+        <td>${t.so_luong}</td>
+        <td>${fmtPctInfo(t.do_chinh_xac_ai)}</td>
+      </tr>`).join("");
+
+    let sampleHtml = "";
+    if ((lang === "en" || lang === "covid") && r.mau_du_lieu && r.mau_du_lieu.length){
+      const textField = lang === "en" ? "title" : "text";
+      const dichWarn = r.dich_kha_dung === false
+        ? `<div class="muted" style="margin-top:6px;color:var(--warn,#b45309);">⚠ Chưa dịch được (thiếu khoá Gemini, mất mạng hoặc hết hạn mức) — đang hiển thị nội dung gốc tiếng Anh, chưa có bản dịch.</div>`
+        : "";
+      const sampleRows = r.mau_du_lieu.slice(0, 12).map(m => `
+        <tr>
+          <td style="max-width:320px;">
+            <div class="no-i18n" style="font-size:12px;">${highlightTerms(escapeHtmlInfo(m[textField]), m.thuat_ngu, escapeHtmlInfo)}</div>
+            ${m.ban_dich ? `<div class="muted" style="margin-top:4px;font-size:10.5px;font-style:italic;">Dịch: <span class="no-i18n">${highlightTerms(escapeHtmlInfo(m.ban_dich), m.thuat_ngu, escapeHtmlInfo)}</span></div>` : ""}
+            ${termChipsHtml(m.thuat_ngu, escapeHtmlInfo)}
+          </td>
+          <td>${m.nhan_goc === "fake" ? '<span class="tag echo">Giả</span>' : '<span class="tag safe">Thật</span>'}</td>
+          <td>${m.du_doan_ai === "fake" ? '<span class="tag echo">Giả</span>' : '<span class="tag safe">Thật</span>'}</td>
+          <td>${m.dung_sai ? '<span class="tag safe">Đúng</span>' : '<span class="tag echo">Sai</span>'}</td>
+        </tr>`).join("");
+      sampleHtml = `
+        <div class="muted" style="font-size:11.5px;margin-top:14px;margin-bottom:6px;">${r.mau_du_lieu.length} bài mẫu (kèm bản dịch tiếng Việt):</div>
+        ${dichWarn}
+        <div style="max-height:320px;overflow:auto;border:1px solid var(--border);border-radius:8px;">
+          <table style="font-size:12px;width:100%;">
+            <thead><tr><th>Nội dung (Anh) + bản dịch</th><th>Nhãn gốc</th><th>Máy dự đoán</th><th>Kết quả</th></tr></thead>
+            <tbody>${sampleRows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    box.innerHTML = `
+      <div class="grid grid-3" style="gap:10px;">
+        <div class="metric"><div class="label">Mô hình</div><div class="value" style="font-size:14px;">${r.mo_hinh}</div></div>
+        <div class="metric"><div class="label">Số mẫu kiểm chứng</div><div class="value">${r.tong_so_mau}</div></div>
+        <div class="metric"><div class="label">Độ chính xác thật</div><div class="value trust">${soTP(r.do_chinh_xac_tong)}%</div></div>
+      </div>
+      ${r.trich_dan_dataset ? `<div class="muted" style="font-size:11px;margin-top:8px;">Trích dẫn bộ dữ liệu: ${escapeHtmlInfo(r.trich_dan_dataset)}</div>` : ""}
+      ${r.nguon_du_lieu_cuc_bo ? `<div class="muted" style="font-size:11px;margin-top:4px;">Đọc từ thư mục cục bộ: <span class="mono">${escapeHtmlInfo(r.nguon_du_lieu_cuc_bo)}</span> — đã nạp thêm dữ liệu học (chủ đề + nhãn tin giả) cho mô hình phụ trợ.</div>` : ""}
+      <div style="overflow-x:auto;margin-top:10px;">
+        <table style="font-size:12px;">
+          <thead><tr><th>Chủ đề (tự phân cụm)</th><th>Số bài</th><th>Độ chính xác của máy</th></tr></thead>
+          <tbody>${topicRows}</tbody>
+        </table>
+      </div>
+      ${sampleHtml}`;
+  }catch(e){
+    box.innerHTML = `<div class="muted" style="color:var(--accent);">${e.message}</div>`;
+  }
+}
+
+async function loadDatasetRefInfo(){
+  const box = document.getElementById("dataset-ref-info");
+  try{
+    const r = await apiGet("/api/dataset_reference");
+    const cards = Object.values(r.datasets).map(d => `
+      <div class="card" style="padding:12px;">
+        <b>${d.ten}</b> <span class="muted" style="font-size:11px;">(${d.ngon_ngu})</span>
+        <div class="muted" style="font-size:11.5px;margin-top:6px;">${d.mo_ta}</div>
+        <div class="muted" style="font-size:11px;margin-top:6px;"><a href="${d.link}" target="_blank" rel="noopener noreferrer">${d.link}</a></div>
+      </div>`).join("");
+    box.innerHTML = `<div class="muted" style="font-size:11.5px;margin-bottom:8px;">Bộ dữ liệu tham khảo dùng để kiểm chứng ở trên:</div><div class="grid grid-2" style="gap:10px;">${cards}</div>`;
+  }catch(e){}
+}
+
+loadDatasetRefInfo();
+
+
+const EN = window.UI_LANG === "en";
+const TX = EN ? {
+  all: "All", marked: "highlighted in dataset text", none: q => `No term matches “${q}”.`,
+  count: (n, t) => n === t ? `${t} terms` : `${n} / ${t} terms`,
+  src: "source", where: "Used in", how: "How it works", math: "Calculations", refs: "References", cite: "Sources",
+  algos: n => `${n} algorithms`, noAlgo: q => `No algorithm matches “${q}”.`, loadErr: "Could not load: ",
+} : {
+  all: "Tất cả", marked: "được đánh dấu trong văn bản bộ dữ liệu", none: q => `Không có thuật ngữ nào khớp “${q}”.`,
+  count: (n, t) => n === t ? `${t} thuật ngữ` : `${n} / ${t} thuật ngữ`,
+  src: "nguồn", where: "Dùng ở", how: "Cách hoạt động", math: "Phép tính", refs: "Tài liệu tham khảo", cite: "Nguồn",
+  algos: n => `${n} thuật toán`, noAlgo: q => `Không có thuật toán nào khớp “${q}”.`, loadErr: "Không tải được: ",
+};
+const SUBS = "₀₁₂₃₄₅₆₇₈₉";
+const TEN_BIEN = [["phiếu “đúng chiều”", "vote “correct direction”"], ["phiếu “ngược”", "vote “reversed”"], ["số dòng có nguồn u, đích v", "number of rows with source u, target v"], ["số tương tác mang nhãn giả của u", "u's interactions labelled fake"], ["số tương tác của u", "u's interactions"], ["số thành phần liên thông yếu", "number of weakly connected components"], ["SCC lớn nhất của C", "largest SCC of C"], ["SCC lớn nhất", "largest SCC"], ["vòng γ không bị lấp", "loop γ is unfilled"], ["u nằm trên một vòng dài 3–6 không bị lấp", "u lies on an unfilled loop of length 3–6"], ["số chủ đề có ≥ 3 tương tác của thành viên", "topics with ≥ 3 member interactions"], ["min trọng số các cạnh của vòng", "min edge weight on the loop"], ["cạnh tin giả ⇔ tỷ lệ tin giả", "fake-news edge ⇔ fake share"], ["tin thật ⇔", "real ⇔"], ["còn lại: hỗn hợp", "otherwise: mixed"], ["i ∈ C có nhãn", "i ∈ C labelled"], ["đối chứng ≥ thật", "null ≥ observed"], ["số đồ thị đối chứng", "number of null graphs"], ["SVM tuyến tính", "Linear SVM"], ["không cần mẫu:", "zero-shot:"], ["văn bản, “Đây là một bài viết về X.”", "text, “This is a post about X.”"], ["nhận bản mới", "accept the new version"], ["số dòng vá", "patched rows"], ["số dòng bộ dữ liệu", "dataset rows"], ["cho mỗi 1 triệu dòng", "per 1 million rows"], ["số X tính được", "number of computable X"], ["Σ X tính được", "Σ computable X"], [" khi ", " when "], [" nhỏ", " is small"], [" hoặc ", " or "], [" và ", " and "], ["tiếp_xúc_tin_giả", "fake_exposure"], ["tỉ_lệ_SCC", "SCC_ratio"], ["mật_độ", "density"], ["liên_kết_ngoài", "external_links"], ["tỷ_lệ_tin_giả", "fake_ratio"], ["đồng_nhất_quan_điểm", "stance_homogeneity"], ["phân_vị", "percentile"], ["phân vị", "percentile"], ["CĐ_thực_tế", "actual_comms"], ["CĐ_khả_dĩ", "reachable_comms"], ["n_phe_chủ", "n_main_side"], ["n_có_phe", "n_with_side"], ["w_ra_cùng_SCC", "w_out_same_SCC"], ["w_ra", "w_out"], ["n_vào0", "n_in0"], ["n_ra0", "n_out0"], ["m_trong", "m_in"], ["m_ngoài", "m_out"], ["đạt(X)", "pass(X)"], ["sàn(X)", "floor(X)"], ["điểm(u)", "score(u)"], ["ĐK6", "C6"], ["n_tự_đạt", "n_self_pass"], ["n_đủ_dữ_liệu", "n_enough_data"], ["dấu_hiệu", "signs"], ["số_mục_thiếu", "missing_items"], ["cô_lập_cộng_đồng", "community_isolation"], ["cô_lập_tin_trái_chiều", "opposing_isolation"], ["cô_lập_chủ_đề", "topic_isolation"], ["trái_buồng", "opp_chamber"], ["trái_nền", "opp_base"], ["điểm_từ_khoá", "keyword_score"], ["TF-IDF_tb_trong", "mean_TF-IDF_in"], ["TF-IDF_tb_ngoài", "mean_TF-IDF_out"], ["số_lần_lặp(vòng)", "repeats(loop)"], ["độ_thuần", "purity"], ["purity_dấu", "sign_purity"], ["vùng_buồng", "chamber_zone"], ["nhãn", "label"], ["chủ_đề", "topic"], ["kéo_theo", "entails"], ["P_kết_hợp", "P_combined"], ["điểm_mới", "new_score"], ["điểm_cũ", "old_score"], ["gợi_ý", "suggestion"], ["tỉ_lệ_vá", "patch_ratio"], ["nội_bộ", "internal"], ["quan điểm", "stance"], ["x̄_theo_dõi", "x̄_followed"], ["RAM_ước_tính", "RAM_estimate"], ["buồng", "chamber"], ["(bản tiền ấn phẩm của PNAS 2021)", "(preprint of PNAS 2021)"], ["Thẻ mô hình", "Model card"], ["(kho dữ liệu trên GitHub)", "(GitHub repository)"], ["0,", "0."], ["1,5", "1.5"], ["3,4", "3.4"]];
+const bienEN = s => !EN ? s : TEN_BIEN.reduce((a, [vi, en]) => a.split(vi).join(en), String(s ?? ""));
+const esc = s => escapeHtmlInfo(s).replace(/[₀-₉]+/g, m => "<sub>" + [...m].map(c => SUBS.indexOf(c)).join("") + "</sub>");
+const fold = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+let GL = { terms: [], groups: [] }, glGroup = "";
+
+function glText(t){
+  const name = EN ? (t.en || t.vi) : (t.vi || t.en), alt = EN ? "" : t.en;
+  return { name, alt: alt && alt !== name ? alt : "", def: (EN && t.giai_thich_en) || t.giai_thich || "" };
+}
+function renderGlossary(){
+  const raw = document.getElementById("gl-q").value.trim(), q = fold(raw);
+  const gname = Object.fromEntries(GL.groups.map(g => [g.id, EN ? g.en : g.vi]));
+  const used = new Set(GL.terms.map(t => t.nhom));
+  document.getElementById("gl-chips").innerHTML = [["", TX.all], ...GL.groups.filter(g => used.has(g.id)).map(g => [g.id, gname[g.id]])]
+    .map(([id, ten]) => `<button type="button" class="gl-chip${glGroup === id ? " on" : ""}" onclick="glGroup='${id}';renderGlossary()">${escapeHtmlInfo(ten)}</button>`).join("");
+  let rows = GL.terms.filter(t => !glGroup || t.nhom === glGroup).map(t => ({ t, x: glText(t) }));
+  if (q){
+    rows = rows.map(r => ({ ...r, hit: (fold(r.x.name).includes(q) || fold(r.x.alt).includes(q)) ? 0 : (fold(r.x.def).includes(q) ? 1 : -1) }))
+               .filter(r => r.hit >= 0).sort((a, b) => a.hit - b.hit);
+  }
+  const total = GL.terms.length;
+  document.getElementById("gl-count").textContent = total ? "· " + TX.count(rows.length, total) : "";
+  document.getElementById("gl-list").innerHTML = rows.length ? rows.map(({ t, x }) => `
+    <div class="gl-item">
+      <div class="gl-term"><b>${esc(x.name)}</b>${x.alt ? `<span class="gl-alt">${esc(x.alt)}</span>` : ""}
+        <span class="tag">${escapeHtmlInfo(gname[t.nhom] || "")}</span>
+        ${t.goc !== "he_thong" && t.danh_dau ? `<span class="tag topo">${TX.marked}</span>` : ""}
+        ${t.nguon ? `<a class="small-text" href="${escapeHtmlInfo(t.nguon)}" target="_blank" rel="noopener noreferrer">[${TX.src}]</a>` : ""}</div>
+      <div class="gl-def">${esc(x.def)}</div>
+    </div>`).join("") : `<div class="muted" style="padding:10px 2px;">${escapeHtmlInfo(TX.none(raw))}</div>`;
+}
+async function loadGlossary(){
+  try{
+    const r = await apiGet("/api/glossary");
+    GL = { terms: r.thuat_ngu, groups: r.nhom };
+    renderGlossary();
+  }catch(e){
+    document.getElementById("gl-list").innerHTML = `<div class="muted">${TX.loadErr}${escapeHtmlInfo(e.message)}</div>`;
+  }
+}
+loadGlossary();
+if (EN) document.getElementById("gl-list").setAttribute("aria-label", "Glossary");
+
+let DOCS = null;
+function citeHtml(nums){ return nums.map(n => `<a href="#ref-${n}" class="cite" onclick="gotoRef(event, ${n})">[${n}]</a>`).join(" "); }
+function gotoRef(ev, n){
+  ev.preventDefault();
+  const el = document.getElementById("ref-" + n);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+function renderAlgos(){
+  const box = document.getElementById("algo-box");
+  if (!DOCS) return;
+  const k = EN ? "en" : "vi";
+  const raw = document.getElementById("algo-q").value.trim(), q = fold(raw);
+  const open = new Set([...box.querySelectorAll("details.algo-item[open]")].map(d => d.id));
+  const hit = a => !q || fold([a.ten.vi, a.ten.en, a.dung_o[k], ...a.cach[k], ...a.cong_thuc.map(c => c.f + " " + c[k])].join(" ")).includes(q);
+  const list = DOCS.thuat_toan.filter(hit);
+  document.getElementById("algo-count").textContent = "· " + TX.algos(DOCS.thuat_toan.length);
+  if (!list.length){ box.innerHTML = `<div class="muted" style="padding:10px 2px;">${escapeHtmlInfo(TX.noAlgo(raw))}</div>`; return; }
+  const item = a => `
+    <details class="algo-item" id="algo-${a.id}"${open.has("algo-" + a.id) || (q && list.length <= 3) ? " open" : ""}>
+      <summary><b>${esc(a.ten[k])}</b><span class="algo-where">${TX.where}: ${esc(a.dung_o[k])}</span></summary>
+      <div class="algo-body">
+        <div class="algo-sub">${TX.how}</div>
+        <ol>${a.cach[k].map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+        ${a.cong_thuc.length ? `<div class="algo-sub">${TX.math}</div>
+        ${a.cong_thuc.map(c => `<div class="formula"><code>${escapeHtmlInfo(bienEN(c.f))}</code>${c[k] ? `<span>${esc(bienEN(c[k]))}</span>` : ""}</div>`).join("")}` : ""}
+        ${a.nguon.length ? `<div class="algo-src">${TX.cite}: ${citeHtml(a.nguon)}</div>` : ""}
+      </div>
+    </details>`;
+  const groups = DOCS.nhom.map(g => {
+    const xs = list.filter(a => a.nhom === g.id);
+    return xs.length ? `<div class="algo-group">${escapeHtmlInfo(g[k])}</div>${xs.map(item).join("")}` : "";
+  }).join("");
+  const refs = `<div class="algo-group" id="algo-refs">${TX.refs}</div>
+    <ol class="ref-list">${DOCS.tai_lieu.map(r => `<li id="ref-${r.so}" value="${r.so}">${escapeHtmlInfo(bienEN(r.text))}${r.url ? ` <a href="${escapeHtmlInfo(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtmlInfo(r.url.replace(/^https?:\/\//, ""))}</a>` : ""}</li>`).join("")}</ol>`;
+  box.innerHTML = groups + refs;
+}
+function toggleAllAlgos(on){ document.querySelectorAll("#algo-box details.algo-item").forEach(d => { d.open = on; }); }
+async function loadAlgos(){
+  try{
+    DOCS = await apiGet("/api/ai_docs");
+    renderAlgos();
+  }catch(e){
+    document.getElementById("algo-box").innerHTML = `<div class="muted">${TX.loadErr}${escapeHtmlInfo(e.message)}</div>`;
+  }
+}
+loadAlgos();
+
+function fmtWhenMl(iso){
+  if (!iso) return "—";
+  try { return new Date(iso).toLocaleString(UI_LOCALE); } catch(e){ return iso; }
+}
+
+function renderMlModelCard(key, m){
+  if (!m.da_huan_luyen){
+    return `
+      <div class="card" style="padding:14px;">
+        <b>${m.ten}</b>
+        <div class="muted" style="font-size:12px;margin-top:8px;">
+          Chưa đủ dữ liệu để huấn luyện lần đầu — cần tối thiểu ${m.so_mau_con_thieu_de_huan_luyen > 0 ? m.so_mau_hien_co_trong_kho + m.so_mau_con_thieu_de_huan_luyen : "vài chục"} dòng có nhãn
+          (hiện có ${m.so_mau_hien_co_trong_kho}). Chạy thêm "Phân tích chủ đề" (có cột nhãn gốc) hoặc "Kiểm chứng bộ dữ liệu tham khảo" ở mục bên dưới để tích luỹ thêm.
+        </div>
+      </div>`;
+  }
+  const lichSuRows = (m.lich_su || []).slice(-10).reverse().map(h => `
+    <tr><td style="font-size:11px;">${fmtWhenMl(h.thoi_gian)}</td><td>${h.so_mau}</td><td>${soTP(h.do_chinh_xac)}%</td></tr>
+  `).join("");
+  return `
+    <div class="card" style="padding:14px;">
+      <b>${m.ten}</b>
+      <div class="grid grid-3" style="gap:8px;margin-top:10px;">
+        <div class="metric" style="padding:10px;"><div class="label" style="font-size:10px;">Độ chính xác</div><div class="value trust" style="font-size:20px;">${soTP(m.do_chinh_xac_gan_nhat)}%</div></div>
+        <div class="metric" style="padding:10px;"><div class="label" style="font-size:10px;">Số mẫu đã học</div><div class="value" style="font-size:20px;">${m.so_mau_gan_nhat}</div></div>
+        <div class="metric" style="padding:10px;"><div class="label" style="font-size:10px;">Số lớp</div><div class="value" style="font-size:20px;">${m.so_lop_gan_nhat}</div></div>
+      </div>
+      <div class="muted" style="font-size:11px;margin-top:8px;">Huấn luyện gần nhất: ${fmtWhenMl(m.lan_huan_luyen_gan_nhat)} · kho ngữ liệu hiện có ${m.so_mau_hien_co_trong_kho} dòng.</div>
+      ${lichSuRows ? `
+      <div class="muted" style="font-size:10.5px;margin-top:10px;margin-bottom:4px;">Lịch sử huấn luyện gần đây:</div>
+      <div style="max-height:160px;overflow:auto;">
+        <table style="font-size:11px;width:100%;">
+          <thead><tr><th>Thời điểm</th><th>Số mẫu</th><th>Độ chính xác</th></tr></thead>
+          <tbody>${lichSuRows}</tbody>
+        </table>
+      </div>` : ""}
+    </div>`;
+}
+
+async function loadMlStatus(){
+  const box = document.getElementById("ml-status-box");
+  try{
+    const r = await apiGet("/api/ml_classifiers_status");
+    const s = r.trang_thai;
+    box.innerHTML = renderMlModelCard("fakenews", s.fakenews);
+  }catch(e){
+    box.innerHTML = `<div class="muted">Không tải được trạng thái: ${e.message}</div>`;
+  }
+}
+
+async function forceRetrainMl(){
+  const box = document.getElementById("ml-status-box");
+  box.innerHTML = `<div class="muted">Đang huấn luyện lại…</div>`;
+  try{
+    const r = await apiPost("/api/ml_classifiers_retrain", {});
+    const s = r.trang_thai;
+    box.innerHTML = renderMlModelCard("fakenews", s.fakenews);
+    toast("Đã huấn luyện lại bộ phân loại tin giả phụ trợ.", "ok");
+  }catch(e){
+    toast(e.message, "err");
+    loadMlStatus();
+  }
+}
+
+loadMlStatus();
+
+async function loadGeminiSettings(){
+  const r = await apiGet("/api/settings");
+  document.getElementById("gemini-key").placeholder = r.co_key ? "Dán khoá mới để thay khoá đang dùng" : "Dán GEMINI_API_KEY (lấy miễn phí tại aistudio.google.com)";
+  document.getElementById("btn-del-gemini").style.display = r.nguon_key === "file_ma_hoa" ? "" : "none";
+  document.getElementById("gemini-model").value = r.gemini_model || "";
+}
+async function saveGeminiSettings(){
+  const key = document.getElementById("gemini-key").value.trim();
+  const body = { gemini_model: document.getElementById("gemini-model").value.trim() };
+  if (key) body.gemini_api_key = key;
+  await apiPost("/api/settings", body);
+  document.getElementById("gemini-key").value = "";
+  await loadGeminiSettings();
+  toast(key ? "Đã lưu khoá (mã hoá)." : "Đã lưu cài đặt.", "ok");
+}
+async function deleteKey(name, btn){
+  if (!confirm("Xoá khoá đã lưu? Dịch máy sẽ không chạy được cho tới khi nhập khoá mới.")) return;
+  await apiPost("/api/settings", { [name]: "" });
+  await loadGeminiSettings();
+  showNotice(btn.parentElement, "Đã xoá khoá.", "ok");
+}
+async function testGemini(){
+  const r = await apiPost("/api/settings/test_gemini", {});
+  toast(`Kết nối Gemini thành công (mô hình ${r.model}).`, "ok");
+}
+if (document.getElementById("gemini-key")) loadGeminiSettings().catch(() => {});
+
+function sparkline(hist){
+  const pts = hist.filter(h => typeof h.diem === "number");
+  if (pts.length < 1) return '<span class="muted">—</span>';
+  const vals = pts.map(h => h.diem), W = 140, H = 34;
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = (hi - lo) || 1;
+  const xy = vals.map((v, i) => [pts.length === 1 ? W / 2 : (i * W) / (pts.length - 1), H - 4 - ((v - lo) / span) * (H - 8)]);
+  const dots = xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${pts[i].bi_tu_choi ? "var(--warn)" : "var(--topo)"}"><title>${escapeHtml(pts[i].thoi_gian)}: ${soTP(pts[i].diem)}${pts[i].bi_tu_choi ? " (bị từ chối)" : ""}</title></circle>`).join("");
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><polyline fill="none" stroke="var(--topo)" stroke-width="1.5" points="${xy.map(p => p.join(",")).join(" ")}"/>${dots}</svg>`;
+}
+function fmtScore(m){
+  if (m.diem_moi_nhat === null || m.diem_moi_nhat === undefined) return "—";
+  return m.ten_diem === "Độ chính xác" ? (m.diem_moi_nhat * 100).toFixed(1).replace(".", UI_DEC) + "%" : m.diem_moi_nhat.toFixed(4).replace(".", UI_DEC);
+}
+async function loadLearning(){
+  const r = await apiGet("/api/learning_status");
+  document.getElementById("learn-body").innerHTML = r.models.map(m => {
+    const older = (m.cac_phien_ban || []).filter(v => v !== m.model_dang_dung);
+    const extra = m.them ? `<div class="small-text dim" style="margin-top:4px;">${escapeHtml(m.them)}</div>` : "";
+    return `<tr>
+      <td><b>${escapeHtml(m.ten)}</b>${m.model_dang_dung ? `<div class="small-text dim">đang dùng phiên bản ${m.model_dang_dung}</div>` : '<div class="small-text dim">chưa có mô hình</div>'}${extra}</td>
+      <td class="small-text" style="max-width:340px;">${escapeHtml(m.cach_hoc)}</td>
+      <td>${fmtNum(m.so_mau)}<div class="small-text dim">${m.so_dataset} bộ dữ liệu · cần ≥ ${m.so_mau_toi_thieu}</div></td>
+      <td>${m.so_lan_huan_luyen}${m.so_lan_bi_tu_choi ? `<div class="small-text" style="color:var(--warn);">${m.so_lan_bi_tu_choi} lần bị từ chối</div>` : ""}${m.dang_hoc ? '<div class="small-text">đang học…</div>' : ""}</td>
+      <td>${fmtScore(m)}<div class="small-text dim">${escapeHtml(m.ten_diem)}</div></td>
+      <td>${sparkline(m.lich_su || [])}</td>
+      <td><div class="btn-row" style="gap:4px;">
+        ${!LA_CHU_MAY ? (m.tu_may_chu ? '<span class="small-text dim">Bản mới nhất của máy chủ</span>' : "") : `<button class="btn ghost small" onclick="relearn('${m.name}', this)">Học lại ngay</button>
+        ${older.length ? `<select class="small-text" id="rb-${m.name}" style="width:auto;">${older.slice().reverse().map(v => `<option value="${v}">v${v}</option>`).join("")}</select>
+          <button class="btn ghost small" onclick="rollback('${m.name}', this)">Quay về phiên bản trước</button>` : ""}`}
+      </div></td></tr>`;
+  }).join("") || `<tr><td colspan="7" class="muted">Chưa có mô hình nào.</td></tr>`;
+}
+async function relearn(name, btn){
+  btn.disabled = true;
+  try{
+    const r = await apiPost("/api/learning_retrain", { name });
+    const k = r.ket_qua;
+    const msg = !k ? "Không có thay đổi (chưa đủ dữ liệu mới)."
+      : k.dang_hoc_nen ? "Đang học lại ở nền (có thể mất vài phút)."
+      : k.bi_tu_choi ? `Mô hình mới kém hơn (${soTP(k.diem)} < ${soTP(k.diem_cu)}) — giữ mô hình cũ.` : `Đã học lại: phiên bản ${k.phien_ban}, điểm ${soTP(k.diem)}.`;
+    showNotice(btn, msg, k && k.bi_tu_choi ? "warn" : "ok");
+    await loadLearning();
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+async function rollback(name, btn){
+  const v = +document.getElementById("rb-" + name).value;
+  try{
+    await apiPost("/api/learning_rollback", { name, version: v });
+    showNotice(btn, `Đã quay về phiên bản ${v}.`, "ok");
+    await loadLearning();
+  }catch(e){ showNotice(btn, e.message, "err"); }
+}
+function valTable(rows, cols, names){
+  if (!rows || !rows.length) return '<div class="muted small-text">Không có dữ liệu.</div>';
+  const f = v => v === null || v === undefined ? "—" : (typeof v === "number" ? (Number.isInteger(v) ? v : v.toLocaleString(UI_LOCALE, { maximumFractionDigits: 3 })) : escapeHtmlInfo(v));
+  return `<div class="table-wrap" style="max-height:320px;"><table><thead><tr>${cols.map((c, i) => `<th>${names[i]}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${cols.map(c => `<td>${f(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+async function loadValidation(btn){
+  const box = document.getElementById("val-box");
+  try{
+    const r = await apiGet("/api/validation/summary");
+    if (!r.co_ket_qua){ box.textContent = r.thong_bao; return; }
+    document.getElementById("val-report").style.display = r.co_report ? "" : "none";
+    box.innerHTML = `
+      <div class="card-title" style="font-size:13px;margin-top:10px;">E2 — F1 theo kịch bản và phương pháp</div>
+      ${valTable(r.e2, ["kich_ban", "phuong_phap", "f1", "precision", "recall", "fp_tb"], ["Kịch bản", "Phương pháp", "F1", "P", "R", "Dương tính giả"])}
+      <div class="card-title" style="font-size:13px;margin-top:10px;">E3 — Thử bỏ thành phần (ΔF1 so với M2)</div>
+      ${valTable(r.e3, ["kich_ban", "bien_the", "f1", "delta_f1", "fp_tb"], ["Kịch bản", "Biến thể", "F1", "ΔF1", "Dương tính giả"])}
+      ${r.e9 && r.e9.length ? `<div class="card-title" style="font-size:13px;margin-top:10px;">E9 — So sánh với phương pháp trong nghiên cứu (<a href="/baselines">chi tiết</a>)</div>
+      ${valTable(r.e9, ["pp", "ten", "f1_tb", "f1_buong_tb", "fp_bay_tb", "ty_le_ria_s4"], ["Mã", "Phương pháp", "F1 TB (S1, S4, S7, S8)", "F1 buồng", "Báo nhầm TB ở bẫy", "Người rìa bị gọi là buồng (S4)"])}` : ""}
+      <div class="card-title" style="font-size:13px;margin-top:10px;">Báo cáo theo bộ dữ liệu</div>
+      ${valTable(r.bao_cao_dataset, ["dataset", "so_nut", "so_buong", "ty_le_nut_loi", "beta1_tong", "p_null_cau_hinh", "p_null_bao_toan_cd", "ARI_median", "ghi_chu"],
+        ["Bộ dữ liệu", "Nút", "Buồng", "Tỉ lệ lõi", "β₁ tổng", "p đối chứng cấu hình", "p đối chứng giữ cộng đồng", "ARI", "Ghi chú"])}`;
+    if (btn) showNotice(btn, "Đã tải kết quả mới nhất.", "ok");
+  }catch(e){ box.textContent = ""; showNotice(btn || box, e.message, "err"); }
+}
+loadValidation();
+loadLearning().catch(e => { document.getElementById("learn-body").innerHTML = `<tr><td colspan="7" class="muted">${escapeHtml(e.message)}</td></tr>`; });
+
+let TERMS = [];
+async function loadTermSuggestions(btn){
+  btn.disabled = true;
+  try{
+    const r = await apiGet("/api/term_suggestions");
+    TERMS = r.de_xuat;
+    const box = document.getElementById("term-box");
+    if (!TERMS.length){ box.innerHTML = `<div class="muted">${escapeHtml(r.ly_do || "Không tìm thấy thuật ngữ mới nào.")}</div>`; return; }
+    box.innerHTML = `<div class="table-wrap" style="max-height:420px;"><table>
+      <thead><tr><th>Cụm từ</th><th>Số lần</th><th>Điểm</th><th></th></tr></thead><tbody>${TERMS.map((t, i) => `
+      <tr id="term-row-${i}"><td><b>${escapeHtml(t.cum_tu)}</b><div id="term-def-${i}"></div></td><td>${t.so_lan}</td><td>${soTP(t.diem)}</td>
+      <td><div class="btn-row" style="gap:4px;">
+        <button class="btn ghost small" onclick="lookupTerm(${i}, this)">Tra nghĩa</button>
+        <button class="btn ghost small" onclick="openAddTerm(${i})">Thêm vào từ điển</button>
+        <button class="btn ghost small" onclick="ignoreTerm(${i}, this)">Bỏ qua</button></div></td></tr>`).join("")}</tbody></table></div>`;
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+async function lookupTerm(i, btn){
+  btn.disabled = true;
+  try{
+    const r = await apiPost("/api/term_lookup", { term: TERMS[i].cum_tu });
+    const box = document.getElementById("term-def-" + i);
+    if (r.offline || r.khong_co_ket_qua || r.loi){ showNotice(btn, r.thong_bao || r.loi || "Không tìm được nghĩa.", "warn"); return; }
+    TERMS[i].def = r;
+    box.innerHTML = `<div class="small-text dim" style="margin-top:4px;">${escapeHtml((r.tom_tat || "").slice(0, 400))}
+      ${(r.nguon || []).slice(0, 2).map(n => `<a href="${escapeHtml(n.url)}" target="_blank" rel="noopener">[nguồn]</a>`).join(" ")}</div>`;
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+function openAddTerm(i){
+  const t = TERMS[i];
+  const box = document.getElementById("term-def-" + i);
+  const def = t.def ? (t.def.tom_tat || "").slice(0, 300) : "";
+  box.innerHTML += `<div class="btn-row" style="margin-top:6px;gap:6px;">
+    <input type="text" id="term-vi-${i}" placeholder="Bản tiếng Việt" style="width:200px;">
+    <input type="text" id="term-gt-${i}" placeholder="Giải thích ngắn" value="${escapeHtml(def)}" style="flex:1;min-width:200px;">
+    <button class="btn small" onclick="addTerm(${i}, this)">Lưu</button></div>`;
+}
+async function addTerm(i, btn){
+  const t = TERMS[i];
+  try{
+    await apiPost("/api/glossary_user", { en: t.cum_tu, vi: document.getElementById("term-vi-" + i).value,
+      giai_thich: document.getElementById("term-gt-" + i).value, nguon: t.def && t.def.nguon && t.def.nguon[0] ? t.def.nguon[0].url : null });
+    showNotice(btn, "Đã thêm vào từ điển — từ giờ thuật ngữ này được đánh dấu trong văn bản.", "ok");
+    document.getElementById("term-row-" + i).style.opacity = .5;
+    loadGlossary();
+  }catch(e){ showNotice(btn, e.message, "err"); }
+}
+async function ignoreTerm(i, btn){
+  try{ await apiPost("/api/term_ignore", { term: TERMS[i].cum_tu }); document.getElementById("term-row-" + i).remove(); }
+  catch(e){ showNotice(btn, e.message, "err"); }
+}
+
+
+function showInfoPane(id){
+  document.querySelectorAll(".info-pane").forEach(p => p.style.display = p.id === "pane-" + id ? "" : "none");
+  document.querySelectorAll(".info-tab").forEach(b => b.classList.toggle("active", b.dataset.pane === id));
+  try { localStorage.setItem("info_pane", id); } catch(e) {}
+}
+(function(){
+  let id = (location.hash || "").replace("#", "");
+  if (!document.getElementById("pane-" + id)) { try { id = localStorage.getItem("info_pane"); } catch(e) {} }
+  const tab = document.querySelector('.info-tab[data-pane="' + id + '"]');
+  showInfoPane(document.getElementById("pane-" + id) && tab && !tab.hidden ? id : "terms");
+})();
+</script>
+{% endblock %}

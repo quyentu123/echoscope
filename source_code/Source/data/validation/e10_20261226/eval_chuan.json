@@ -1,0 +1,569 @@
+{
+ "params": {
+  "n_users": 20000,
+  "n_communities": 80,
+  "n_chambers": 6
+ },
+ "seed": 42,
+ "sim_s": 5.7,
+ "rows": 343012,
+ "events": 113745,
+ "follow": 229267,
+ "actions": {
+  "cam_xuc": 78248,
+  "binh_luan": 11405,
+  "chia_se": 11329,
+  "chia_se_bac_bo": 992,
+  "tra_loi": 2492,
+  "thich_binh_luan": 9279
+ },
+ "gt_chambers": 11,
+ "modes": {
+  "M2": {
+   "pipe_s": 115.8,
+   "so_cong_dong": 37,
+   "so_buong_phat_hien": 4,
+   "buong_dap_an_tim_thay": 4,
+   "bao_nham": 0,
+   "tu_hinh_thanh": 5,
+   "tu_hinh_thanh_tim_thay": 0,
+   "nguong": {
+    "alpha": 0.048679999999999994,
+    "beta": 0.34199999999999997,
+    "gamma_scc": 0.91796,
+    "gamma": 6.599999999999998,
+    "delta": 0.5133,
+    "tieu_chi_5": "dong_nhat_quan_diem",
+    "delta_stance": 0.8885000000000001
+   },
+   "chi_tiet": [
+    {
+     "buong": 0,
+     "chu_de": [
+      "Mẹo vặt – 'sai lầm nhiều người mắc'",
+      "Chuyện lạ – UFO – bí ẩn"
+     ],
+     "so_nguoi": 176,
+     "louvain": 36,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.97,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": true
+     },
+     "betti_1": 0,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.9762
+    },
+    {
+     "buong": 1,
+     "chu_de": [
+      "Tâm linh – tử vi",
+      "Của trời cho – đào được vàng, trúng số"
+     ],
+     "so_nguoi": 382,
+     "louvain": 12,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.99,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 12671,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 0.9788
+    },
+    {
+     "buong": 2,
+     "chu_de": [
+      "Gia đình – mẹ chồng nàng dâu",
+      "Mẹo sức khỏe – chữa bệnh dân gian"
+     ],
+     "so_nguoi": 347,
+     "louvain": 29,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.99,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 12211,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 0.9885
+    },
+    {
+     "buong": 3,
+     "chu_de": [
+      "Chuyện lạ – UFO – bí ẩn",
+      "Động vật – thú cưng"
+     ],
+     "so_nguoi": 282,
+     "louvain": 5,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.98,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 8782,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 1.0
+    },
+    {
+     "buong": 4,
+     "chu_de": [
+      "Của trời cho – đào được vàng, trúng số",
+      "Giá cả – xăng dầu, tiêu dùng"
+     ],
+     "so_nguoi": 280,
+     "louvain": 24,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.91,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": true
+     },
+     "betti_1": 0,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.9492
+    },
+    {
+     "buong": 5,
+     "chu_de": [
+      "Mẹo sức khỏe – chữa bệnh dân gian",
+      "COVID-19 – cách ly, tin đồn dịch"
+     ],
+     "so_nguoi": 408,
+     "louvain": 25,
+     "thiet_ke": true,
+     "kieu": "phan_bac",
+     "jaccard": 0.94,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 9872,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 0.9556
+    },
+    {
+     "buong": 6,
+     "chu_de": [
+      "Lừa đảo & mạo danh",
+      "Thi cử & giáo dục"
+     ],
+     "so_nguoi": 459,
+     "louvain": 6,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.61,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": false
+     },
+     "betti_1": 1,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.7224
+    },
+    {
+     "buong": 8,
+     "chu_de": [
+      "Thực phẩm bẩn VN",
+      "Tin tổng hợp"
+     ],
+     "so_nguoi": 185,
+     "louvain": 32,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.44,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": false
+     },
+     "betti_1": 2,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.4812
+    },
+    {
+     "buong": 9,
+     "chu_de": [
+      "Đại Học Đừng Học Đại",
+      "Bóng đá – thể thao"
+     ],
+     "so_nguoi": 113,
+     "louvain": 16,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.12,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": false
+     },
+     "betti_1": 21,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.4439
+    },
+    {
+     "buong": 11,
+     "chu_de": [
+      "Thi cử & giáo dục",
+      "Tội phạm – án mạng, ma tuý"
+     ],
+     "so_nguoi": 515,
+     "louvain": 11,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.64,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": false
+     },
+     "betti_1": 23,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.5582
+    },
+    {
+     "buong": 12,
+     "chu_de": [
+      "Giao thông & CSGT",
+      "Du lịch – ẩm thực"
+     ],
+     "so_nguoi": 112,
+     "louvain": 19,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.25,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": false
+     },
+     "betti_1": 7,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.5291
+    }
+   ]
+  },
+  "M2_bo_P5": {
+   "pipe_s": 118.3,
+   "so_cong_dong": 37,
+   "so_buong_phat_hien": 6,
+   "buong_dap_an_tim_thay": 6,
+   "bao_nham": 0,
+   "tu_hinh_thanh": 5,
+   "tu_hinh_thanh_tim_thay": 0,
+   "nguong": {
+    "alpha": 0.048679999999999994,
+    "beta": 0.34199999999999997,
+    "gamma_scc": 0.91796,
+    "gamma": 6.599999999999998,
+    "delta": 0.5133,
+    "tieu_chi_5": "dong_nhat_quan_diem",
+    "delta_stance": 0.8885000000000001
+   },
+   "chi_tiet": [
+    {
+     "buong": 0,
+     "chu_de": [
+      "Mẹo vặt – 'sai lầm nhiều người mắc'",
+      "Chuyện lạ – UFO – bí ẩn"
+     ],
+     "so_nguoi": 176,
+     "louvain": 36,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.97,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": true
+     },
+     "betti_1": 0,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.9881
+    },
+    {
+     "buong": 1,
+     "chu_de": [
+      "Tâm linh – tử vi",
+      "Của trời cho – đào được vàng, trúng số"
+     ],
+     "so_nguoi": 382,
+     "louvain": 12,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.99,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 12671,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 1.0
+    },
+    {
+     "buong": 2,
+     "chu_de": [
+      "Gia đình – mẹ chồng nàng dâu",
+      "Mẹo sức khỏe – chữa bệnh dân gian"
+     ],
+     "so_nguoi": 347,
+     "louvain": 29,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.99,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 12211,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 1.0
+    },
+    {
+     "buong": 3,
+     "chu_de": [
+      "Chuyện lạ – UFO – bí ẩn",
+      "Động vật – thú cưng"
+     ],
+     "so_nguoi": 282,
+     "louvain": 5,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.98,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 8782,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 1.0
+    },
+    {
+     "buong": 4,
+     "chu_de": [
+      "Của trời cho – đào được vàng, trúng số",
+      "Giá cả – xăng dầu, tiêu dùng"
+     ],
+     "so_nguoi": 280,
+     "louvain": 24,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.91,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": true
+     },
+     "betti_1": 0,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.9609
+    },
+    {
+     "buong": 5,
+     "chu_de": [
+      "Mẹo sức khỏe – chữa bệnh dân gian",
+      "COVID-19 – cách ly, tin đồn dịch"
+     ],
+     "so_nguoi": 408,
+     "louvain": 25,
+     "thiet_ke": true,
+     "kieu": "phan_bac",
+     "jaccard": 0.94,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 9872,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 0.9661
+    },
+    {
+     "buong": 6,
+     "chu_de": [
+      "Lừa đảo & mạo danh",
+      "Thi cử & giáo dục"
+     ],
+     "so_nguoi": 459,
+     "louvain": 6,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.61,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": false
+     },
+     "betti_1": 1,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.7811
+    },
+    {
+     "buong": 8,
+     "chu_de": [
+      "Thực phẩm bẩn VN",
+      "Tin tổng hợp"
+     ],
+     "so_nguoi": 185,
+     "louvain": 32,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.44,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": false
+     },
+     "betti_1": 2,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.5324
+    },
+    {
+     "buong": 9,
+     "chu_de": [
+      "Đại Học Đừng Học Đại",
+      "Bóng đá – thể thao"
+     ],
+     "so_nguoi": 113,
+     "louvain": 16,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.12,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": false
+     },
+     "betti_1": 21,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.4797
+    },
+    {
+     "buong": 11,
+     "chu_de": [
+      "Thi cử & giáo dục",
+      "Tội phạm – án mạng, ma tuý"
+     ],
+     "so_nguoi": 515,
+     "louvain": 11,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.64,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": false
+     },
+     "betti_1": 23,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.6045
+    },
+    {
+     "buong": 12,
+     "chu_de": [
+      "Giao thông & CSGT",
+      "Du lịch – ẩm thực"
+     ],
+     "so_nguoi": 112,
+     "louvain": 19,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.25,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": false
+     },
+     "betti_1": 7,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.5872
+    }
+   ]
+  }
+ }
+}

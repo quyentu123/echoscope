@@ -1,0 +1,801 @@
+{% extends "base.html" %}
+{% block title %}So sánh phương pháp{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">So sánh phương pháp</h1>
+</div>
+<div class="page-sub"><span>So sánh phương pháp của EchoScope (M2) với 5 phương pháp phát hiện buồng âm vang mà các nghiên cứu khác dùng.</span>
+  <details class="inline-help"><summary>?</summary><div><div>M2: Louvain → β₁ đồng điều đường có hướng + 5 điều kiện → P1–P6 → điều kiện 6.</div><div>Mọi số liệu trên trang được tính khi chạy.</div><div><span>Phương pháp phải thay một bước vì thiếu mã gốc/thư viện được ghi nhãn</span> <span class="tag">Phỏng theo</span></div></div></details></div>
+
+<div class="mc-tabs-row">
+  <div class="mc-tabs" role="tablist">
+    <button class="mc-tab" role="tab" data-tab="t3" onclick="showTab('t3')">Hiệu quả</button>
+    <button class="mc-tab" role="tab" data-tab="t2" onclick="showTab('t2')">Trên bộ dữ liệu hiện tại</button>
+    <button class="mc-tab" role="tab" data-tab="t4" onclick="showTab('t4')">Đổi từng khâu của EchoScope</button>
+    <button class="mc-tab" role="tab" data-tab="t1" onclick="showTab('t1')">Phương pháp &amp; tài liệu</button>
+  </div>
+  <details class="mc-settings">
+    <summary title="Ngưỡng và độ kỹ khi đo">⚙ Tuỳ chọn</summary>
+    <div class="mc-settings-box">
+      <label class="mc-opt"><span>Ngưỡng</span>
+        <select id="opt-nguong" onchange="onOptChange()">
+          <option value="bai_bao">Ngưỡng theo bài báo</option>
+          <option value="hieu_chinh">Hiệu chỉnh công bằng</option>
+        </select></label>
+      <label class="mc-opt"><span>Đo độ chính xác</span>
+        <select id="opt-che-do" onchange="onOptChange()">
+          <option value="nhanh">Nhanh (3 hạt giống / kịch bản)</option>
+          <option value="day_du">Đầy đủ (10 hạt giống / kịch bản)</option>
+        </select></label>
+      <div class="small-text muted" id="nguong-note"></div>
+    </div>
+  </details>
+</div>
+
+<section class="mc-pane" id="t3" style="display:none;">
+  <div class="mc-action">
+    <button class="btn" id="btn-bench" onclick="runBench(this, false)">▶ Đo độ chính xác</button>
+    <span class="small-text dim">Chạy trên 8 kịch bản tổng hợp có đáp án (S1–S8); 4 kịch bản bẫy (S2, S3, S5, S6) không có buồng.</span>
+  </div>
+  <div id="bench-progress" style="display:none;"></div>
+  <div id="t3-empty" class="empty-hint">Bấm “▶ Đo độ chính xác”. Chế độ nhanh mất khoảng một đến vài phút.</div>
+  <div id="t3-body" style="display:none;">
+    <div class="card bl-card sec">
+      <div class="sec-head">Bảng tổng</div>
+      <div class="table-scroll"><table class="bl-table">
+        <thead><tr><th>Phương pháp</th><th title="Trung bình trên các kịch bản có buồng S1, S4, S7, S8 · khoảng tin cậy 95%">F1 (kịch bản có buồng)</th><th title="F1 ở mức buồng">F1 buồng</th><th title="Số người bị báo nhầm trung bình ở kịch bản bẫy S2, S3, S5, S6">Báo nhầm ở kịch bản bẫy</th>
+          <th title="Tỷ lệ người rìa bị gọi là thành viên buồng ở S4">Gọi nhầm người rìa (S4)</th><th>Thời gian / lần</th><th>Đánh giá chung</th></tr></thead>
+        <tbody id="tbl-bench"></tbody></table></div>
+      <div class="bl-note">Cách xếp loại (quy ước của EchoScope): F1 từ 0,9 là Tốt, từ 0,7 là Trung bình. Báo nhầm tới 5% số người là Tốt, tới 15% là Trung bình. Gọi nhầm người rìa tới 10% là Tốt, tới 50% là Trung bình. Thời gian tới 1 giây là Tốt, tới 10 giây là Trung bình. Còn lại là Kém.
+        <div>Đánh giá chung: Tốt khi cả bốn chỉ số độ chính xác đều Tốt, Kém khi F1 là Kém. Thời gian không tính vào đánh giá chung.</div></div>
+    </div>
+    <div class="card bl-card sec" style="margin-top:16px;">
+      <div class="sec-head">Đánh giá từng phương pháp</div>
+      <div class="dg-luoi" id="bench-danh-gia"></div>
+    </div>
+    <div class="card bl-card sec" style="margin-top:16px;">
+      <div class="sec-head">F1 theo kịch bản</div>
+      <div class="viz-legend" id="viz-legend"></div>
+      <div class="viz-wrap" id="viz-wrap"><svg id="viz" role="img" aria-label="F1 theo kịch bản và phương pháp"></svg><div class="viz-tip" id="viz-tip"></div></div>
+      <div class="btn-row" style="margin-top:8px;"><button class="btn ghost small" onclick="toggleVizTable(this)">Xem dạng bảng</button></div>
+      <div id="viz-table" style="display:none;"></div>
+    </div>
+    <details class="card bl-card sec" style="margin-top:16px;">
+      <summary class="sec-head">Nhận xét chi tiết <span class="small-text muted" id="bench-comments-n"></span></summary>
+      <ul class="mc-comments" id="bench-comments"></ul>
+      <div class="bl-note" id="bench-meta"></div>
+    </details>
+  </div>
+</section>
+
+<section class="mc-pane" id="t2" style="display:none;">
+  <div class="mc-action">
+    <button class="btn" id="btn-mc" onclick="runMethodCompare(this)">▶ Chạy so sánh</button>
+    <span class="small-text dim">Bộ dữ liệu này không có đáp án: chỉ cho thấy các phương pháp khác nhau ở đâu, không cho biết phương pháp nào đúng hơn.</span>
+  </div>
+  <div id="mc-progress" style="display:none;"></div>
+  <div id="t2-empty" class="empty-hint">Bấm “▶ Chạy so sánh” (cần chạy phân tích ở trang Sơ đồ mạng trước).</div>
+  <div id="t2-body" style="display:none;">
+    <div class="card bl-card sec">
+      <div class="sec-head">Bảng tổng
+        <label class="sec-right small-text dim" style="cursor:pointer;">
+          <input type="checkbox" onchange="document.getElementById('sum-wrap').classList.toggle('show-tech', this.checked)"> Hiện chỉ số chi tiết</label>
+      </div>
+      <div class="small-text muted" id="t2-meta" style="margin:4px 0 10px;"></div>
+      <div class="table-scroll comm-table" id="sum-wrap"><table class="bl-table">
+        <thead><tr><th>Phương pháp</th><th>Số cộng đồng</th><th>Số buồng</th><th>Người “trong buồng”</th>
+          <th title="Jaccard tập người “trong buồng” với tập Lõi của M2">Trùng với Lõi M2</th><th>Thêm / thiếu so với M2</th>
+          <th class="col-tech" title="Độ mô-đun của cách chia cộng đồng">Độ mô-đun</th><th class="col-tech">Độ thuần TB</th><th class="col-tech">Độ dẫn TB</th><th class="col-tech">β₁ TB</th><th class="col-tech">RWC TB</th>
+          <th class="col-tech">Buồng trùng M2</th><th class="col-tech">Thời gian</th></tr></thead>
+        <tbody id="tbl-sum"></tbody></table></div>
+      <div class="bl-note" id="lean-note"></div>
+    </div>
+    <div class="card bl-card sec" style="margin-top:16px;">
+      <div class="sec-head">Tra 1 người dùng</div>
+      <div class="card-sub">Mỗi phương pháp gọi người này là gì, và vì sao. Bấm vào ô để chọn trong danh sách thành viên các buồng, hoặc gõ mã bất kỳ.</div>
+      <div class="btn-row">
+        <div class="mc-picker" id="user-picker">
+          <input type="search" id="user-q" autocomplete="off" placeholder="Mã người dùng, ví dụ U0001"
+                 onfocus="openPicker()" oninput="openPicker()" onkeydown="pickerKey(event)">
+          <div class="mc-pick-list" id="user-pick-list" role="listbox"></div>
+        </div>
+        <button class="btn small" id="btn-user-lookup" onclick="lookupUser(this)">Tra</button>
+        <span class="mc-recent" id="user-recent"></span>
+      </div>
+      <div id="user-out" style="margin-top:10px;"></div>
+    </div>
+    <details class="card bl-card sec" style="margin-top:16px;">
+      <summary class="sec-head">Danh sách buồng theo phương pháp</summary>
+      <div class="card-sub">Bấm một buồng để xem thành viên (mã hoá) và nhãn của <b>mọi</b> phương pháp cho từng người.</div>
+      <div id="chamber-lists"></div>
+    </details>
+    <details class="card bl-card sec" style="margin-top:16px;">
+      <summary class="sec-head">Mức trùng khớp và phân bố nhãn</summary>
+      <div class="mc-two" style="margin-top:6px;">
+        <div><div class="small-text dim" style="margin-bottom:6px;">Trùng khớp (Jaccard) tập người “trong buồng”</div><div id="jac-matrix"></div></div>
+        <div><div class="small-text dim" style="margin-bottom:6px;">Phân bố nhãn cá nhân</div><div id="label-dist"></div></div>
+      </div>
+    </details>
+    <details class="card bl-card sec" style="margin-top:16px;">
+      <summary class="sec-head">Người M2 gọi là Rìa / Bong bóng / Cạnh buồng — phương pháp khác gọi là gì</summary>
+      <div class="card-sub">Phương pháp khác không có khái niệm tương ứng với Rìa, Bong bóng, Cạnh buồng (“—” = không phân biệt được).</div>
+      <div id="cross-table"></div>
+    </details>
+  </div>
+</section>
+
+<section class="mc-pane" id="t4" style="display:none;">
+<div id="deep-details">
+  <div class="mc-action">
+    <button class="btn" id="btn-compare" onclick="runCompare(this)">▶ Chạy phân tích</button>
+    <span class="small-text dim">Thay từng khâu một của phương pháp EchoScope (cách chia cộng đồng, hoặc quy tắc kết luận buồng), giữ nguyên khâu còn lại.</span>
+  </div>
+  <div class="small-text muted" id="meta-line" style="margin:-4px 0 10px;"></div>
+  <div id="compare-progress" style="display:none;"></div>
+  <div id="empty-state" class="empty-hint">Hãy chạy phân tích ở trang "Sơ đồ mạng" trước, sau đó bấm “Chạy phân tích”.</div>
+  <div id="results" style="display:none;">
+    <div class="card bl-card sec">
+      <div class="sec-head">Đổi thuật toán chia cộng đồng (bước 3)</div>
+      <div class="card-sub">Mỗi cách chia đều được áp đúng bộ điều kiện của EchoScope, nên khác biệt ở cột “Số buồng” chỉ do bước chia cộng đồng gây ra.</div>
+      <div class="table-scroll"><table class="bl-table">
+        <thead><tr>
+          <th>Thuật toán</th><th>Số cộng đồng</th><th title="Càng cao, ranh giới giữa các nhóm càng rõ">Độ mô-đun</th>
+          <th title="Trung bình trên các cộng đồng đủ kích thước, biến thể EchoScope đang dùng">β₁ TB / cộng đồng</th>
+          <th title="Biến thể đồng điều đường còn lại (chính quy ↔ không chính quy)">β₁ (biến thể khác)</th>
+          <th>Số buồng</th><th>Người Lõi</th><th>Dấu hiệu buồng</th><th>Thời gian chia</th><th>Buồng tìm được / ghi chú</th>
+        </tr></thead>
+        <tbody id="tbl-a"></tbody>
+      </table></div>
+      <div class="bl-note" id="note-a"></div>
+    </div>
+    <div class="card bl-card sec" style="margin-top:18px;">
+      <div class="sec-head">Giữ cách chia của EchoScope, đổi quy tắc kết luận buồng (bước 5–7)</div>
+      <div class="card-sub">Bấm một hàng để xem danh sách cộng đồng.</div>
+      <div class="table-scroll"><table class="bl-table">
+        <thead><tr><th>Quy tắc</th><th>Điều kiện dùng</th><th>Số cộng đồng bị gọi là buồng</th><th>Số người trong các cộng đồng đó</th><th>Trùng với EchoScope</th><th>Nhiều hơn EchoScope</th><th>Bỏ sót so với EchoScope</th></tr></thead>
+        <tbody id="tbl-b"></tbody>
+      </table></div>
+      <div class="bl-note" id="note-b"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="mc-pane" id="t1" style="display:none;">
+  <div class="card bl-card sec">
+    <div class="sec-head">6 phương pháp được so sánh</div>
+    <div class="card-sub">Bấm một hàng để xem nguồn, phần phỏng theo và các ví dụ bắt được / không bắt được.</div>
+    <div class="table-scroll"><table class="bl-table" id="method-table">
+      <thead><tr><th>Phương pháp</th><th>Chia cộng đồng</th><th>Gọi là buồng khi</th><th>Cấp cá nhân</th><th>Hướng cạnh</th></tr></thead>
+      <tbody id="method-cards"></tbody></table></div>
+    <div class="bl-note">Đa số nghiên cứu theo một khuôn chung: <b>dựng đồ thị tương tác → phát hiện cộng đồng → đo một chỉ số (đồng nhất quan điểm, cô lập, tranh cãi) và đặt ngưỡng</b>.
+      Hartmann et al. (2024) tổng hợp 129 nghiên cứu; Alatawi et al. (2021) chia thành nhóm dựa trên <b>nội dung</b> và nhóm dựa trên <b>mạng</b>. <span id="survey-links"></span></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+.page-sub{margin:-6px 0 18px;color:var(--text-dim,#a3acc2);font-size:13.5px;line-height:1.6;max-width:1050px;}
+.bl-card .card-sub{margin-bottom:10px;}
+.bl-steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px;padding:0;}
+.bl-steps li{font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--border,#2a3348);color:var(--text-faint);}
+.bl-steps li .n{font-family:var(--mono,monospace);margin-right:6px;opacity:.8;}
+.bl-steps li .tag{margin-left:6px;}
+.bl-steps li.hl-a{border-color:var(--accent);color:var(--text);}
+.bl-steps li.hl-h{border-color:var(--trust);color:var(--text);}
+.bl-steps li.hl-b{border-color:var(--warn);color:var(--text);}
+.bl-steps.small li{font-size:11px;padding:4px 7px;}
+.bl-steps li.chg{border-color:var(--info,#38BDF8);color:var(--text);background:rgba(56,189,248,.08);}
+.bl-table td{vertical-align:top;line-height:1.5;}
+.bl-table tr.is-web td{background:rgba(255,122,69,.07);}
+.bl-table tr.rule{cursor:pointer;}
+.bl-table tr.rule:hover td{background:var(--hover-soft);}
+.bl-table tr.rule-detail td{background:var(--row-soft);font-size:12.5px;}
+.bl-table td.best{font-weight:700;color:var(--text);}
+.bl-note{margin-top:12px;font-size:12.5px;line-height:1.65;color:var(--text-faint);}
+.bl-note b{color:var(--text);}
+.table-scroll{overflow-x:auto;}
+.cd-chip{display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border-radius:6px;background:var(--chip-soft);font-size:12px;}
+.cd-chip.web{background:var(--accent-soft);color:var(--accent);}
+.mc-bar{margin-bottom:14px;}
+.mc-opts{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px;}
+.mc-opt{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--text-dim);}
+.mc-opt select{width:auto;}
+.mc-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--border);margin:6px 0 16px;}
+.mc-tab{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--text-dim);padding:9px 14px;font-size:13px;cursor:pointer;font-weight:600;}
+.mc-tab:hover{color:var(--text);}
+.mc-tab.active{color:var(--text);border-bottom-color:var(--accent);}
+.mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:14px;}
+.mc-card{display:flex;flex-direction:column;gap:6px;}
+.mc-card .hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.mc-card .code{font-family:var(--mono,monospace);font-weight:700;font-size:13px;padding:1px 7px;border-radius:6px;background:var(--panel-2);}
+.mc-card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:4px 0;font-size:12.5px;line-height:1.5;}
+.mc-card dt{color:var(--text-faint);}
+.mc-card .ex{font-size:12.5px;line-height:1.55;color:var(--text-dim);}
+.mc-card .ex li{margin:2px 0;}
+.mc-card a{color:var(--info,#38BDF8);}
+.mc-ref li{margin:6px 0;font-size:13px;line-height:1.55;}
+.mc-ref a{color:var(--info,#38BDF8);}
+.mc-fixed-note{font-size:13px;padding:9px 12px;border-left:3px solid var(--warn,#FACC15);background:rgba(250,204,21,.06);border-radius:6px;margin-bottom:14px;}
+.mc-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;margin-top:16px;}
+.ch-block{border:1px solid var(--border);border-radius:9px;margin:8px 0;}
+.ch-block > summary{padding:9px 12px;cursor:pointer;font-size:13px;}
+.ch-block .inner{padding:0 12px 10px;}
+.ch-row{cursor:pointer;}
+.ch-row:hover td{background:var(--hover-soft);}
+.ch-members td{font-size:12px;background:var(--row-soft);}
+.lbl-mini{display:inline-block;padding:0 6px;border-radius:5px;font-size:11px;border:1px solid var(--border);margin:1px 2px;white-space:nowrap;}
+.jac td{width:64px;height:40px;text-align:center;font-family:var(--mono,monospace);font-size:12px;border:2px solid var(--panel);}
+.jac th{font-size:12px;padding:4px 8px;}
+.stack{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px;background:transparent;}
+.stack span{display:block;height:100%;}
+.stack-row{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin:7px 0;font-size:12px;}
+.stack-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--text-dim);margin-top:8px;}
+.stack-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;}
+.mc-comments li{margin:6px 0;font-size:13px;line-height:1.6;}
+.mc-picker{position:relative;width:260px;max-width:100%;}
+.mc-picker input{width:100%;}
+.mc-pick-list{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;max-height:280px;overflow-y:auto;
+  background:var(--panel-2);border:1px solid var(--border-strong,var(--border));border-radius:9px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:4px;}
+.mc-pick-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 9px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--text);}
+.mc-pick-item:hover,.mc-pick-item.act{background:var(--hl-soft);}
+.mc-pick-item.cur{box-shadow:inset 3px 0 0 var(--hl-border);}
+.mc-pick-empty{padding:7px 9px;font-size:12px;color:var(--text-faint);}
+.mc-recent{display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
+.mc-recent-chip{background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);border-radius:999px;padding:2px 9px;font-size:12px;font-family:var(--mono,monospace);cursor:pointer;}
+.mc-recent-chip:hover{color:var(--text);border-color:var(--hl-border);}
+.viz-root{--s-M2:#3987e5;--s-CON:#d95926;--s-MPR:#199e70;--s-CIN:#c98500;--s-RWC:#d55181;--s-INF:#008300;
+  --grid:#2c2c2a;--axis:#383835;--ink-2:#c3c2b7;--ink-m:#898781;}
+.viz-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 8px;font-size:12.5px;color:var(--text-dim);}
+.viz-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;}
+.viz-wrap{position:relative;width:100%;}
+#viz{width:100%;height:320px;display:block;}
+.viz-tip{position:absolute;pointer-events:none;display:none;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--text);box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap;z-index:3;}
+@media (max-width:640px){ .mc-grid{grid-template-columns:1fr;} .mc-two{grid-template-columns:1fr;} }
+.inline-help{display:inline;}
+.inline-help > summary{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--border-strong);font-size:11px;cursor:pointer;color:var(--text-dim);list-style:none;vertical-align:1px;}
+.inline-help > summary::-webkit-details-marker{display:none;}
+.inline-help[open] > div{margin-top:6px;padding:8px 12px;border-radius:8px;background:var(--panel-2);font-size:12.5px;}
+.mc-tabs-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);margin:6px 0 16px;position:relative;}
+.mc-tabs-row .mc-tabs{border-bottom:0;margin:0;}
+.mc-settings > summary{cursor:pointer;font-size:12.5px;color:var(--text-dim);padding:8px 4px;list-style:none;}
+.mc-settings > summary::-webkit-details-marker{display:none;}
+.mc-settings[open] > summary{color:var(--text);}
+.mc-settings-box{position:absolute;right:0;top:100%;z-index:15;background:var(--panel-2);border:1px solid var(--border-strong);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:320px;box-shadow:0 10px 28px rgba(0,0,0,.35);}
+.mc-action{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;}
+.mc-action .small-text{flex:1;min-width:240px;}
+.mini-metrics.four{grid-template-columns:repeat(4,minmax(0,1fr));}
+@media (max-width:900px){ .mini-metrics.four{grid-template-columns:1fr 1fr;} }
+.mini-metric .value.trust{color:var(--trust);}
+details.fold > summary{cursor:pointer;margin:0;list-style:none;}
+details.fold > summary::-webkit-details-marker{display:none;}
+details.fold > summary::before{content:"▸";display:inline-block;width:16px;color:var(--text-faint);transition:transform .15s;}
+details.fold[open] > summary::before{transform:rotate(90deg);}
+details.fold[open] > summary{margin-bottom:10px;}
+.tag.xau{background:var(--danger-soft);color:var(--danger);border-color:transparent;}
+#tbl-bench .tag{margin-top:4px;font-family:var(--font-body);}
+.dg ul{list-style:none;margin:6px 0 0;padding:0;font-size:13.5px;line-height:1.55;}
+.dg-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;}
+.dg{border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;}
+.dg.is-web{border-color:var(--accent);}
+.dg-dau{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.dg-dau .tag{margin-left:auto;}
+.dg li{display:flex;gap:7px;margin:4px 0;font-size:13px;}
+.dg-manh li > :first-child{color:var(--trust);} .dg-yeu li > :first-child{color:var(--danger);}
+.dg > .small-text{margin-top:auto;padding-top:6px;}
+.code-chip{font-family:var(--mono,monospace);font-weight:700;font-size:12.5px;padding:1px 7px;border-radius:6px;background:var(--panel-2);}
+#method-table td{font-size:12.5px;}
+</style>
+<script>
+const MA = ["M2", "CON", "MPR", "CIN", "RWC", "INF"];
+const SERIES_DARK = { M2: "#3987e5", CON: "#d95926", MPR: "#199e70", CIN: "#c98500", RWC: "#d55181", INF: "#008300" };
+const SERIES_LIGHT = { M2: "#2a78d6", CON: "#eb6834", MPR: "#1baf7a", CIN: "#eda100", RWC: "#e87ba4", INF: "#008300" };
+let SERIES = document.documentElement.dataset.theme === "light" ? SERIES_LIGHT : SERIES_DARK;
+const vizInk = k => getComputedStyle(document.documentElement).getPropertyValue("--viz-" + k).trim();
+document.addEventListener("themechange", () => { SERIES = document.documentElement.dataset.theme === "light" ? SERIES_LIGHT : SERIES_DARK;
+  renderMethods(); if (MC) renderMC(MC); if (BENCH) renderBench(BENCH); });
+const KB = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"];
+const KB_BUONG = ["S1", "S4", "S7", "S8"], KB_BAY = ["S2", "S3", "S5", "S6"];
+const THAM_SO_TEN = { tau: "τ", dong_nhat: "độ đồng nhất", nghieng: "độ nghiêng", rwc: "RWC", conductance: "độ dẫn", purity: "độ thuần", phan_vi: "phân vị" };
+const STEP_NAMES = ["", "Chuẩn hoá hướng cạnh", "Dựng đồ thị", "Chia cộng đồng", "Đồng điều đường", "Chỉ số & điều kiện cộng đồng", "Chỉ số người dùng", "Nhãn cá nhân"];
+const NHAN_TEN = { loi: "Lõi", ria: "Rìa", bong_bong: "Bong bóng", canh_buong: "Cạnh buồng", ngoai: "Ngoài", thieu_du_lieu: "Thiếu dữ liệu",
+  trong_buong: "Trong buồng", vung_buong: "Vùng buồng", lech_moi_truong: "Lệch môi trường", trung_lap: "Trung lập" };
+const NHAN_MAU = { loi: "var(--nhan-loi)", ria: "var(--nhan-ria)", bong_bong: "var(--nhan-bb)", canh_buong: "var(--nhan-cb)", ngoai: "var(--nhan-ng)",
+  thieu_du_lieu: "var(--nhan-td)", trong_buong: "var(--nhan-loi)", vung_buong: "var(--nhan-loi)", lech_moi_truong: "var(--nhan-bb)", trung_lap: "var(--nhan-cb)" };
+const TT_WEB = { buong: "buồng ✓", dau_hieu: "dấu hiệu buồng", binh_thuong: "không", qua_nho: "quá nhỏ" };
+const nz = v => (v === null || v === undefined) ? "—" : v;
+const f2 = v => (v === null || v === undefined) ? "—" : Number(v).toFixed(2).replace(".", UI_DEC);
+const f3 = v => (v === null || v === undefined) ? "—" : Number(v).toLocaleString(UI_LOCALE, { maximumFractionDigits: 3 });
+const pct = v => (v === null || v === undefined) ? "—" : Math.round(v * 100) + "%";
+let MC = null, BENCH = null, INFO = null;
+
+function showTab(id){
+  document.querySelectorAll(".mc-pane").forEach(p => p.style.display = p.id === id ? "" : "none");
+  document.querySelectorAll(".mc-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+  try { localStorage.setItem("mc_tab2", id); } catch(e) {}
+  if (id === "t3" && BENCH) drawChart(BENCH);
+}
+
+const STATIC_INFO = {{ ec_info | tojson }};
+function renderMethods(){
+  const info = (MC && MC.phuong_phap) || STATIC_INFO.phuong_phap;
+  document.getElementById("survey-links").innerHTML = STATIC_INFO.khao_sat.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${escapeHtml(s.ten)}</a>`).join(" · ");
+  document.getElementById("method-cards").innerHTML = MA.map((ma, i) => {
+    const p = info[ma]; if (!p) return "";
+    const pt = p.phong_theo !== undefined ? p.phong_theo : (STATIC_INFO.phong_theo_du_kien[ma] || null);
+    const tag = ma === "M2" ? '<span class="tag echo">EchoScope</span>'
+      : (p.ap_dung === false ? `<span class="tag">Không áp dụng</span>` : (pt ? `<span class="tag mid" title="${escapeHtml(pt)}">Phỏng theo</span>` : '<span class="tag safe">Theo bài báo</span>'));
+    const steps = [3, 4, 5, 6, 7].map(n => `<li class="${(p.buoc || []).includes(n) ? "chg" : ""}"><span class="n">${n}</span>${STEP_NAMES[n]}</li>`).join("");
+    const ex = examples(ma);
+    return `<tr class="rule ${ma === "M2" ? "is-web" : ""}" onclick="toggleRule('m-${i}')">
+        <td><span class="code-chip" style="border-left:4px solid ${SERIES[ma]};">${ma}</span> <b>${escapeHtml(p.ten)}</b> ${tag}</td>
+        <td>${escapeHtml(p.chia)}</td><td>${escapeHtml(p.buong)}</td><td>${escapeHtml(p.ca_nhan)}</td><td>${p.huong ? "Có" : "Không"}</td></tr>
+      <tr class="rule-detail" id="rd-m-${i}" style="display:none;"><td colspan="5">
+        <div class="small-text">${p.url ? `<a href="${p.url}" target="_blank" rel="noopener">${escapeHtml(p.nguon)}</a>` : escapeHtml(p.nguon)}</div>
+        ${pt && ma !== "M2" ? `<div class="small-text muted">Phỏng theo: ${escapeHtml(pt)}</div>` : ""}
+        ${p.ap_dung === false && p.ly_do ? `<div class="small-text" style="color:var(--warn);">${escapeHtml(p.ly_do)}</div>` : ""}
+        <div class="small-text dim" style="margin-top:6px;">Các bước của quy trình phân tích mà phương pháp này dùng (tô sáng):</div>
+        <ol class="bl-steps small">${steps}</ol>
+        <ul class="ex">${ex || '<li class="muted">Chạy “Đo độ chính xác” để có ví dụ bắt được / không bắt được.</li>'}</ul>
+      </td></tr>`;
+  }).join("");
+}
+
+function benchCell(kb, pp){ return BENCH ? (BENCH.theo_kich_ban || []).find(r => r.kich_ban === kb && r.pp === pp) : null; }
+function examples(ma){
+  if (!BENCH) return "";
+  const desc = BENCH.mo_ta_kich_ban || {};
+  const out = [];
+  const good = KB_BUONG.map(k => [k, benchCell(k, ma)]).filter(([, c]) => c && c.f1 >= 0.9).map(([k]) => k);
+  if (good.length) out.push(`<li>✓ Bắt được buồng ở ${good.join(", ")} (F1 ≥ 0,9).</li>`);
+  const weak = KB_BUONG.map(k => [k, benchCell(k, ma)]).filter(([, c]) => c && c.f1 < 0.6);
+  for (const [k, c] of weak) out.push(`<li>✗ ${escapeHtml(desc[k] || k)} (${k}): F1 ${f2(c.f1)}.</li>`);
+  for (const k of KB_BAY){
+    const c = benchCell(k, ma);
+    if (c && c.fp_tb > 0) out.push(`<li>✗ Không phân biệt được ${escapeHtml((desc[k] || k).replace(/^Bẫy\s*/, ""))} (${k}): báo nhầm trung bình ${fmtNum(Math.round(c.fp_tb * 10) / 10)} người.</li>`);
+  }
+  const s4 = benchCell("S4", ma);
+  if (s4 && s4.ty_le_ria_bi_goi) out.push(`<li>✗ S4: gọi ${pct(s4.ty_le_ria_bi_goi)} người rìa là thành viên buồng.</li>`);
+  if (!out.length && BENCH.tong.find(t => t.pp === ma && !t.ap_dung)) out.push(`<li class="muted">Không chạy được trên dữ liệu có đáp án.</li>`);
+  return out.slice(0, 5).join("");
+}
+
+function renderMC(kq){
+  MC = kq;
+  if (!kq || !kq.bang) return;
+  document.getElementById("t2-empty").style.display = "none";
+  document.getElementById("t2-body").style.display = "block";
+  const m = kq.meta || {};
+  document.getElementById("t2-meta").textContent = `Lần chạy ${m.thoi_diem || ""} · ${fmtNum(m.so_dinh)} người dùng · ${fmtNum(m.so_canh)} cạnh · ` +
+    (kq.che_do_nguong === "hieu_chinh" ? "Hiệu chỉnh công bằng" : "Ngưỡng theo bài báo") + (kq.ghi_chu_nguong ? ` (${kq.ghi_chu_nguong})` : "");
+  const rows = MA.map(ma => kq.bang.find(r => r.ma === ma)).filter(Boolean);
+  document.getElementById("tbl-sum").innerHTML = rows.map(r => {
+    if (!r.ap_dung) return `<tr><td><b>${r.ma}</b> <span class="small-text muted">${escapeHtml(r.ten)}</span></td><td colspan="12" class="muted">Không áp dụng: ${escapeHtml(r.ly_do || "")}</td></tr>`;
+    return `<tr class="${r.ma === "M2" ? "is-web" : ""}"><td><b>${r.ma}</b> <span class="small-text muted">${escapeHtml(r.ten)}</span>${r.ma === "M2" ? ' <span class="tag echo">EchoScope</span>' : ""}</td>
+      <td>${fmtNum(r.so_cong_dong)}</td><td><b>${fmtNum(r.so_buong)}</b></td>
+      <td>${fmtNum(r.so_nguoi_trong_buong)}<div class="small-text muted">${pct(r.ty_le_nguoi)} người dùng${r.ma === "M2" ? " · Lõi" : ""}</div></td>
+      <td class="mono">${r.ma === "M2" ? "—" : f2(r.jaccard_loi_m2)}</td>
+      <td>${r.ma === "M2" ? "—" : `+${fmtNum(r.so_nguoi_them)} / −${fmtNum(r.so_nguoi_thieu)}`}</td>
+      <td class="mono col-tech">${nz(r.modularity)}</td><td class="mono col-tech">${f2(r.purity_tb)}</td><td class="mono col-tech">${f2(r.conductance_tb)}</td>
+      <td class="mono col-tech">${f2(r.betti_1_tb)}</td><td class="mono col-tech">${f2(r.rwc_tb)}</td>
+      <td class="col-tech">${r.ma === "M2" ? "—" : fmtNum(r.so_buong_trung_m2)}</td><td class="mono col-tech">${String(r.thoi_gian_giay).replace(".", UI_DEC)}s</td></tr>`;
+  }).join("");
+  const dn = kq.do_nghieng || {};
+  document.getElementById("lean-note").innerHTML = dn.che_do
+    ? `Độ nghiêng nội dung tính theo <b>${dn.che_do === "label" ? "nhãn tin (giả = +1, thật = −1)" : `phe (${escapeHtml(dn.phe[0])} = +1, ${escapeHtml(dn.phe[1])} = −1)`}</b> cho ${fmtNum(dn.so_nguoi_co_x)} người. Độ thuần của M2 không tính (M2 dùng điều kiện đồng nhất nội dung theo ngưỡng phân vị); β₁ chỉ tính cho buồng ≤ 400 người.`
+    : "Bộ dữ liệu không có nhãn tin/phe nên chỉ M2 chạy được.";
+  renderChambers(kq); renderJaccard(kq); renderDist(kq); renderCross(kq);
+  PICK = new Map();
+  Object.values(kq.buong || {}).forEach(l => l.forEach(c => c.thanh_vien.forEach(t => { if (!PICK.has(t.ma)) PICK.set(t.ma, t.nhan); })));
+  PICK = new Map([...PICK.entries()].sort((a, b) => a[0].localeCompare(b[0], "vi", { numeric: true })));
+  renderMethods();
+}
+
+function lblChip(n){ return n ? `<span class="lbl-mini" style="border-color:${NHAN_MAU[n] || "var(--border)"};">${escapeHtml(NHAN_TEN[n] || n)}</span>` : `<span class="lbl-mini muted">—</span>`; }
+function renderChambers(kq){
+  const box = document.getElementById("chamber-lists");
+  box.innerHTML = MA.filter(ma => kq.buong && kq.buong[ma]).map(ma => {
+    const list = kq.buong[ma];
+    const body = list.length ? `<div class="table-scroll"><table class="bl-table"><thead><tr><th>Buồng</th><th>Thành viên</th><th>Độ thuần</th><th>Độ dẫn</th><th>β₁</th><th>RWC</th><th>Chủ đề chính</th><th>Theo web</th></tr></thead><tbody>
+      ${list.map((c, i) => `<tr class="ch-row" onclick="toggleMembers('${ma}', ${i})"><td class="mono">${escapeHtml(c.id)}</td><td>${fmtNum(c.so_thanh_vien)}</td>
+        <td class="mono">${f2(c.purity)}</td><td class="mono">${f2(c.conductance)}</td><td>${nz(c.betti_1)}</td><td class="mono">${f2(c.rwc)}</td>
+        <td>${escapeHtml(c.chu_de || "—")}</td>
+        <td>${c.web_cong_dong !== null ? `#${escapeHtml(c.web_cong_dong)}: ` : ""}${escapeHtml(TT_WEB[c.theo_web] || c.theo_web || "—")}${c.theo_web !== "buong" && c.web_truot.length ? ` <span class="small-text muted">– trượt ${escapeHtml(c.web_truot.map(k => DK_SHORT[k] || k).join(", "))}</span>` : ""}</td></tr>
+        <tr class="ch-members" id="mem-${ma}-${i}" style="display:none;"><td colspan="8"></td></tr>`).join("")}
+      </tbody></table></div>` : `<div class="muted small-text" style="padding:4px 0 8px;">Không gọi cộng đồng nào là buồng.</div>`;
+    return `<details class="ch-block" ${ma === "M2" ? "open" : ""}><summary><b style="color:${SERIES[ma]};">■</b> <b>${ma}</b> · ${fmtNum(list.length)} buồng</summary><div class="inner">${body}</div></details>`;
+  }).join("");
+}
+const DK_SHORT = { dieu_kien_1_density: "mật độ", dieu_kien_2_external_thap: "khép kín", dieu_kien_3_scc: "SCC", dieu_kien_4_betti1: "β₁", dieu_kien_5: "đồng nhất nội dung" };
+function toggleMembers(ma, i){
+  const tr = document.getElementById(`mem-${ma}-${i}`);
+  if (tr.style.display !== "none"){ tr.style.display = "none"; return; }
+  const c = MC.buong[ma][i];
+  const pps = MA.filter(p => MC.bang.find(r => r.ma === p && r.ap_dung));
+  tr.firstElementChild.innerHTML = `<div class="table-scroll" style="max-height:320px;overflow:auto;"><table class="bl-table"><thead><tr><th>Người dùng</th>${pps.map(p => `<th>${p}</th>`).join("")}</tr></thead><tbody>
+    ${c.thanh_vien.map(t => `<tr><td class="mono"><a href="javascript:void(0)" onclick="lookupCode('${escapeHtml(t.ma)}')">${escapeHtml(t.ma)}</a></td>${pps.map(p => `<td>${lblChip(t.nhan[p])}</td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>${c.so_thanh_vien > c.thanh_vien.length ? `<div class="small-text muted">Hiện ${c.thanh_vien.length}/${c.so_thanh_vien} người.</div>` : ""}`;
+  tr.style.display = "";
+}
+
+function seqColor(v){
+  if (v === null || v === undefined) return "transparent";
+  const light = document.documentElement.dataset.theme === "light";
+  const a = light ? [0xee, 0xf4, 0xfd] : [0x1c, 0x2a, 0x40], b = light ? [0x2a, 0x78, 0xd6] : [0x55, 0x98, 0xe7];
+  return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * v)).join(",")})`;
+}
+function renderJaccard(kq){
+  const { pp, jaccard } = kq.ma_tran || { pp: [], jaccard: [] };
+  document.getElementById("jac-matrix").innerHTML = pp.length < 2 ? '<div class="muted">Cần ≥ 2 phương pháp áp dụng được.</div>' :
+    `<div class="table-scroll"><table class="jac"><thead><tr><th></th>${pp.map(p => `<th>${p}</th>`).join("")}</tr></thead><tbody>
+    ${pp.map((a, i) => `<tr><th>${a}</th>${pp.map((b, j) => { const v = jaccard[i][j];
+      return `<td style="background:${seqColor(v)};color:${v !== null && v > 0.55 ? "#fff" : "var(--text)"};" title="${a} ↔ ${b}: ${f2(v)}">${v === null ? "—" : f2(v)}</td>`; }).join("")}</tr>`).join("")}
+    </tbody></table></div><div class="small-text muted" style="margin-top:6px;">0 = không trùng ai · 1 = trùng hoàn toàn.</div>`;
+}
+function renderDist(kq){
+  const rows = MA.map(ma => kq.bang.find(r => r.ma === ma)).filter(r => r && r.ap_dung);
+  const seen = new Set();
+  const html = rows.map(r => {
+    const d = r.phan_bo_nhan || {}; const tot = Object.values(d).reduce((a, b) => a + b, 0) || 1;
+    const order = Object.keys(NHAN_TEN).filter(k => d[k]);
+    order.forEach(k => seen.add(k));
+    return `<div class="stack-row"><b>${r.ma}</b><div class="stack">${order.map(k => `<span style="width:${d[k] / tot * 100}%;background:${NHAN_MAU[k]};" title="${NHAN_TEN[k]}: ${fmtNum(d[k])} (${pct(d[k] / tot)})"></span>`).join("")}</div></div>`;
+  }).join("");
+  document.getElementById("label-dist").innerHTML = html + `<div class="stack-legend">${[...seen].map(k => `<span><i style="background:${NHAN_MAU[k]};"></i>${NHAN_TEN[k]}</span>`).join("")}</div>`;
+}
+function renderCross(kq){
+  const rows = kq.ca_nhan_cheo || [];
+  if (!rows.length){ document.getElementById("cross-table").innerHTML = '<div class="muted">Không có dữ liệu.</div>'; return; }
+  const pps = MA.filter(p => p !== "M2" && kq.bang.find(r => r.ma === p && r.ap_dung));
+  document.getElementById("cross-table").innerHTML = `<div class="table-scroll"><table class="bl-table"><thead><tr><th>M2 gọi là</th><th>Số người</th>${pps.map(p => `<th>${p}</th>`).join("")}</tr></thead><tbody>
+    ${rows.map((r, i) => `<tr class="rule" onclick="toggleRule('cx-${i}')"><td>${lblChip(r.nhan_m2)}</td><td>${fmtNum(r.so_nguoi)}</td>
+      ${pps.map(p => `<td class="small-text">${Object.entries(r.theo_pp[p] || {}).map(([k, v]) => `${escapeHtml(NHAN_TEN[k] || k)} ${fmtNum(v)}`).join(" · ") || "—"}</td>`).join("")}</tr>
+      <tr class="rule-detail" id="rd-cx-${i}" style="display:none;"><td colspan="${2 + pps.length}">${r.vi_du.length ? r.vi_du.map(v =>
+        `<span class="cd-chip"><a href="javascript:void(0)" onclick="lookupCode('${escapeHtml(v.ma)}')">${escapeHtml(v.ma)}</a> · ${pps.map(p => `${p}: ${escapeHtml(NHAN_TEN[v[p]] || v[p] || "—")}`).join(" · ")}</span>`).join("") : '<span class="muted">Không có ai.</span>'}</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+let PICK = new Map(), pickIdx = -1, RECENT = [];
+const pickList = () => document.getElementById("user-pick-list");
+function openPicker(){
+  const inp = document.getElementById("user-q");
+  const q = inp.value.trim().toUpperCase();
+  const all = [...PICK.keys()];
+  const items = (!q || inp.dataset.chon === q) ? all : all.filter(c => c.toUpperCase().includes(q));
+  pickIdx = -1;
+  const box = pickList();
+  if (!PICK.size){ box.innerHTML = `<div class="mc-pick-empty">Chạy so sánh để có danh sách thành viên buồng.</div>`; box.style.display = "block"; return; }
+  box.innerHTML = items.slice(0, 400).map(c => {
+    const m2 = (PICK.get(c) || {}).M2;
+    return `<div class="mc-pick-item${c === inp.dataset.chon ? " cur" : ""}" role="option" data-c="${escapeHtml(c)}" onmousedown="event.preventDefault();choosePick('${escapeHtml(c)}')">
+      <span class="mono">${escapeHtml(c)}</span>${m2 ? `<span class="muted small-text">M2: ${escapeHtml(NHAN_TEN[m2] || m2)}</span>` : ""}</div>`;
+  }).join("") + (items.length > 400 ? `<div class="mc-pick-empty">… còn ${fmtNum(items.length - 400)} người, gõ để lọc</div>` : "")
+    + (!items.length ? `<div class="mc-pick-empty">Không có trong danh sách — bấm “Tra” để tìm mã này.</div>` : "");
+  box.style.display = "block";
+}
+function closePicker(){ pickList().style.display = "none"; }
+function choosePick(c){
+  const inp = document.getElementById("user-q");
+  inp.value = c; closePicker(); inp.blur();
+  lookupUser(document.getElementById("btn-user-lookup"));
+}
+function pickerKey(e){
+  const items = [...pickList().querySelectorAll(".mc-pick-item")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp"){
+    if (pickList().style.display !== "block") openPicker();
+    e.preventDefault();
+    pickIdx = Math.max(0, Math.min(items.length - 1, pickIdx + (e.key === "ArrowDown" ? 1 : -1)));
+    items.forEach((el, i) => el.classList.toggle("act", i === pickIdx));
+    if (items[pickIdx]) items[pickIdx].scrollIntoView({ block: "nearest" });
+  } else if (e.key === "Enter"){
+    e.preventDefault();
+    if (items[pickIdx]) choosePick(items[pickIdx].dataset.c);
+    else { closePicker(); lookupUser(document.getElementById("btn-user-lookup")); }
+  } else if (e.key === "Escape") closePicker();
+}
+document.addEventListener("mousedown", e => { if (!e.target.closest("#user-picker")) closePicker(); });
+function renderRecent(){
+  document.getElementById("user-recent").innerHTML = RECENT.length ? `<span class="muted small-text">Đã xem:</span> ` +
+    RECENT.map(c => `<button type="button" class="mc-recent-chip" onclick="lookupCode('${escapeHtml(c)}')">${escapeHtml(c)}</button>`).join("") : "";
+}
+function lookupCode(c){ document.getElementById("user-q").value = c; closePicker(); lookupUser(document.getElementById("btn-user-lookup")); }
+async function lookupUser(btn){
+  const inp = document.getElementById("user-q");
+  const q = inp.value.trim();
+  if (!q) { inp.focus(); return; }
+  const out = document.getElementById("user-out");
+  try{
+    const r = await apiGet("/api/method_compare_user?node=" + encodeURIComponent(q));
+    inp.value = r.hien_thi; inp.dataset.chon = String(r.hien_thi).toUpperCase();
+    RECENT = [r.hien_thi, ...RECENT.filter(c => c !== r.hien_thi)].slice(0, 6);
+    renderRecent();
+    out.innerHTML = `<div class="small-text muted" style="margin-bottom:6px;"><b>${escapeHtml(r.hien_thi)}</b> · độ nghiêng xᵢ = ${f2(r.x)}</div>
+      <div class="table-scroll"><table class="bl-table"><thead><tr><th>Phương pháp</th><th>Nhãn</th><th>Cộng đồng</th><th>Lý do</th></tr></thead><tbody>
+      ${r.phuong_phap.map(p => `<tr class="${p.ma === "M2" ? "is-web" : ""}"><td><b>${p.ma}</b></td><td>${p.nhan ? lblChip(p.nhan) : "—"}</td><td class="mono">${escapeHtml(p.cong_dong || "—")}</td><td class="small-text">${escapeHtml(p.ly_do || "")}</td></tr>`).join("")}
+      </tbody></table></div>`;
+    out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }catch(e){ showNotice(btn, e.message, "err"); }
+}
+
+function renderBench(kq){
+  BENCH = kq;
+  if (!kq || !kq.tong) return;
+  document.getElementById("t3-empty").style.display = "none";
+  document.getElementById("t3-body").style.display = "block";
+  const ok = kq.tong.filter(t => t.ap_dung);
+  const best = (k, hi) => { const v = ok.map(t => t[k]).filter(x => x !== null && x !== undefined); return v.length ? (hi ? Math.max(...v) : Math.min(...v)) : null; };
+  const bF1 = best("f1_tb", true), bF1b = best("f1_buong_tb", true), bFp = best("fp_bay_tb", false), bRia = best("ty_le_ria_s4", false), bT = best("thoi_gian_tb", false);
+  const cls = (v, b) => v !== null && v !== undefined && b !== null && Math.abs(v - b) < 1e-9 ? "best" : "";
+  document.getElementById("tbl-bench").innerHTML = MA.map(ma => kq.tong.find(t => t.pp === ma)).filter(Boolean).map(t => {
+    if (!t.ap_dung) return `<tr><td><b>${t.pp}</b> <span class="small-text muted">${escapeHtml(t.ten)}</span></td><td colspan="6" class="muted">Không áp dụng: ${escapeHtml(t.ly_do || "")}</td></tr>`;
+    const l = xepPP(kq, t), g = k => `<div>${loaiTag(l[k])}</div>`;
+    return `<tr class="${t.pp === "M2" ? "is-web" : ""}"><td><b style="color:${SERIES[t.pp]};">■</b> <b>${t.pp}</b> <span class="small-text muted">${escapeHtml(t.ten)}</span></td>
+      <td class="mono ${cls(t.f1_tb, bF1)}">${f3(t.f1_tb)} <span class="small-text muted">[${f2(t.f1_ci[0])}; ${f2(t.f1_ci[1])}]</span>${g("f1")}</td>
+      <td class="mono ${cls(t.f1_buong_tb, bF1b)}">${f3(t.f1_buong_tb)}${g("f1_buong")}</td><td class="mono ${cls(t.fp_bay_tb, bFp)}">${f2(t.fp_bay_tb)}${g("fpr")}</td>
+      <td class="mono ${cls(t.ty_le_ria_s4, bRia)}">${pct(t.ty_le_ria_s4)}${g("ria")}</td><td class="mono ${cls(t.thoi_gian_tb, bT)}">${f2(t.thoi_gian_tb)}s${g("giay")}</td><td>${loaiTag(l.chung)}</td></tr>`;
+  }).join("");
+  const cm = groupComments(kq.nhan_xet || []);
+  document.getElementById("bench-comments").innerHTML = cm.map(s => `<li>${escapeHtml(s)}</li>`).join("") || '<li class="muted">Không có nhận xét.</li>';
+  document.getElementById("bench-comments-n").textContent = cm.length ? `(${cm.length})` : "";
+  renderDanhGia(kq);
+  const ng = kq.nguong_chon || {};
+  const lib = kq.thu_vien || {};
+  document.getElementById("bench-meta").innerHTML = `Chế độ <b>${kq.che_do === "day_du" ? "đầy đủ" : "nhanh"}</b> · ${kq.seeds.length} hạt giống/kịch bản (${kq.seeds.join(", ")}) ·
+    ${kq.che_do_nguong === "hieu_chinh" ? `<b>Hiệu chỉnh công bằng</b> trên hạt giống ${kq.seeds_hieu_chinh.join(", ")} (F1 cao nhất trên S1/S4/S7/S8, FPR ≤ 0,05 trên S2/S3)` : "<b>Ngưỡng theo bài báo</b>"} ·
+    chạy ${escapeHtml(kq.thoi_diem)} (${soTP(kq.thoi_gian_giay)}s) · tham số <span class="mono">${escapeHtml(kq.params_hash)}</span><br>
+    Ngưỡng dùng: ${Object.entries(ng).map(([k, v]) => `<b>${k}</b> ${Object.entries(v).map(([a, b]) => `${THAM_SO_TEN[a] || a} = ${soTP(b)}`).join(", ")}${kq.rang_buoc_fpr_dat && kq.rang_buoc_fpr_dat[k] === false ? " (không bộ nào đạt FPR ≤ 0,05)" : ""}`).join(" · ")}<br>
+    Thư viện tuỳ chọn: cdlib ${lib.cdlib ? "✓" : "✗"} · pymetis ${lib.pymetis ? "✓" : "✗"} · infomap ${lib.infomap ? "✓" : "✗"}`;
+  renderVizTable(kq);
+  drawChart(kq);
+  renderMethods();
+}
+
+function groupComments(list){
+  const re = /\b(CON|MPR|CIN|RWC|INF)\b/;
+  const groups = new Map(), out = [];
+  for (const s of list){
+    const m = s.match(re);
+    const others = m ? (s.replace(re, "").match(/\b(CON|MPR|CIN|RWC|INF)\b/g) || []) : [];
+    if (!m || others.length){ out.push([s]); continue; }
+    const key = s.replace(re, "\u0000");
+    if (!groups.has(key)){ groups.set(key, []); out.push(groups.get(key)); groups.get(key).key = key; }
+    groups.get(key).push(m[1]);
+  }
+  return out.map(g => g.key ? g.key.replace("\u0000", [...new Set(g)].sort().join(", ")) : g[0]);
+}
+
+const MUC = { f1: [0.9, 0.7, true], f1_buong: [0.9, 0.7, true], fpr: [0.05, 0.15, false], ria: [0.1, 0.5, false], giay: [1, 10, false] };
+const LOAI = { tot: ["Tốt", "safe"], tb: ["Trung bình", "mid"], kem: ["Kém", "xau"] };
+function xepLoai(k, v){
+  if (v === null || v === undefined) return null;
+  const [a, b, cao] = MUC[k];
+  return (cao ? v >= a : v <= a) ? "tot" : (cao ? v >= b : v <= b) ? "tb" : "kem";
+}
+const loaiTag = l => l ? `<span class="tag ${LOAI[l][1]}">${LOAI[l][0]}</span>` : "";
+function fprBay(kq, ma){
+  const v = (kq.chi_tiet || []).filter(r => r.pp === ma && r.ap_dung && KB_BAY.includes(r.kich_ban) && typeof r.fpr === "number").map(r => r.fpr);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+function xepPP(kq, t){
+  const l = { f1: xepLoai("f1", t.f1_tb), f1_buong: xepLoai("f1_buong", t.f1_buong_tb), fpr: xepLoai("fpr", fprBay(kq, t.pp)), ria: xepLoai("ria", t.ty_le_ria_s4), giay: xepLoai("giay", t.thoi_gian_tb) };
+  const chinh = [l.f1, l.f1_buong, l.fpr, l.ria].filter(Boolean);
+  l.chung = l.f1 === "kem" ? "kem" : chinh.every(x => x === "tot") ? "tot" : "tb";
+  return l;
+}
+const so1 = v => fmtNum(Math.round(v * 10) / 10);
+const tenPP = ma => ma === "M2" ? "EchoScope" : `${ma}`;
+
+function renderDanhGia(kq){
+  document.getElementById("bench-danh-gia").innerHTML = MA.map(ma => kq.tong.find(t => t.pp === ma)).filter(Boolean).map(t => {
+    const tt = STATIC_INFO.phuong_phap[t.pp] || {}, dau = `<b style="color:${SERIES[t.pp]};">■</b> <b>${tenPP(t.pp)}</b>${t.pp === "M2" ? "" : ` <span class="small-text muted no-i18n">${escapeHtml(t.ten)}</span>`}`;
+    if (!t.ap_dung) return `<div class="dg"><div class="dg-dau">${dau}<span class="tag">Chưa đo được</span></div><div class="small-text muted">${escapeHtml(t.ly_do || "")}</div></div>`;
+    const l = xepPP(kq, t), manh = [], yeu = [], them = (k, a, b) => { if (l[k] === "tot") manh.push(a); else if (l[k]) yeu.push(b); };
+    them("f1", `Tìm đúng người trong buồng (F1 ${f2(t.f1_tb)}).`, t.f1_tb < 0.05 ? "Gần như không tìm ra buồng nào trong bộ thử này." : `Tìm người trong buồng chưa thật đúng (F1 ${f2(t.f1_tb)}).`);
+    if (t.f1_tb >= 0.05) them("f1_buong", "Khoanh đúng ranh giới từng buồng.", `Khoanh ranh giới buồng chưa đúng (F1 buồng ${f2(t.f1_buong_tb)}).`);
+    them("fpr", `Ít báo nhầm (${so1(t.fp_bay_tb)} người mỗi lần khi không có buồng).`, `Hay báo nhầm (${so1(t.fp_bay_tb)} người mỗi lần khi không có buồng).`);
+    if (t.f1_tb >= 0.05) them("ria", "Không gộp người đứng rìa vào buồng.", `Gộp ${pct(t.ty_le_ria_s4)} người đứng rìa vào buồng.`);
+    (tt.can_nhan ? yeu : manh).push(tt.can_nhan ? "Bắt buộc dữ liệu có nhãn thật/giả hoặc phe." : "Không cần nhãn thật/giả vẫn chạy được.");
+    if (t.phong_theo) yeu.push(`Bản chạy ở đây là phỏng theo, có thể khác bản gốc: ${t.phong_theo}.`);
+    const ds = (kh, a) => a.map(x => `<li><span aria-hidden="true">${kh}</span> <span>${escapeHtml(x)}</span></li>`).join("");
+    return `<div class="dg${t.pp === "M2" ? " is-web" : ""}"><div class="dg-dau">${dau}${loaiTag(l.chung)}</div>
+      <ul class="dg-manh">${ds("✓", manh)}</ul><ul class="dg-yeu">${ds("✗", yeu)}</ul>
+      <div class="small-text"><b>Nên dùng khi:</b> <span>${escapeHtml(tt.hop_khi || "")}</span></div></div>`;
+  }).join("");
+}
+
+function benchMethods(kq){ return MA.filter(ma => (kq.theo_kich_ban || []).some(r => r.pp === ma)); }
+function drawChart(kq){
+  const svg = document.getElementById("viz");
+  const wrap = document.getElementById("viz-wrap");
+  if (!svg || wrap.offsetParent === null) return;
+  const pps = benchMethods(kq);
+  document.getElementById("viz-legend").innerHTML = pps.map(p => `<span><i style="background:${SERIES[p]};"></i>${p}</span>`).join("");
+  const W = wrap.clientWidth || 800, H = 320, L = 40, R = 10, T = 12, B = 46;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const iw = W - L - R, ih = H - T - B, gw = iw / KB.length;
+  const bw = Math.max(3, Math.min(18, (gw - 14) / Math.max(1, pps.length) - 2));
+  const y = v => T + ih - v * ih;
+  let s = "";
+  for (const t of [0, 0.25, 0.5, 0.75, 1]){
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 0 ? vizInk("axis") : vizInk("grid")}" stroke-width="1"/>`;
+    s += `<text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="${vizInk("ink-m")}">${t.toFixed(2).replace(".", UI_DEC)}</text>`;
+  }
+  KB.forEach((k, gi) => {
+    const gx = L + gi * gw, used = pps.length * (bw + 2) - 2, x0 = gx + (gw - used) / 2;
+    pps.forEach((p, i) => {
+      const c = benchCell(k, p); if (!c) return;
+      const v = Math.max(0, Math.min(1, c.f1)), x = x0 + i * (bw + 2), h = Math.max(0, ih * v);
+      const r = Math.min(4, bw / 2, h);
+      const path = h > 0 ? `M${x},${y(0)} V${y(v) + r} Q${x},${y(v)} ${x + r},${y(v)} H${x + bw - r} Q${x + bw},${y(v)} ${x + bw},${y(v) + r} V${y(0)} Z` : "";
+      s += `<path d="${path}" fill="${SERIES[p]}"/>`;
+      s += `<rect class="hit" x="${x - 1}" y="${T}" width="${bw + 2}" height="${ih}" fill="transparent" data-k="${k}" data-p="${p}"/>`;
+    });
+    const bay = KB_BAY.includes(k);
+    s += `<text x="${gx + gw / 2}" y="${H - B + 16}" text-anchor="middle" font-size="12" fill="${vizInk("ink-2")}" font-weight="600">${k}</text>`;
+    s += `<text x="${gx + gw / 2}" y="${H - B + 31}" text-anchor="middle" font-size="10.5" fill="${vizInk("ink-m")}">${bay ? "bẫy" : "có buồng"}</text>`;
+  });
+  s += `<text x="${L}" y="${T - 2}" font-size="10.5" fill="${vizInk("ink-m")}">F1 mức nút</text>`;
+  svg.innerHTML = s;
+  const tip = document.getElementById("viz-tip");
+  svg.querySelectorAll(".hit").forEach(el => {
+    el.addEventListener("mousemove", ev => {
+      const c = benchCell(el.dataset.k, el.dataset.p);
+      tip.innerHTML = `<b>${el.dataset.p}</b> · ${el.dataset.k}<br>F1 ${f3(c.f1)} · P ${f2(c.precision)} · R ${f2(c.recall)}<br>FP TB ${f2(c.fp_tb)} người`;
+      const rc = wrap.getBoundingClientRect();
+      tip.style.display = "block";
+      tip.style.left = Math.min(ev.clientX - rc.left + 12, rc.width - 170) + "px";
+      tip.style.top = (ev.clientY - rc.top + 12) + "px";
+    });
+    el.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+  });
+}
+function renderVizTable(kq){
+  const pps = benchMethods(kq), desc = kq.mo_ta_kich_ban || {};
+  document.getElementById("viz-table").innerHTML = `<div class="table-scroll"><table class="bl-table"><thead><tr><th>Kịch bản</th>${pps.map(p => `<th>${p}</th>`).join("")}</tr></thead><tbody>
+    ${KB.map(k => `<tr><td><b>${k}</b><div class="small-text muted">${escapeHtml(desc[k] || "")}</div></td>${pps.map(p => { const c = benchCell(k, p);
+      return `<td class="mono">${c ? `${f3(c.f1)}<div class="small-text muted">báo nhầm ${f2(c.fp_tb)}</div>` : "—"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function toggleVizTable(btn){
+  const t = document.getElementById("viz-table"), show = t.style.display === "none";
+  t.style.display = show ? "" : "none"; btn.textContent = show ? "Ẩn bảng" : "Xem dạng bảng";
+}
+window.addEventListener("resize", () => { if (BENCH) drawChart(BENCH); });
+
+const MC_TITLES = { running: "Đang so sánh phương pháp…", done: "Hoàn tất so sánh", error: "So sánh gặp lỗi", cancelled: "Đã hủy" };
+const BENCH_TITLES = { running: "Đang đo độ chính xác…", done: "Hoàn tất đo", error: "Đo gặp lỗi", cancelled: "Đã hủy đo" };
+const opt = id => document.getElementById(id).value;
+
+async function trackMC(jobId, btn){
+  btn = btn || document.getElementById("btn-mc"); btn.disabled = true;
+  try{
+    const job = await followJob(jobId, document.getElementById("mc-progress"), { titles: MC_TITLES });
+    if (job.trang_thai === "done"){ renderMC(job.ket_qua.ket_qua); showTab("t2"); }
+    else if (job.trang_thai === "error") showNotice(btn, job.loi || "So sánh gặp lỗi.", "err");
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+async function runMethodCompare(btn){
+  btn.disabled = true;
+  try{
+    const r = await apiPost("/api/method_compare_start", { che_do_nguong: opt("opt-nguong") });
+    await trackMC(r.job_id, btn);
+  }catch(e){ showNotice(btn, e.message, "err"); btn.disabled = false; }
+}
+async function trackBench(jobId, btn){
+  btn = btn || document.getElementById("btn-bench"); btn.disabled = true;
+  try{
+    const job = await followJob(jobId, document.getElementById("bench-progress"), { titles: BENCH_TITLES, cancel: true });
+    if (job.trang_thai === "done"){ renderBench(job.ket_qua.ket_qua); showTab("t3"); }
+    else if (job.trang_thai === "error") showNotice(btn, job.loi || "Đo gặp lỗi.", "err");
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+async function runBench(btn, again){
+  btn.disabled = true;
+  try{
+    const r = await apiPost("/api/method_bench_start", { che_do: opt("opt-che-do"), che_do_nguong: opt("opt-nguong"), chay_lai: !!again });
+    if (r.dung_lai){ renderBench(r.ket_qua); showTab("t3"); showNotice(btn, "Dùng lại kết quả đã đo với cùng tham số.", "ok"); btn.disabled = false; return; }
+    await trackBench(r.job_id, btn);
+  }catch(e){ showNotice(btn, e.message, "err"); btn.disabled = false; }
+}
+async function onOptChange(){
+  try{ localStorage.setItem("mc_opts", JSON.stringify({ n: opt("opt-nguong"), c: opt("opt-che-do") })); }catch(e){}
+  document.getElementById("nguong-note").textContent = opt("opt-nguong") === "hieu_chinh"
+    ? "Mỗi phương pháp chọn ngưỡng trên cùng tập hạt giống “chọn” của E1, cùng ràng buộc FPR ≤ 0,05 như M2." : "Mỗi phương pháp dùng ngưỡng đúng như bài báo gốc.";
+  try{
+    const r = await apiGet(`/api/method_bench_last?che_do=${opt("opt-che-do")}&che_do_nguong=${opt("opt-nguong")}`);
+    if (r.ket_qua) renderBench(r.ket_qua);
+  }catch(e){}
+}
+
+const JOB_TITLES = { running: "Đang phân tích…", done: "Hoàn tất phân tích", error: "Phân tích gặp lỗi", cancelled: "Đã hủy" };
+const ORDER = ["louvain", "label_propagation", "girvan_newman"];
+const btName = b => b === "khong_chinh_quy" ? "không chính quy" : "chính quy";
+function renderA(kq){
+  const rows = kq.thuat_toan;
+  document.getElementById("tbl-a").innerHTML = ORDER.filter(k => rows[k]).map(k => {
+    const r = rows[k]; const bo = !r.so_cong_dong;
+    const buong = (r.buong || []).map(b => `#${escapeHtml(String(b.id))} (${fmtNum(b.so_thanh_vien)} người, β₁ ${nz(b.betti_1)})`).join(", ");
+    const ghi = bo ? escapeHtml(r.canh_bao || "Bỏ qua") : ((r.la_web ? '<span class="tag echo">EchoScope đang dùng</span> ' : "") + (buong || '<span class="muted">không có buồng</span>'));
+    return `<tr class="${r.la_web ? "is-web" : ""}"><td><b>${escapeHtml(r.ten)}</b></td>
+      <td>${bo ? "—" : `${fmtNum(r.so_cong_dong)}<div class="small-text muted">${fmtNum(r.so_cong_dong_danh_gia)} đủ lớn · ${fmtNum(r.so_cong_dong_qua_nho)} quá nhỏ</div>`}</td>
+      <td class="mono">${nz(r.modularity)}</td><td class="mono">${nz(r.betti_1_trung_binh)}</td><td class="mono muted">${nz(r.betti_1_bien_the_khac)}</td>
+      <td><b>${nz(r.so_buong)}</b></td><td>${bo ? "—" : fmtNum(r.so_loi)}</td><td>${nz(r.so_dau_hieu)}</td>
+      <td class="mono">${r.thoi_gian_giay === null || r.thoi_gian_giay === undefined ? "—" : String(r.thoi_gian_giay).replace(".", UI_DEC) + "s"}</td><td>${ghi}</td></tr>`;
+  }).join("");
+  const w = rows.louvain || {}, l = rows.label_propagation || {}, g = rows.girvan_newman || {};
+  const parts = [`β₁ tính theo biến thể <b>${btName(kq.meta.bien_the_homology)}</b> (EchoScope đang dùng); cột “biến thể khác” để thấy cạnh hai chiều ảnh hưởng thế nào.`];
+  if (l.so_cong_dong) parts.push(`Lan truyền nhãn chia thành <b>${fmtNum(l.so_cong_dong)}</b> cộng đồng (Louvain: ${fmtNum(w.so_cong_dong)}), tìm được <b>${nz(l.so_buong)}</b> buồng so với <b>${nz(w.so_buong)}</b> của EchoScope.`);
+  if (!g.so_cong_dong) parts.push(`Girvan–Newman không chạy vì đồ thị quá lớn.`);
+  document.getElementById("note-a").innerHTML = parts.join(" ");
+}
+function renderB(kq){
+  document.getElementById("tbl-b").innerHTML = kq.quy_tac.map((r, i) => {
+    const web = r.ma === "M2";
+    const det = (r.cong_dong || []).map(c => {
+      const why = c.la_buong_web ? "EchoScope: buồng ✓" : `EchoScope: không phải buồng – trượt ${c.web_truot.length ? c.web_truot.join(", ") : "—"}${c.trang_thai_web === "dau_hieu" ? " (có dấu hiệu buồng)" : ""}`;
+      return `<span class="cd-chip ${c.la_buong_web ? "web" : ""}">#${escapeHtml(String(c.id))} · ${fmtNum(c.so_thanh_vien)} người · β₁ ${nz(c.betti_1)} · ${escapeHtml(why)}</span>`;
+    }).join("") || '<span class="muted">Không có cộng đồng nào.</span>';
+    return `<tr class="rule ${web ? "is-web" : ""}" onclick="toggleRule(${i})">
+        <td><b>${escapeHtml(r.ma)}</b> <span class="small-text muted">${escapeHtml(r.ten)}</span>${web ? ' <span class="tag echo">EchoScope</span>' : ""}</td>
+        <td>${escapeHtml(r.dieu_kien)}</td><td><b>${r.so_cong_dong}</b></td><td>${fmtNum(r.so_nguoi)}</td>
+        <td>${r.so_trung_web}</td><td>${r.so_them_so_voi_web ? `<span style="color:var(--warn);">+${r.so_them_so_voi_web}</span>` : 0}</td>
+        <td>${r.so_bo_sot_so_voi_web ? `<span style="color:var(--warn);">−${r.so_bo_sot_so_voi_web}</span>` : 0}</td></tr>
+      <tr class="rule-detail" id="rd-${i}" style="display:none;"><td colspan="7">${det}</td></tr>`;
+  }).join("");
+  const by = Object.fromEntries(kq.quy_tac.map(r => [r.ma, r]));
+  const b3 = by["B3"], nob = by["M2−β₁"], m2 = by["M2"];
+  const notes = [];
+  if (b3 && m2) notes.push(b3.so_cong_dong !== m2.so_cong_dong
+      ? `B3 dùng mật độ, khép kín và đồng nhất nội dung nhưng <b>không xét β₁</b>: gọi <b>${b3.so_cong_dong}</b> cộng đồng là buồng, EchoScope gọi <b>${m2.so_cong_dong}</b>.`
+      : `B3 (không xét β₁) và EchoScope cùng gọi ${m2.so_cong_dong} cộng đồng là buồng trên bộ dữ liệu này.`);
+  if (nob && m2) notes.push(nob.so_cong_dong !== m2.so_cong_dong
+      ? `Chỉ riêng việc bỏ điều kiện β₁ (hàng M2−β₁) làm số buồng đổi từ <b>${m2.so_cong_dong}</b> thành <b>${nob.so_cong_dong}</b>.`
+      : `Trên bộ dữ liệu này, bỏ điều kiện β₁ không làm đổi số buồng (${m2.so_cong_dong}).`);
+  notes.push(`<b>Lưu ý:</b> dữ liệu đang nạp không có đáp án đúng; độ chính xác đo trên dữ liệu có đáp án ở thẻ “Hiệu quả”.`);
+  document.getElementById("note-b").innerHTML = notes.join("<br>");
+}
+function toggleRule(i){ const el = document.getElementById("rd-" + i); if (el) el.style.display = el.style.display === "none" ? "" : "none"; }
+function renderResults(kq){
+  if (!kq || !kq.thuat_toan) return;
+  document.getElementById("empty-state").style.display = "none";
+  document.getElementById("results").style.display = "block";
+  const m = kq.meta || {};
+  document.getElementById("meta-line").textContent = `Lần chạy gần nhất ${m.thoi_diem || ""} · ${fmtNum(m.so_dinh)} người dùng · ${fmtNum(m.so_canh)} cạnh · chế độ ${m.che_do_phat_hien} · phân vị ${m.phan_vi}`;
+  renderA(kq); renderB(kq);
+}
+async function trackCompare(jobId, btn){
+  btn = btn || document.getElementById("btn-compare"); btn.disabled = true;
+  try{
+    const job = await followJob(jobId, document.getElementById("compare-progress"), { titles: JOB_TITLES });
+    if (job.trang_thai === "done"){ renderResults(job.ket_qua.ket_qua); }
+    else if (job.trang_thai === "error") showNotice(btn, job.loi || "Phân tích gặp lỗi.", "err");
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+async function runCompare(btn){
+  btn.disabled = true;
+  try{ const r = await apiPost("/api/baselines_compare_start", {}); await trackCompare(r.job_id, btn); }
+  catch(e){ showNotice(btn, e.message, "err"); btn.disabled = false; }
+}
+
+(async function restore(){
+  try{
+    const o = JSON.parse(localStorage.getItem("mc_opts") || "null");
+    if (o){ document.getElementById("opt-nguong").value = o.n; document.getElementById("opt-che-do").value = o.c; }
+  }catch(e){}
+  renderMethods();
+  let tab = "t3";
+  try { tab = localStorage.getItem("mc_tab2") || "t3"; } catch(e) {}
+  showTab(tab);
+  await onOptChange();
+  try{ const r = await apiGet("/api/method_compare_last"); if (r.ket_qua) renderMC(r.ket_qua); }catch(e){}
+  if (!BENCH){ try{ const r = await apiGet("/api/method_bench_last"); if (r.ket_qua) renderBench(r.ket_qua); }catch(e){} }
+  try{ const r = await apiGet("/api/baselines_last"); if (r.ket_qua) renderResults(r.ket_qua); }catch(e){}
+  for (const [kind, fn] of [["method_compare", trackMC], ["method_bench", trackBench], ["baselines", trackCompare]]){
+    const job = await latestJob(kind);
+    if (job && job.trang_thai === "running") fn(job.job_id);
+  }
+})();
+</script>
+{% endblock %}

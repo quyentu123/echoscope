@@ -1,0 +1,294 @@
+{
+ "params": {
+  "n_users": 5000,
+  "n_communities": 30,
+  "n_chambers": 3,
+  "junk_posts": 600
+ },
+ "seed": 42,
+ "sim_s": 3.4,
+ "rows": 149238,
+ "events": 76044,
+ "follow": 73194,
+ "actions": {
+  "cam_xuc": 51745,
+  "binh_luan": 8146,
+  "chia_se": 7124,
+  "tra_loi": 1523,
+  "chia_se_bac_bo": 1435,
+  "thich_binh_luan": 6071
+ },
+ "gt_chambers": 5,
+ "modes": {
+  "M2": {
+   "pipe_s": 40.2,
+   "so_cong_dong": 19,
+   "so_buong_phat_hien": 2,
+   "buong_dap_an_tim_thay": 2,
+   "bao_nham": 0,
+   "tu_hinh_thanh": 2,
+   "tu_hinh_thanh_tim_thay": 0,
+   "nguong": {
+    "alpha": 0.08788,
+    "beta": 0.39162,
+    "gamma_scc": 0.9330999999999999,
+    "gamma": 0.0,
+    "delta": 0.7534599999999999,
+    "tieu_chi_5": "dong_nhat_quan_diem",
+    "delta_stance": 0.826
+   },
+   "chi_tiet": [
+    {
+     "buong": 0,
+     "chu_de": [
+      "Mẹo vặt – 'sai lầm nhiều người mắc'",
+      "Chuyện lạ – UFO – bí ẩn"
+     ],
+     "so_nguoi": 176,
+     "louvain": 7,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.98,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": true
+     },
+     "betti_1": 0,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.9186
+    },
+    {
+     "buong": 1,
+     "chu_de": [
+      "Tâm linh – tử vi",
+      "Của trời cho – đào được vàng, trúng số"
+     ],
+     "so_nguoi": 382,
+     "louvain": 0,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.99,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 15444,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 0.9737
+    },
+    {
+     "buong": 2,
+     "chu_de": [
+      "Gia đình – mẹ chồng nàng dâu",
+      "Mẹo sức khỏe – chữa bệnh dân gian"
+     ],
+     "so_nguoi": 347,
+     "louvain": 11,
+     "thiet_ke": true,
+     "kieu": "phan_bac",
+     "jaccard": 0.99,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 10224,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 0.9412
+    },
+    {
+     "buong": 3,
+     "chu_de": [
+      "Động vật – thú cưng",
+      "Epstein"
+     ],
+     "so_nguoi": 220,
+     "louvain": 13,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.85,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": false
+     },
+     "betti_1": 0,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.1852
+    },
+    {
+     "buong": 5,
+     "chu_de": [
+      "COVID-19 – cách ly, tin đồn dịch",
+      "Thiên tai & mưa lũ"
+     ],
+     "so_nguoi": 127,
+     "louvain": 9,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.92,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": false
+     },
+     "betti_1": 0,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.6555
+    }
+   ]
+  },
+  "M2_bo_P5": {
+   "pipe_s": 40.3,
+   "so_cong_dong": 19,
+   "so_buong_phat_hien": 3,
+   "buong_dap_an_tim_thay": 3,
+   "bao_nham": 0,
+   "tu_hinh_thanh": 2,
+   "tu_hinh_thanh_tim_thay": 0,
+   "nguong": {
+    "alpha": 0.08788,
+    "beta": 0.39162,
+    "gamma_scc": 0.9330999999999999,
+    "gamma": 0.0,
+    "delta": 0.7534599999999999,
+    "tieu_chi_5": "dong_nhat_quan_diem",
+    "delta_stance": 0.826
+   },
+   "chi_tiet": [
+    {
+     "buong": 0,
+     "chu_de": [
+      "Mẹo vặt – 'sai lầm nhiều người mắc'",
+      "Chuyện lạ – UFO – bí ẩn"
+     ],
+     "so_nguoi": 176,
+     "louvain": 7,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.98,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": true
+     },
+     "betti_1": 0,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.9477
+    },
+    {
+     "buong": 1,
+     "chu_de": [
+      "Tâm linh – tử vi",
+      "Của trời cho – đào được vàng, trúng số"
+     ],
+     "so_nguoi": 382,
+     "louvain": 0,
+     "thiet_ke": true,
+     "kieu": "de_tin",
+     "jaccard": 0.99,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 15444,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 0.9868
+    },
+    {
+     "buong": 2,
+     "chu_de": [
+      "Gia đình – mẹ chồng nàng dâu",
+      "Mẹo sức khỏe – chữa bệnh dân gian"
+     ],
+     "so_nguoi": 347,
+     "louvain": 11,
+     "thiet_ke": true,
+     "kieu": "phan_bac",
+     "jaccard": 0.99,
+     "tim_thay": true,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": true,
+      "dieu_kien_3_scc": true,
+      "dieu_kien_4_betti1": true,
+      "dieu_kien_5": true
+     },
+     "betti_1": 10224,
+     "betti_1_xap_xi": true,
+     "ty_le_thanh_vien_dat": 0.9441
+    },
+    {
+     "buong": 3,
+     "chu_de": [
+      "Động vật – thú cưng",
+      "Epstein"
+     ],
+     "so_nguoi": 220,
+     "louvain": 13,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.85,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": false,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": false
+     },
+     "betti_1": 0,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.2275
+    },
+    {
+     "buong": 5,
+     "chu_de": [
+      "COVID-19 – cách ly, tin đồn dịch",
+      "Thiên tai & mưa lũ"
+     ],
+     "so_nguoi": 127,
+     "louvain": 9,
+     "thiet_ke": false,
+     "kieu": "de_phan_cuc",
+     "jaccard": 0.92,
+     "tim_thay": false,
+     "dieu_kien": {
+      "dieu_kien_1_density": true,
+      "dieu_kien_2_external_thap": false,
+      "dieu_kien_3_scc": false,
+      "dieu_kien_4_betti1": false,
+      "dieu_kien_5": false
+     },
+     "betti_1": 0,
+     "betti_1_xap_xi": false,
+     "ty_le_thanh_vien_dat": 0.7563
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,7 @@
+﻿dataset,so_nut,so_canh,co_thoi_gian,co_nhan_phe,so_cong_dong,so_buong,so_dau_hieu,ty_le_nut_loi,ty_le_nut_bong_bong,ty_le_nut_canh_buong,beta1_tong,p_null_cau_hinh,p_null_bao_toan_cd,ARI_median,tuong_quan_phan_cuc,ghi_chu,thoi_gian_giay
+Tổng hợp S1,474,844,False,True,15,3,0,0.154,0.0211,0.0,91,0.0597,1.0,0.4687,,"Không xác định được hướng cạnh (0 sự kiện đủ cỡ, 0 phiếu); giả định nguồn tương tác với nội dung của đích.",0.12
+PolitiSky24,2940,15549,False,True,9,0,0,0.0,0.048,0.0,2995,0.1008,0.1008,0.6389,0.6,"không có buồng; 7% người nằm trên vòng (P5 = 1); Không xác định được hướng cạnh (2 sự kiện đủ cỡ, 2 phiếu); giả định nguồn tương tác với nội dung của đích.",1.65
+Garimella,3000,7970,False,True,54,0,0,0.0,0.0,0.0,315,1.0,1.0,0.6864,0.6033,"không có buồng; 0% người nằm trên vòng (P5 = 1); Không xác định được hướng cạnh (4 sự kiện đủ cỡ, 0 phiếu); giả định nguồn tương tác với nội dung của đích.",1.17
+MC-Fake,2956,4618,False,True,35,0,0,0.0,0.0,0.0,361,0.1008,1.0,0.5756,,không có buồng; 0% người nằm trên vòng (P5 = 1),0.49
+PHEME,3000,6965,True,True,28,0,0,0.0,0.0197,0.0,1216,0.1008,1.0,0.5489,,không có buồng; 3% người nằm trên vòng (P5 = 1),1.97
+Twitter16,3040,2983,False,True,188,0,0,0.0,0.0,0.0,0,1.0,1.0,0.9657,,"β₁ = 0 ở mọi cộng đồng (cấu trúc cây/thác lan truyền) ⇒ không có buồng — đúng định nghĩa, không phải lỗi; Đã đảo hướng cạnh: 57/57 sự kiện cho thấy dữ liệu ghi tác giả → người tương tác.",0.4

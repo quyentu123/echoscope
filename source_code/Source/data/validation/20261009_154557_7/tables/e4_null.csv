@@ -1,0 +1,37 @@
+﻿dataset,mo_hinh,thong_ke,thuc,null_tb,null_dlc,p,p_bh
+Tổng hợp S1,cau_hinh,so_buong,3.0,0.0,0.0,0.004975124378109453,0.05970149253731343
+Tổng hợp S1,cau_hinh,beta1_tong,91.0,49.61,6.4060830466050005,0.004975124378109453,0.05970149253731343
+Tổng hợp S1,cau_hinh,ty_le_loi,0.1540084388185654,0.0,0.0,0.004975124378109453,0.05970149253731343
+Tổng hợp S1,bao_toan_cd,so_buong,3.0,2.775,0.4630064794363034,0.7960199004975125,1.0
+Tổng hợp S1,bao_toan_cd,beta1_tong,91.0,113.195,7.165680358486554,1.0,1.0
+Tổng hợp S1,bao_toan_cd,ty_le_loi,0.1540084388185654,0.1438396624472574,0.02397905552896025,0.6965174129353234,1.0
+PolitiSky24,cau_hinh,so_buong,0.0,0.0,0.0,1.0,1.0
+PolitiSky24,cau_hinh,beta1_tong,2955.0,1077.16,52.103880853541035,0.0196078431372549,0.10084033613445377
+PolitiSky24,cau_hinh,ty_le_loi,0.0,0.0,0.0,1.0,1.0
+PolitiSky24,bao_toan_cd,so_buong,0.0,0.0,0.0,1.0,1.0
+PolitiSky24,bao_toan_cd,beta1_tong,2955.0,2432.7,166.13587812390193,0.0196078431372549,0.10084033613445377
+PolitiSky24,bao_toan_cd,ty_le_loi,0.0,0.0,0.0,1.0,1.0
+Garimella,cau_hinh,so_buong,0.0,0.0,0.0,1.0,1.0
+Garimella,cau_hinh,beta1_tong,296.0,593.8,29.99066521436295,1.0,1.0
+Garimella,cau_hinh,ty_le_loi,0.0,0.0,0.0,1.0,1.0
+Garimella,bao_toan_cd,so_buong,0.0,0.0,0.0,1.0,1.0
+Garimella,bao_toan_cd,beta1_tong,296.0,403.5,20.529247428973132,1.0,1.0
+Garimella,bao_toan_cd,ty_le_loi,0.0,0.0,0.0,1.0,1.0
+MC-Fake,cau_hinh,so_buong,0.0,0.0,0.0,1.0,1.0
+MC-Fake,cau_hinh,beta1_tong,393.0,163.42,10.649112639088761,0.0196078431372549,0.10084033613445377
+MC-Fake,cau_hinh,ty_le_loi,0.0,0.0,0.0,1.0,1.0
+MC-Fake,bao_toan_cd,so_buong,0.0,0.0,0.0,1.0,1.0
+MC-Fake,bao_toan_cd,beta1_tong,393.0,562.88,23.370614027021198,1.0,1.0
+MC-Fake,bao_toan_cd,ty_le_loi,0.0,0.0,0.0,1.0,1.0
+PHEME,cau_hinh,so_buong,0.0,0.0,0.0,1.0,1.0
+PHEME,cau_hinh,beta1_tong,1029.0,300.28,16.675778842380947,0.0196078431372549,0.10084033613445377
+PHEME,cau_hinh,ty_le_loi,0.0,0.0,0.0,1.0,1.0
+PHEME,bao_toan_cd,so_buong,0.0,0.0,0.0,1.0,1.0
+PHEME,bao_toan_cd,beta1_tong,1029.0,1323.14,74.9669287085979,1.0,1.0
+PHEME,bao_toan_cd,ty_le_loi,0.0,0.0,0.0,1.0,1.0
+Twitter16,cau_hinh,so_buong,0.0,0.0,0.0,1.0,1.0
+Twitter16,cau_hinh,beta1_tong,0.0,0.0,0.0,1.0,1.0
+Twitter16,cau_hinh,ty_le_loi,0.0,0.0,0.0,1.0,1.0
+Twitter16,bao_toan_cd,so_buong,0.0,0.0,0.0,1.0,1.0
+Twitter16,bao_toan_cd,beta1_tong,0.0,10.46,2.7655740814521677,1.0,1.0
+Twitter16,bao_toan_cd,ty_le_loi,0.0,0.0,0.0,1.0,1.0

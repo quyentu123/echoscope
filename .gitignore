@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+~$*
+
+source_code/Source/app/uploads/*
+source_code/Source/data/*
+!source_code/Source/data/echo_params.json
+!source_code/Source/data/validation/
+!source_code/Source/data/method_bench/

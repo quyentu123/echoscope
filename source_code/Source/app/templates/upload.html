@@ -1,0 +1,1475 @@
+{% extends "base.html" %}
+{% block title %}Nạp dữ liệu{% endblock %}
+{% block content %}
+<style>
+.in-files{table-layout:fixed;width:100%;min-width:900px;}
+.in-files th,.in-files td{vertical-align:top;padding:10px 12px;}
+.in-files td.nw,.in-files th.nw{white-space:nowrap;}
+.in-files .c-file{width:24%;} .in-files .c-dir{width:15%;} .in-files .c-size{width:96px;}
+.in-files .c-time{width:104px;} .in-files .c-hist{width:auto;} .in-files .c-act{width:150px;}
+.in-files .fname{font-weight:600;color:var(--text);word-break:break-word;line-height:1.35;}
+.in-files .dir{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.in-files .t2{display:block;color:var(--muted);font-size:12px;margin-top:2px;}
+.hist-list{display:flex;flex-direction:column;gap:6px;}
+.hist-item{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;line-height:1.4;}
+.hist-item .tag{white-space:nowrap;justify-self:start;}
+.hist-item .when{color:var(--muted);white-space:nowrap;padding-top:3px;}
+.hist-item .what{padding-top:2px;min-width:0;word-break:break-word;}
+.hist-item .what .tag{margin:0 4px 4px 0;}
+.in-files .btn-row{flex-wrap:wrap !important;}
+.file-search{display:flex;align-items:center;gap:8px;margin:8px 0;padding:0 12px;border:1px solid var(--border,#2a3342);border-radius:10px;background:var(--bg-input,#0d1017);}
+.file-search .fs-ico{width:16px;height:16px;flex:none;opacity:.7;}
+.file-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font:inherit;padding:9px 0;}
+#folder-list .file-row.is-hidden{display:none;}
+.crumbs a:hover{text-decoration:underline;}
+.file-search:focus-within{border-color:var(--hl-border);}
+.next-box{margin-top:14px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--panel-2);display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.next-box .next-title{font-family:var(--font-display);font-weight:600;font-size:14px;width:100%;}
+.next-box .next-go{margin-right:6px;}
+.next-choice{display:grid;grid-template-columns:auto auto auto;column-gap:22px;row-gap:6px;align-items:center;justify-content:start;}
+.next-or{color:var(--text-faint);font-size:13px;text-align:center;}
+.opt-tag{font-weight:500;font-size:11px;color:var(--text-faint);border:1px solid var(--border);border-radius:999px;padding:1px 7px;margin-left:4px;}
+.hd-dau{display:flex;gap:12px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;}
+.hd-dau > div{flex:1;min-width:260px;max-width:75ch;line-height:1.5;}
+.hd-cot{width:100%;min-width:720px;}
+.hd-cot td{vertical-align:top;}
+.hoi-nhan{margin-top:12px;}
+.hoi-nhan .btn-row{margin-top:10px;}
+.cur-name{font-family:var(--font-mono);font-size:12px;font-weight:400;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52ch;}
+@keyframes cur-flash{0%{box-shadow:0 0 0 3px var(--accent);}100%{box-shadow:0 0 0 0 transparent;}}
+#current-card.flash{animation:cur-flash 1.4s ease-out;}
+.btn.btn-reuse{background:rgba(255,122,69,0.14);color:var(--accent);border:1px solid var(--accent);font-weight:600;}
+.btn.btn-reuse:hover{background:rgba(255,122,69,0.24);filter:none;}
+html[data-theme="light"] .btn.btn-reuse{background:var(--accent);color:#FFFFFF;border-color:var(--accent);}
+html[data-theme="light"] .btn.btn-reuse:hover{background:var(--accent);filter:brightness(0.92);}
+</style>
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Nạp dữ liệu</h1>
+  </div>
+</div>
+
+<div class="card sample-box intro-box only-no-data" style="margin-bottom:16px;">
+  <div class="sample-title">EchoScope tìm các nhóm tài khoản chỉ nghe tin của nhau (buồng âm vang) từ dữ liệu chia sẻ bài trên mạng xã hội.</div>
+  <div class="btn-row">
+    <button type="button" class="btn big" onclick="chayDuLieuMau(this)">▶ Thử với dữ liệu mẫu</button>
+    <span class="small-text dim">Dữ liệu tổng hợp, cấy sẵn 2 buồng âm vang. Có kết quả sau vài giây. Đã có tệp riêng thì chọn ở ngay bên dưới.</span>
+  </div>
+  <div class="sample-progress" style="display:none;"></div>
+</div>
+
+<details class="card sec" id="huong-dan-cot" style="margin-bottom:16px;">
+  <summary class="sec-head">Tệp của bạn cần có gì?</summary>
+  <div class="hd-dau">
+    <div>Mỗi dòng là một lần người A chia sẻ, trả lời hoặc trích dẫn bài của người B. Tên cột khác cũng được, bạn chọn lại cột ở bước sau.</div>
+    <a class="btn info" href="{{ url_for('static', filename='mau/tep_mau_echoscope.csv') }}" download="tep_mau_echoscope.csv">⬇ Tải tệp mẫu (CSV)</a>
+  </div>
+  <div class="table-wrap" style="overflow-x:auto;">
+    <table class="hd-cot">
+      <thead><tr><th>Cột</th><th>Nội dung</th><th>Ví dụ</th><th>Nếu tệp không có</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">source</td><td>Người chia sẻ, trả lời hoặc trích dẫn</td><td class="mono">user_102</td><td><span class="tag echo">Phải có</span></td></tr>
+        <tr><td class="mono">target</td><td>Người được tương tác, thường là tác giả bài gốc</td><td class="mono">user_007</td><td><span class="tag echo">Phải có</span></td></tr>
+        <tr><td class="mono">event_id</td><td>Mã của bài hoặc tin đang lan truyền</td><td class="mono">tin_01</td><td>Tự đánh số, mỗi dòng thành một tin riêng</td></tr>
+        <tr><td class="mono">relation</td><td>Loại tương tác</td><td class="mono">share, reply, quote</td><td>Tự điền interact cho mọi dòng</td></tr>
+        <tr><td class="mono">label</td><td>Tin giả hay tin thật</td><td class="mono">fake, real</td><td>Vẫn tìm được buồng, nhưng không biết buồng tin giả hay tin thật</td></tr>
+        <tr><td class="mono">timestamp</td><td>Thời điểm tương tác</td><td class="mono">2026-10-05 08:30</td><td>Không bắt buộc</td></tr>
+        <tr><td class="mono">content</td><td>Nội dung hoặc tiêu đề bài viết</td><td>Uống nước chanh nóng chữa mọi bệnh</td><td>Không bắt buộc, cần khi muốn lọc theo chủ đề</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="small-text dim" style="margin-top:10px;">Tệp chỉ có bài viết và nhãn, không ghi ai tương tác với ai, thì chưa tìm được buồng âm vang. Đọc được tệp {{ extensions|join(", ") }}.</div>
+</details>
+
+<div id="last-active-suggestion"></div>
+
+<div class="picker" id="picker-folder">
+  <div class="picker-head">
+    <span class="picker-title">Chọn dữ liệu</span>
+    <span class="picker-path" id="folder-path">Chưa chọn thư mục</span>
+    <div class="btn-row">
+      {% if la_may_nay %}<button class="btn info" onclick="openFolderModal(this)"> Chọn thư mục…</button>{% endif %}
+      <button class="btn ghost small" onclick="document.getElementById('file-social').click()">⬆ Tải lên từ trình duyệt</button>
+      <input type="file" id="file-social" multiple accept=".csv,.json,.xlsx,.xls,.tsv" style="display:none;" onchange="runWithLoading(this.previousElementSibling, () => uploadFile('social'))">
+      <button class="btn ghost small" id="btn-folder-clear" onclick="clearFolder(this)" style="display:none;">✕ Bỏ chọn</button>
+    </div>
+  </div>
+  <div class="picker-body" id="folder-body" style="display:none;">
+    <div class="crumbs" id="folder-crumbs"></div>
+    <div class="file-search">
+      <svg class="fs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input type="search" id="folder-search" aria-label="Tìm tệp hoặc thư mục" placeholder="Tìm theo tên tệp hoặc thư mục…" autocomplete="off" oninput="filterFolderList()" onkeydown="if(event.key==='Escape'){this.value='';filterFolderList();}">
+      <span class="small-text muted" id="folder-search-count"></span>
+    </div>
+    <div class="file-list" id="folder-list"></div>
+    <div class="selected-file" id="folder-selected" style="display:none;">
+      <svg class="fs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h8.5L19 7v14.5H6z"/><path d="M14 2.5V7h5"/></svg><span class="sf-name" id="folder-selected-name"></span>
+      <div class="btn-row">
+        <button class="btn" id="btn-add-file" onclick="runWithLoading(this, () => addFile('folder'))"> Thêm tệp này</button>
+        <button class="btn ghost small" id="btn-multi-clear" style="display:none;" onclick="clearMulti()">✕ Bỏ chọn</button>
+        {% if la_chu_may %}<button class="btn danger small" id="btn-del-file" onclick="deleteFileOnDisk(this, 'folder')"> Xoá tệp</button>{% endif %}
+      </div>
+      <div class="small-text dim" id="multi-note" style="display:none;width:100%;">Các tệp được nối dòng thành 1 bộ dữ liệu, thêm cột <span class="mono">file_goc</span> ghi tệp nguồn của từng dòng. Tệp gốc trên máy giữ nguyên.</div>
+    </div>
+    <div class="small-text muted" style="margin-top:6px;">Đánh dấu ô bên trái để chọn nhiều tệp và gộp thành một bộ dữ liệu.</div>
+  </div>
+</div>
+
+<div class="card sec" id="current-card" style="margin-top:16px;display:none;">
+  <div class="sec-head">Dữ liệu đang dùng <span class="cur-name" id="cur-file-name"></span>
+    <div class="sec-right"><button class="btn ghost small" onclick="runWithLoading(this, () => resetData('social'))">Xoá dữ liệu hiện tại</button></div>
+  </div>
+  <div id="summary-social"></div>
+</div>
+
+<div id="mapping-social" style="margin-top:16px;"></div>
+
+<details class="card sec" id="ai-analyze-social" style="margin-top:16px;display:none;">
+  <summary class="sec-head">Lọc theo chủ đề <span class="small-text muted" style="font-weight:400;">(tuỳ chọn)</span></summary>
+  <div class="small-text dim" style="margin-bottom:8px;">Máy tìm các chủ đề có trong tệp, bạn chọn chủ đề muốn giữ lại. Bỏ qua bước này nếu muốn dùng nguyên bộ dữ liệu.</div>
+  <div id="ai-text-col-warning" class="notice notice-warn" style="display:none;"><span class="notice-msg" id="ai-text-col-warning-msg"></span><button type="button" class="notice-close" aria-label="Đóng" title="Tắt cảnh báo" onclick="this.parentElement.style.display='none'">×</button></div>
+  <div class="grid grid-3" style="gap:10px;margin-top:10px;">
+    <div class="field"><label class="field-label">Cột nội dung</label><select id="ai-text-col"></select></div>
+    <div class="field"><label class="field-label">Cột người dùng</label><select id="ai-user-col"><option value="">— Không chọn —</option></select></div>
+    <div class="field"><label class="field-label">Cột nhãn gốc</label><select id="ai-label-col"><option value="">— Không chọn —</option></select></div>
+  </div>
+  <div class="field" style="max-width:420px;">
+    <div class="field-row"><label class="field-label">Số dòng máy kiểm tra thật/giả</label><span class="val" id="v-samplesize">40</span></div>
+    <input type="range" min="10" max="200" step="10" value="40" id="i-samplesize" oninput="document.getElementById('v-samplesize').textContent=this.value">
+  </div>
+  <div class="btn-row">
+    <button class="btn" id="btn-run-ai-analysis" onclick="runWithLoading(this, runAiTopicAnalysis)">Tìm chủ đề</button>
+    <span class="muted small-text" id="topic-model-label"></span>
+  </div>
+  <div id="ai-topic-progress" style="display:none;margin-top:12px;"></div>
+  <div id="ai-topic-result" style="margin-top:14px;"></div>
+</details>
+
+<div class="card sec" style="margin-top:16px;">
+  <div class="sec-head">Tệp đã nạp
+    <div class="sec-right"><button class="btn ghost small" onclick="runWithLoading(this, loadInputFiles)">↻ Làm mới</button></div>
+  </div>
+  <div id="don-tep-box"></div>
+  <div id="input-files-box"><div class="muted">Đang tải…</div></div>
+</div>
+
+<div class="modal-back" id="fs-modal" style="display:none;">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fs-modal-title">
+    <div class="modal-head">
+      <b id="fs-modal-title">Chọn thư mục</b>
+      <button type="button" class="notice-close" aria-label="Đóng" onclick="closeFsModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="chip-row" id="fs-roots" style="margin:0 0 10px;"></div>
+      <div class="field-row" style="margin-bottom:10px;">
+        <input type="text" id="fs-path-input" aria-label="Đường dẫn thư mục" placeholder="Dán đường dẫn, vd C:\dataset_echochamber" onkeydown="if(event.key==='Enter') fsGo(this.value)">
+        <button class="btn ghost small" onclick="fsGo(document.getElementById('fs-path-input').value)">Đi tới</button>
+      </div>
+      <div class="crumbs" id="fs-crumbs"></div>
+      <div class="file-list" id="fs-list" style="max-height:46vh;"></div>
+    </div>
+    <div class="modal-foot">
+      <span class="muted small-text" id="fs-modal-sel" style="margin-right:auto;"></span>
+      <button class="btn ghost" onclick="closeFsModal()">Huỷ</button>
+      <button class="btn" id="fs-modal-ok" onclick="fsConfirm(this)">Chọn thư mục này</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const LA_MAY_NAY = {{ 'true' if la_may_nay else 'false' }};
+const LA_CHU_MAY = {{ 'true' if la_chu_may else 'false' }};
+const SUPPORTED_EXT = {{ extensions|tojson }};
+let pickerState = { folder: null, selected_file: null, single_file: null, recent: [] };
+let singleFile = null;
+let fsMode = "folder", fsCurrent = null, fsSelectedFile = null, fsRoots = [];
+
+async function readJsonResponse(res){
+  const raw = await res.text();
+  let data = null;
+  try { data = JSON.parse(raw); } catch(e) {}
+  if (!res.ok) throw new Error((data && data.loi) || (res.status === 413 ? "Tệp quá lớn để tải lên từ trình duyệt. Cách sửa: dùng nút Chọn thư mục để nạp thẳng từ máy, hoặc chia nhỏ tệp."
+    : `Chưa nạp được tệp (mã lỗi ${res.status}). Cách sửa: tải lại trang rồi thử lại; nếu vẫn lỗi, tắt app rồi mở lại.`));
+  if (data === null) throw new Error("Chưa nạp được tệp do app trả lời không đúng. Cách sửa: tải lại trang rồi thử lại; nếu vẫn lỗi, tắt app rồi mở lại.");
+  return data;
+}
+
+function savePicker(upd){
+  Object.assign(pickerState, upd);
+  apiPost("/api/picker_state", upd).catch(() => {});
+}
+
+const FS_ICON_PATHS = {
+  drive: '<rect x="2.5" y="13" width="19" height="7" rx="1.5"/><path d="M5 13 7.5 4.5h9L19 13"/><circle cx="17" cy="16.5" r=".9" fill="currentColor"/>',
+  home: '<path d="M3 11 12 3.5 21 11"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
+  download: '<path d="M12 3.5v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19.5h16"/>',
+  desktop: '<rect x="2.5" y="4" width="19" height="12.5" rx="1.5"/><path d="M8.5 20.5h7M12 16.5v4"/>',
+  document: '<path d="M6 2.5h8.5L19 7v14.5H6z"/><path d="M14 2.5V7h5M9 12h7M9 16h7"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+  recent: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  folder: '<path d="M2.5 6.5a1.5 1.5 0 0 1 1.5-1.5h5l2 2.5h9a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z"/>',
+  file: '<path d="M6 2.5h8.5L19 7v14.5H6z"/><path d="M14 2.5V7h5"/>',
+};
+const fsIcon = k => `<svg class="fs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FS_ICON_PATHS[k] || FS_ICON_PATHS.folder}</svg>`;
+const ROOT_KIND = { "Thư mục người dùng": "home", "Downloads": "download", "Desktop": "desktop", "Documents": "document" };
+
+function fileRowHtml(item, kind, selected){
+  if (kind === "dir") return `<div class="file-row dir" data-key tabindex="0" role="button" data-path="${escapeHtml(item.path)}" data-kind="dir"><span></span>${fsIcon("folder")}<span class="fname">${escapeHtml(item.name)}</span><span class="fmeta"></span><span class="fmeta"></span></div>`;
+  return `<div class="file-row ${selected ? "selected" : ""}" data-path="${escapeHtml(item.path)}" data-kind="file"><input type="checkbox" class="fr-chk" aria-label="Chọn để gộp" ${selected ? "checked" : ""}>${fsIcon("file")}<span class="fname" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span><span class="fmeta">${fmtBytes(item.size)}</span><span class="fmeta">${escapeHtml((item.mtime || "").replace("T", " "))}</span></div>`;
+}
+
+function crumbsHtml(crumbs, onclickFn){
+  return crumbs.map((c, i) => `${i ? '<span class="sep">›</span>' : ""}<a role="button" tabindex="0" data-key onclick="${onclickFn}('${escapeHtml(c.path).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}')">${escapeHtml(c.name)}</a>`).join("");
+}
+
+async function loadFolder(path, keepSelection = true){
+  const body = document.getElementById("folder-body");
+  const list = document.getElementById("folder-list");
+  if (!path){
+    body.style.display = "none";
+    document.getElementById("folder-path").textContent = "Chưa chọn thư mục";
+    document.getElementById("btn-folder-clear").style.display = "none";
+    return;
+  }
+  body.style.display = "block";
+  if (pickerState.folder !== path){ const si = document.getElementById("folder-search"); if (si) si.value = ""; }
+  list.innerHTML = `<div class="muted" style="padding:10px;">Đang đọc thư mục…</div>`;
+  try{
+    const r = await apiGet("/api/fs/list?path=" + encodeURIComponent(path));
+    document.getElementById("folder-path").textContent = r.path;
+    document.getElementById("btn-folder-clear").style.display = "";
+    document.getElementById("folder-crumbs").innerHTML = crumbsHtml(r.crumbs, "openFolderPath");
+    if (!keepSelection || (pickerState.selected_file && !pickerState.selected_file.startsWith(r.path))) savePicker({ selected_file: null });
+    const sel = pickerState.selected_file;
+    multiSel = multiSel.filter(p => r.files.some(f => f.path === p));
+    if (!multiSel.length && sel) multiSel = [sel];
+    list.innerHTML = (r.dirs.map(d => fileRowHtml(d, "dir")).join("") + r.files.map(f => fileRowHtml(f, "file", multiSel.includes(f.path))).join(""))
+      || `<div class="muted" style="padding:10px;">Thư mục không có tệp ${SUPPORTED_EXT.join(", ")} nào.</div>`;
+    list.querySelectorAll(".file-row").forEach(row => row.onclick = e => {
+      if (row.dataset.kind === "dir") openFolderPath(row.dataset.path);
+      else if (e.target.classList.contains("fr-chk") || e.ctrlKey || e.metaKey) toggleMulti(row.dataset.path);
+      else selectFolderFile(row.dataset.path);
+    });
+    if (pickerState.folder !== r.path) savePicker({ folder: r.path });
+    filterFolderList();
+    renderFolderSelection();
+    const selRow = list.querySelector(".file-row.selected");
+    if (selRow) selRow.scrollIntoView({ block: "nearest" });
+  }catch(e){
+    list.innerHTML = "";
+    showNotice(document.getElementById("folder-crumbs"), e.message, "err");
+  }
+}
+function openFolderPath(p){ loadFolder(p, false); }
+
+const _fold = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+function filterFolderList(){
+  const q = _fold(document.getElementById("folder-search").value.trim());
+  const list = document.getElementById("folder-list");
+  const rows = [...list.querySelectorAll(".file-row")];
+  let shown = 0;
+  rows.forEach(r => {
+    const name = r.querySelector(".fname")?.textContent || "";
+    const ok = !q || _fold(name).includes(q);
+    r.classList.toggle("is-hidden", !ok);
+    if (ok) shown++;
+  });
+  list.querySelector(".no-match")?.remove();
+  if (q && rows.length && !shown) list.insertAdjacentHTML("beforeend", `<div class="muted no-match" style="padding:10px;">Không có tệp hoặc thư mục nào khớp “${escapeHtml(document.getElementById("folder-search").value.trim())}”.</div>`);
+  document.getElementById("folder-search-count").textContent = q ? `${shown}/${rows.length}` : "";
+}
+
+let multiSel = [];
+function selectFolderFile(path){
+  multiSel = [path];
+  savePicker({ selected_file: path });
+  renderFolderSelection();
+}
+function toggleMulti(path){
+  multiSel = multiSel.includes(path) ? multiSel.filter(p => p !== path) : [...multiSel, path];
+  savePicker({ selected_file: multiSel.length === 1 ? multiSel[0] : (multiSel.length ? pickerState.selected_file : null) });
+  renderFolderSelection();
+}
+function clearMulti(){ multiSel = []; savePicker({ selected_file: null }); renderFolderSelection(); }
+function renderFolderSelection(){
+  document.querySelectorAll("#folder-list .file-row[data-kind=file]").forEach(r => {
+    const on = multiSel.includes(r.dataset.path);
+    r.classList.toggle("selected", on);
+    const c = r.querySelector(".fr-chk"); if (c) c.checked = on;
+  });
+  const box = document.getElementById("folder-selected");
+  if (!multiSel.length){ box.style.display = "none"; return; }
+  box.style.display = "flex";
+  const nhieu = multiSel.length > 1;
+  const ten = p => p.split(/[\\/]/).pop();
+  document.getElementById("folder-selected-name").textContent = nhieu
+    ? `${multiSel.length} tệp: ${multiSel.map(ten).join(", ")}` : multiSel[0];
+  document.getElementById("btn-add-file").textContent = nhieu ? `Gộp & thêm ${multiSel.length} tệp` : "Thêm tệp này";
+  const bDel = document.getElementById("btn-del-file"); if (bDel) bDel.style.display = nhieu ? "none" : "";
+  document.getElementById("btn-multi-clear").style.display = nhieu ? "" : "none";
+  document.getElementById("multi-note").style.display = nhieu ? "" : "none";
+}
+function clearFolder(btn){ savePicker({ folder: null, selected_file: null }); loadFolder(null); }
+
+function renderSingle(){ singleFile = pickerState.single_file; }
+function clearSingle(){ savePicker({ single_file: null }); renderSingle(); }
+
+async function openFolderModal(){ fsMode = "folder"; await openFsModal(pickerState.folder); }
+async function openFileModal(){ fsMode = "file"; await openFsModal(pickerState.folder || (singleFile ? singleFile.replace(/[\\/][^\\/]*$/, "") : null)); }
+async function openFsModal(startPath){
+  document.getElementById("fs-modal").style.display = "flex";
+  moHopThoai(document.querySelector("#fs-modal .modal"), closeFsModal);
+  document.getElementById("fs-modal-title").textContent = fsMode === "folder" ? "Chọn thư mục bộ dữ liệu" : "Chọn 1 tệp dữ liệu";
+  document.getElementById("fs-modal-ok").textContent = fsMode === "folder" ? "Chọn thư mục này" : "Chọn tệp này";
+  fsSelectedFile = null; updateFsSel();
+  try{
+    const r = await apiGet("/api/fs/roots");
+    fsRoots = r.roots;
+    const recent = (r.state.recent || []).map(p => ({ name: p.split(/[\\/]/).filter(Boolean).pop(), icon: "recent", path: p, title: "Mở gần đây: " + p }));
+    const chips = [...r.roots.map(x => ({ ...x, icon: ROOT_KIND[x.name] || "drive" })), ...(r.dataset_root ? [{ name: "Thư mục bộ dữ liệu", icon: "star", path: r.dataset_root }] : []), ...recent];
+    document.getElementById("fs-roots").innerHTML = chips.map(c => `<button type="button" class="btn ghost small" title="${escapeHtml(c.title || c.path)}" data-path="${escapeHtml(c.path)}">${fsIcon(c.icon)}${escapeHtml(c.name)}</button>`).join("");
+    document.querySelectorAll("#fs-roots button").forEach(b => b.onclick = () => fsGo(b.dataset.path));
+    await fsGo(startPath || r.dataset_root || (r.roots[0] && r.roots[0].path));
+  }catch(e){ showNotice(document.getElementById("fs-crumbs"), e.message, "err"); }
+}
+function closeFsModal(){ document.getElementById("fs-modal").style.display = "none"; dongHopThoai(); }
+function updateFsSel(){
+  document.getElementById("fs-modal-sel").textContent = fsMode === "file" ? (fsSelectedFile ? "Đã chọn: " + fsSelectedFile.split(/[\\/]/).pop() : "Bấm vào 1 tệp để chọn") : (fsCurrent || "");
+}
+async function fsGo(path){
+  if (!path) return;
+  const list = document.getElementById("fs-list");
+  list.innerHTML = `<div class="muted" style="padding:10px;">Đang đọc…</div>`;
+  try{
+    const r = await apiGet("/api/fs/list?path=" + encodeURIComponent(path));
+    fsCurrent = r.path;
+    document.getElementById("fs-path-input").value = r.path;
+    document.getElementById("fs-crumbs").innerHTML = crumbsHtml(r.crumbs, "fsGo");
+    list.innerHTML = (r.dirs.map(d => fileRowHtml(d, "dir")).join("") + r.files.map(f => fileRowHtml(f, "file", f.path === fsSelectedFile)).join(""))
+      || `<div class="muted" style="padding:10px;">Không có thư mục con hoặc tệp dữ liệu nào.</div>`;
+    list.querySelectorAll(".file-row").forEach(row => {
+      row.onclick = () => {
+        if (row.dataset.kind === "dir") fsGo(row.dataset.path);
+        else { fsSelectedFile = row.dataset.path; list.querySelectorAll(".file-row").forEach(x => x.classList.toggle("selected", x === row)); updateFsSel(); }
+      };
+      if (row.dataset.kind === "file") row.ondblclick = () => { fsSelectedFile = row.dataset.path; fsConfirm(document.getElementById("fs-modal-ok")); };
+    });
+    updateFsSel();
+  }catch(e){ list.innerHTML = ""; showNotice(document.getElementById("fs-crumbs"), e.message, "err"); }
+}
+function fsConfirm(btn){
+  if (fsMode === "folder"){
+    if (!fsCurrent) return;
+    savePicker({ folder: fsCurrent });
+    closeFsModal();
+    loadFolder(fsCurrent, false);
+  } else {
+    if (!fsSelectedFile){ showNotice(btn, "Bấm chọn 1 tệp trong danh sách trước.", "err"); return; }
+    closeFsModal();
+    jumpToFolderOf(fsSelectedFile);
+  }
+}
+
+async function addFile(which){
+  if (which !== "single" && multiSel.length > 1){
+    document.getElementById("mapping-social").innerHTML = "";
+    const data = await apiPost("/api/fs/add_file", { paths: multiSel, tu: which });
+    handleIngestResult(data, `${multiSel.length} tệp`);
+    loadInputFiles();
+    return;
+  }
+  const path = which === "single" ? singleFile : pickerState.selected_file;
+  if (!path) throw new Error("Chưa chọn tệp.");
+  document.getElementById("mapping-social").innerHTML = "";
+  const data = await apiPost("/api/fs/add_file", { path, tu: which });
+  handleIngestResult(data, path.split(/[\\/]/).pop());
+  loadInputFiles();
+}
+
+function handleIngestResult(data, name){
+  if (data.gop){
+    const g = data.gop;
+    toast(`Đã gộp ${g.so_file} tệp (${g.so_dong_tung_file.map(fmtNum).join(" + ")} dòng).`
+      + (g.cot_khong_chung.length ? ` Các cột không có ở mọi tệp: ${g.cot_khong_chung.join(", ")} — dòng thiếu để trống.` : ""),
+      g.cot_khong_chung.length ? "warn" : "ok");
+  }
+  const luuY = [];
+  if (data.trung){
+    const [gio, ngay] = fmtDT(data.trung.them_luc);
+    luuY.push(`Tệp này giống hệt '${data.trung.ten_goc}' đã nạp lúc ${gio} ${ngay}. Đã gộp làm một: dùng lại bản cũ, không lưu thêm.`);
+  }
+  if (data.da_dung_lan_chay) luuY.push(`Đã dừng lần phân tích đang chạy của '${data.da_dung_lan_chay}' vì bạn vừa nạp bộ khác.`);
+  if (data.nhan_ngau_nhien) luuY.push("Cột label trong tệp là nhãn ngẫu nhiên do bản EchoScope cũ tự sinh nên không được dùng. Bộ này được coi là không có nhãn thật/giả.");
+  if (data.can_dieu_chinh){
+    luuY.push(`Đã thêm '${name}', còn thiếu ${data.cot_thieu.length} cột bắt buộc. Hãy chọn cột ở khung bên dưới.`);
+    toast(luuY.join(" "), "warn");
+    renderMappingPanel("social", data);
+    document.getElementById("mapping-social").scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    toast(`Đã thêm '${name}': ${Number(data.so_dong).toLocaleString(UI_LOCALE)} dòng.`, "ok");
+    if (luuY.length) toast(luuY.join(" "), "warn");
+    CUR_NAME = (data.trung && data.trung.ten_goc) || name || "";
+    showCurrent(data.summary, false, false, true);
+  }
+  showAiPanel("social", data);
+  if (data.phan_tich_cu) restoreSavedAnalysis();
+  refreshStatusPills();
+}
+
+async function restoreSavedAnalysis(){
+  try{
+    const s = await apiGet("/api/upload_page_state");
+    if (!s.ai_result) return;
+    showAiPanel("social", { cot_hien_co: s.ai_cot_hien_co, temp_id: s.ai_temp_id });
+    renderAiTopicResult(s.ai_temp_id, s.ai_result);
+  }catch(e){ console.error("restoreSavedAnalysis:", e); }
+}
+
+async function loadSavedAnalysis(stored, aid, el){
+  if (!aid) return;
+  try{
+    const r = await apiPost("/api/topic_analysis_load", { stored_filename: stored, analysis_id: aid });
+    const panel = document.getElementById("ai-analyze-social");
+    if (!panel.dataset.coCot) await restoreSavedAnalysis();
+    else renderAiTopicResult(r.temp_id, r.result);
+  }catch(e){ showNotice(el, e.message, "err"); }
+}
+
+async function deleteFileOnDisk(btn, which){
+  const path = which === "single" ? singleFile : pickerState.selected_file;
+  if (!path){ showNotice(btn, "Chưa chọn tệp.", "err"); return; }
+  if (!confirm(`Xoá tệp khỏi máy?\n\n${path}\n\nNội dung được sao lưu vào cơ sở dữ liệu trước, khôi phục được ở trang Lịch sử & tệp.`)) return;
+  await runWithLoading(btn, async () => {
+    const r = await apiPost("/api/fs/delete_file", { path });
+    if (which === "single"){ pickerState.single_file = null; renderSingle(); toast(`Đã xoá tệp (sao lưu #${r.backup_id}).`, "ok", document.querySelector("#picker-file .picker-head .btn-row")); }
+    else { pickerState.selected_file = null; await loadFolder(pickerState.folder); toast(`Đã xoá tệp (sao lưu #${r.backup_id}).`, "ok", document.getElementById("folder-crumbs")); }
+    loadInputFiles();
+  });
+}
+
+async function uploadFile(type){
+  const input = document.getElementById("file-social");
+  if (!input.files.length) throw new Error("Chưa chọn tệp.");
+  const fd = new FormData();
+  fd.append("dataset_type", type);
+  for (const f of input.files) fd.append("file", f);
+  const ten = input.files.length > 1 ? `${input.files.length} tệp` : input.files[0].name;
+  input.value = "";
+  document.getElementById("mapping-social").innerHTML = "";
+  let res;
+  try { res = await fetch("/api/upload", { method: "POST", body: fd, headers: _maLuot ? { "X-Ma-Luot": _maLuot } : {}, ...(_activeAbortController ? { signal: _activeAbortController.signal } : {}) }); }
+  catch (e) { throw _fetchAbortMessage(e); }
+  const data = await readJsonResponse(res);
+  handleIngestResult(data, ten);
+  loadInputFiles();
+}
+
+function fmtDT(iso){
+  if (!iso) return ["—", ""];
+  const d = new Date(iso);
+  return [d.toLocaleTimeString(UI_LOCALE), d.toLocaleDateString(UI_LOCALE)];
+}
+function historyCell(events){
+  if (!events.length) return '<span class="muted">—</span>';
+  return `<div class="hist-list">` + events.slice(0, 2).map(r => {
+    const isConfirm = r.nguon === "xac_nhan";
+    const tk = r.thong_ke || {};
+    const chosen = isConfirm ? `<span class="muted">${fmtNum(tk.so_dong ?? 0)} dòng</span>`
+      : ((r.topics || []).filter(t => t.da_chon).map(t => `<span class="tag safe">${escapeHtml(t.chu_de)}</span>`).join("") || "—");
+    const [t, d] = fmtDT(r.added_at);
+    return `<div class="hist-item">
+      ${isConfirm ? '<span class="tag topo">Đã dùng</span>' : '<span class="tag mid">Lọc chủ đề</span>'}
+      <span class="when">${t} · ${d}</span><span class="what">${chosen}</span></div>`;
+  }).join("") + (events.length > 2 ? `<div class="small-text muted">… và ${events.length - 2} lần khác</div>` : "") + `</div>`;
+}
+
+let moHetTep = false, _quetLai = null, _don = null;
+
+function renderDonTep(d){
+  const box = document.getElementById("don-tep-box");
+  if (box.querySelector(".don-ds")) return;
+  if (!d || !(d.trung.length + d.hong.length)){ box.innerHTML = ""; return; }
+  const phan = [d.trung.length ? `${fmtNum(d.trung.length)} tệp trùng` : "", d.hong.length ? `${fmtNum(d.hong.length)} tệp hỏng hoặc rỗng` : ""].filter(Boolean).join(", ");
+  box.innerHTML = `<div class="notice notice-warn don-tep"><span class="notice-ico">!</span>
+    <span class="notice-msg"><span>Có ${phan}.</span> <span>Dọn để lấy lại ${fmtBytes(d.byte)}.</span></span>
+    <button type="button" class="btn small" onclick="runWithLoading(this, xemDonTep)">Xem và dọn</button></div>`;
+}
+async function xemDonTep(){
+  const d = _don = await apiGet("/api/files/don_dep");
+  const box = document.getElementById("don-tep-box");
+  if (!(d.trung.length + d.hong.length)){ box.innerHTML = ""; toast("Không còn tệp nào cần dọn.", "ok"); return; }
+  const dong = (x, chu) => `<label><input type="checkbox" class="don-chk" value="${escapeHtml(x.stored_filename)}" data-byte="${x.kich_thuoc}" checked onchange="demDonTep()">
+      <span class="don-ten"><b>${escapeHtml(x.ten_goc)}</b><br><span class="small-text dim">${chu}</span></span>
+      <span class="small-text nw">${fmtBytes(x.kich_thuoc)}</span></label>`;
+  box.innerHTML = `<div class="next-box" style="display:block;margin:0 0 12px;">
+    <div class="next-title">Chọn tệp muốn xoá</div>
+    <div class="small-text dim">Mỗi nhóm tệp trùng luôn giữ lại một bản giống hệt. Chỉ xoá bản lưu trong EchoScope, tệp gốc trên máy không bị đụng tới.</div>
+    <div class="don-ds">${d.hong.map(x => dong(x, `<span>${escapeHtml(x.ly_do)}</span>`)).join("")}${d.trung.map(x => dong(x, `<span>Nạp lúc ${fmtDT(x.them_luc).join(" ")}</span> · <span>giống hệt '${escapeHtml(x.giu)}'</span>`)).join("")}</div>
+    <div class="btn-row" id="don-nut"><button type="button" class="btn danger" id="btn-don" onclick="hoiDonTep()">Xoá</button>
+      <button type="button" class="btn ghost" onclick="document.getElementById('don-tep-box').innerHTML='';loadInputFiles()">Đóng</button></div>
+    <div class="notice notice-warn don-hoi" id="don-hoi" style="display:none;"><span class="notice-ico">!</span>
+      <span class="notice-msg"><b id="don-hoi-tieu-de"></b><br><span class="small-text">Tệp trùng bị xoá hẳn, không khôi phục được (vẫn còn một bản giống hệt).</span></span>
+      <span class="btn-row" style="margin:0;"><button type="button" class="btn danger small" onclick="runWithLoading(this, donTep)">Xác nhận xoá</button>
+        <button type="button" class="btn ghost small" onclick="huyDonTep()">Huỷ</button></span></div></div>`;
+  demDonTep();
+}
+function demDonTep(){
+  const c = [...document.querySelectorAll(".don-chk:checked")], b = document.getElementById("btn-don");
+  b.textContent = `Xoá ${fmtNum(c.length)} tệp (${fmtBytes(c.reduce((a, x) => a + +x.dataset.byte, 0))})`;
+  b.disabled = !c.length;
+  huyDonTep();
+}
+function hoiDonTep(){
+  const n = document.querySelectorAll(".don-chk:checked").length;
+  if (!n) return;
+  document.getElementById("don-hoi-tieu-de").textContent = `Xoá ${fmtNum(n)} tệp đã chọn?`;
+  document.getElementById("don-nut").style.display = "none";
+  document.getElementById("don-hoi").style.display = "";
+}
+function huyDonTep(){
+  const h = document.getElementById("don-hoi"), n = document.getElementById("don-nut");
+  if (h) h.style.display = "none";
+  if (n) n.style.display = "";
+}
+async function donTep(){
+  const tep = [...document.querySelectorAll(".don-chk:checked")].map(x => x.value);
+  const r = await apiPost("/api/files/don_dep", { tep });
+  document.getElementById("don-tep-box").innerHTML = "";
+  toast(`Đã xoá ${fmtNum(r.da_xoa)} tệp, lấy lại ${fmtBytes(r.byte)}.`, "ok");
+  if (r.bo_qua.length) showNotice(document.getElementById("don-tep-box"), `Chưa xoá được ${r.bo_qua.length} tệp: ${r.bo_qua.slice(0, 3).join(", ")}. Cách sửa: đóng chương trình đang mở tệp rồi thử lại.`, "warn");
+  await loadInputFiles();
+}
+
+async function loadInputFiles(){
+  const box = document.getElementById("input-files-box");
+  try{
+    const [r, h, fa] = await Promise.all([apiGet("/api/input_files"), apiGet("/api/dataset_history").catch(() => ({ lich_su: [] })),
+                                          apiGet("/api/file_activity").catch(() => ({ tep: {} }))]);
+    const hist = {};
+    (h.lich_su || []).forEach(x => { (hist[x.filename] = hist[x.filename] || []).push(x); });
+    const used = new Set();
+    renderDonTep(r.don);
+    if (r.dang_quet && !_quetLai) _quetLai = setTimeout(() => { _quetLai = null; loadInputFiles(); }, 4000);
+    const rows = r.file.map(f => {
+      const ev = hist[f.ten_goc] || []; if (ev.length) used.add(f.ten_goc);
+      const [t, d] = fmtDT(f.them_luc);
+      const dirHtml = f.nguon === "dung_chung" ? '<span class="muted">do chủ máy chia sẻ</span>' : f.thu_muc_goc ? escapeHtml(f.thu_muc_goc) + (f.goc_con_ton_tai ? "" : ' <span class="tag echo">đã xoá</span>') : (f.nguon === "mo_phong_dataset" ? '<span class="tag topo">mô phỏng</span>' : '<span class="muted">tải lên</span>');
+      return `<tr>
+        <td><div class="fname">${escapeHtml(f.ten_goc)}</div>${f.trung ? `<span class="tag mid" title="${escapeHtml(f.trung.map(x => x.ten_goc + " · " + fmtDT(x.them_luc).join(" ")).join("\n"))}">Đã gộp ${f.trung.length + 1} tệp trùng</span> ` : ""}${f.hong ? `<span class="tag echo">${escapeHtml(f.hong)}</span> ` : ""}${f.dung_chung ? '<span class="tag topo" title="Bộ dữ liệu dùng chung: máy nào tải dự án về cũng có, chỉ đọc">dùng chung</span> ' : ""}${f.dang_dung ? '<span class="tag safe">đang dùng</span>' : (f.la_gan_nhat ? '<span class="tag info">gần nhất</span>' : "")}
+          ${activityChips(f, (fa.tep || {})[f.stored_filename])}<div class="ta-list" id="ta-list-${f.stored_filename.replace(/[^\w]/g, "_")}"></div></td>
+        <td><div class="dir mono small-text" title="${escapeHtml(f.duong_dan_goc || f.thu_muc_goc || "")}">${dirHtml}</div></td>
+        <td class="nw">${fmtBytes(f.kich_thuoc)}</td>
+        <td class="small-text nw">${t}<span class="t2">${d}</span></td>
+        <td>${historyCell(ev)}</td>
+        <td><div class="btn-row" style="gap:6px;">
+          <button class="btn small btn-reuse" ${f.hong ? "disabled" : ""} ${f.co_phan_tich_luu ? 'title="Sẽ hiện lại kết quả phân tích chủ đề đã lưu"' : ""} onclick="runWithLoading(this, () => reuseFile('${f.stored_filename}', '${escapeHtml(f.ten_goc).replace(/'/g, "\\'")}'))">Dùng lại</button>
+          ${LA_CHU_MAY && f.nguon !== "dung_chung" ? `<button class="btn ghost small" onclick="runWithLoading(this, () => toggleShare('${f.stored_filename}', ${!f.dung_chung}, this))">${f.dung_chung ? "Bỏ chia sẻ" : "Chia sẻ"}</button>` : ""}
+          ${f.goc_con_ton_tai ? `<button class="btn ghost small" data-src="${escapeHtml(f.duong_dan_goc)}" onclick="jumpToFolderOf(this.dataset.src)">Mở thư mục</button>` : ""}
+        </div></td></tr>`;
+    });
+    Object.keys(hist).filter(k => !used.has(k)).forEach(k => {
+      rows.push(`<tr><td><div class="fname">${escapeHtml(k)}</div><span class="tag echo">không còn tệp</span></td>
+        <td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td>${historyCell(hist[k])}</td><td></td></tr>`);
+    });
+    if (!rows.length){ box.innerHTML = `<div class="muted">Chưa có tệp nào được đưa vào hệ thống.</div>`; return; }
+    const tong = rows.length;
+    if (!moHetTep) rows.length = Math.min(3, tong);
+    box.innerHTML = `<div class="table-wrap" style="max-height:520px;"><table class="in-files">
+      <thead><tr><th class="c-file">Tệp</th><th class="c-dir">Thư mục gốc</th><th class="c-size nw">Kích thước</th><th class="c-time nw">Thêm lúc</th><th class="c-hist">Lịch sử</th><th class="c-act"></th></tr></thead>
+      <tbody>${rows.join("")}</tbody></table></div>
+      ${tong > 3 ? `<button type="button" class="btn ghost small" style="margin-top:10px;" onclick="moHetTep=!moHetTep;loadInputFiles()">${moHetTep ? "Chỉ hiện 3 tệp gần nhất" : `Xem tất cả ${fmtNum(tong)} tệp`}</button>` : ""}`;
+  }catch(e){ box.innerHTML = `<div class="notice notice-err"><span class="notice-msg">${escapeHtml(e.message)}</span></div>`; }
+}
+
+const _p2 = n => String(n).padStart(2, "0");
+const fmtDM = iso => { if (!iso) return ""; const t = new Date(iso); return `${_p2(t.getDate())}/${_p2(t.getMonth() + 1)}`; };
+function activityChips(f, act){
+  if (!act || !act.dem) return "";
+  const d = act.dem, last = act.gan_nhat_theo_hanh_dong || {};
+  const x = k => d[k] > 1 ? ` ×${d[k]}` : "";
+  const name = escapeHtml(f.ten_goc).replace(/'/g, "\\'");
+  const chips = [];
+  if (d.ai_topic_analysis || d.dung_lai_phan_tich_chu_de){
+    const when = (last.ai_topic_analysis || last.dung_lai_phan_tich_chu_de || {}).thoi_gian;
+    chips.push(`<button type="button" class="act-chip link" title="Xem các lần phân tích chủ đề đã lưu" onclick="toggleAnalyses('${f.stored_filename}', '${name}', this)">Đã phân tích chủ đề · ${fmtDM(when)}</button>`);
+  }
+  if (d.apply_ai_filter) chips.push(`<span class="act-chip">Đã lọc chủ đề${x("apply_ai_filter")}</span>`);
+  if (d.build_pipeline) chips.push(`<span class="act-chip">Đã chạy phân tích${x("build_pipeline")}</span>`);
+  return chips.length ? `<div class="act-chips">${chips.join("")}</div>` : "";
+}
+
+async function toggleAnalyses(stored, name, btn){
+  const box = document.getElementById("ta-list-" + stored.replace(/[^\w]/g, "_"));
+  if (box.innerHTML){ box.innerHTML = ""; return; }
+  try{
+    const r = await apiGet("/api/topic_analyses?stored_filename=" + encodeURIComponent(stored));
+    if (!r.danh_sach.length){ box.innerHTML = `<div class="small-text muted">Chưa có kết quả phân tích nào được lưu cho tệp này.</div>`; return; }
+    box.innerHTML = r.danh_sach.map(m => {
+      const [lbl, cls] = TT_LUU[m.trang_thai] || [m.trang_thai, ""];
+      const tk = m.thong_ke || {};
+      return `<div class="ta-item"><span class="tag ${cls}">${lbl}</span>
+        <span class="small-text">${fmtWhenVN(m.tao_luc)} · ${tk.so_chu_de ?? "?"} chủ đề · ${fmtNum(tk.tong_so_dong_phan_tich ?? 0)} dòng${m.so_ban_dich ? ` · ${m.so_ban_dich} bản dịch` : ""}</span>
+        <button type="button" class="btn ghost small" onclick="runWithLoading(this, () => openAnalysis('${stored}', '${name}', '${m.analysis_id}', this))">Xem</button></div>`;
+    }).join("");
+  }catch(e){ showNotice(btn, e.message, "err"); }
+}
+
+async function openAnalysis(stored, name, aid, btn){
+  await reuseFile(stored, name);
+  await loadSavedAnalysis(stored, aid, btn);
+  document.getElementById("ai-analyze-social").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function reuseFile(stored, name){
+  document.getElementById("mapping-social").innerHTML = "";
+  const data = await apiPost("/api/reuse_uploaded_file", { stored_filename: stored });
+  handleIngestResult(data, name);
+  loadInputFiles();
+}
+
+async function toggleShare(stored, on, btn){
+  if (on && !confirm("Chia sẻ bộ dữ liệu này?\n\nBản nén được lưu vào app/seed/datasets. Đưa lên kho GitHub thì máy khác tải dự án về sẽ có sẵn bộ này (chỉ đọc, không xoá được)."))
+    return;
+  const r = await apiPost("/api/shared_datasets/toggle", { stored_filename: stored, chia_se: on });
+  toast(on ? `Đã chia sẻ (bản nén ${fmtBytes(r.thong_tin.kich_thuoc_nen)}). Đưa lên kho GitHub để máy khác nhận.` : "Đã bỏ chia sẻ.", "ok", btn.closest("td"));
+  loadInputFiles();
+}
+
+function jumpToFolderOf(path){
+  if (!path) return;
+  const folder = path.replace(/[\\/][^\\/]*$/, "");
+  pickerState.selected_file = path;
+  savePicker({ folder, selected_file: path });
+  loadFolder(folder, true);
+  document.getElementById("picker-folder").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+let CUR_NAME = "";
+function showCurrent(s, confirmed = false, daLoc = false, cuon = false){
+  const card = document.getElementById("current-card");
+  card.style.display = ""; card.classList.remove("collapsed");
+  document.getElementById("cur-file-name").textContent = CUR_NAME;
+  document.getElementById("summary-social").innerHTML = renderSocialSummary(s, confirmed, daLoc);
+  document.getElementById("last-active-suggestion").innerHTML = "";
+  if (cuon){
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+  }
+}
+function hideCurrent(){
+  document.getElementById("current-card").style.display = "none";
+  document.getElementById("summary-social").innerHTML = "";
+  CUR_NAME = "";
+}
+function dongBoHtml(b, con){
+  if (!b) return "";
+  const ly = [[b.nhan_la, "có nhãn không phải thật/giả"], [b.thieu_o, "thiếu ô bắt buộc"], [b.trung, "trùng y hệt dòng khác"]].filter(x => x[0]);
+  if (!ly.length) return "";
+  return `<div class="notice notice-warn" id="dong-bo" style="margin-top:12px;"><span class="notice-ico">!</span><span class="notice-msg"><span>Đã nhận ${fmtNum(con)}/${fmtNum(b.nhan_duoc)} dòng.</span>
+    ${ly.map(([n, t]) => `<div>Bỏ ${fmtNum(n)} dòng ${t}.</div>`).join("")}</span></div>`;
+}
+function renderSocialSummary(s, confirmed = false, daLoc = false){
+  return `
+  <div class="grid grid-4" style="gap:10px;">
+    <div class="metric"><div class="label">Số dòng</div><div class="value">${fmtNum(s.so_dong)}</div></div>
+    <div class="metric"><div class="label">Người dùng</div><div class="value">${fmtNum(s.so_nguoi_dung)}</div></div>
+    <div class="metric"><div class="label">Tỷ lệ tin giả</div>${s.hoi_nhan ? '<div class="value" style="font-size:15px;">Chờ bạn xác nhận</div>' : s.co_nhan === false ? '<div class="value" style="font-size:15px;">Không có nhãn thật/giả</div>' : `<div class="value accent">${soTP(s.ty_le_fake)}%</div>`}</div>
+    <div class="metric"><div class="label">Sự kiện</div><div class="value">${fmtNum(s.so_su_kien)}</div></div>
+  </div>
+  ${s.hoi_nhan ? hoiNhanHtml(s.hoi_nhan) : `
+  ${dongBoHtml(s.dong_bo, s.so_dong)}
+  <div id="reduce-box" style="margin-top:12px;"></div>
+  <div id="confirm-dataset-box">${confirmBoxHtml(confirmed, daLoc)}</div>${(setTimeout(loadReduceBox, 0), "")}`}`;
+}
+function hoiNhanHtml(h){
+  const chu = h.mot === "true";
+  return `<div class="notice notice-warn hoi-nhan" id="hoi-nhan"><span class="notice-ico">?</span><div style="flex:1;">
+    <div style="font-weight:600;">${chu ? "Trong cột label, true nghĩa là gì?" : "Trong cột label, số 1 nghĩa là gì?"}</div>
+    <div>Mỗi bộ dữ liệu quy ước một kiểu. Chọn sai thì kết quả tin giả và tin thật bị đảo ngược.</div>
+    <div class="btn-row">
+      <button class="btn" onclick="runWithLoading(this, () => xacNhanNhan('fake'))">${chu ? "true là tin giả, false là tin thật" : "1 là tin giả, 0 là tin thật"}</button>
+      <button class="btn" onclick="runWithLoading(this, () => xacNhanNhan('real'))">${chu ? "true là tin thật, false là tin giả" : "1 là tin thật, 0 là tin giả"}</button>
+    </div>
+    <div class="small-text" style="margin-top:8px;">Tệp gốc trên máy của bạn giữ nguyên.</div></div></div>`;
+}
+async function xacNhanNhan(motLa){
+  const r = await apiPost("/api/xac_nhan_nhan", { mot_la: motLa });
+  showCurrent(r.summary, false, false, true);
+  showAiPanel("social", r);
+  toast("Đã ghi nhận ý nghĩa của nhãn.", "ok");
+  loadInputFiles();
+  refreshStatusPills();
+}
+
+function fmtRam(mb){ return mb < 1024 ? `${mb} MB` : `${(mb / 1024).toFixed(1).replace(".", UI_DEC)} GB`; }
+async function loadReduceBox(){
+  const box = document.getElementById("reduce-box");
+  if (!box) return;
+  let r;
+  try{ r = await apiGet("/api/reduce_dataset/info"); }catch(e){ box.innerHTML = ""; return; }
+  if (!r.co_du_lieu){ box.innerHTML = ""; return; }
+  if (r.ten_file){ CUR_NAME = r.ten_file; document.getElementById("cur-file-name").textContent = CUR_NAME; }
+  let head = "";
+  if (r.tu_rut_gon){
+    const t = r.tu_rut_gon;
+    head = `<div class="notice notice-ok"><span class="notice-ico">✓</span><span>
+      <span>Đã rút gọn từ ${fmtNum(t.so_dong_truoc)} còn ${fmtNum(t.so_dong_sau)} dòng</span> (<span>${escapeHtml(t.ten_phuong_phap)}</span>).
+      <span>${escapeHtml(t.mo_ta)}</span> <span>Tệp gốc vẫn giữ nguyên trong danh sách tệp.</span></span></div>`;
+  }
+  if (r.so_dong < r.toi_thieu * 2){ box.innerHTML = head; return; }
+  const est = r.uoc_tinh;
+  const opts = r.phuong_phap.map(p => `<option value="${p.ma}" ${p.kha_dung ? "" : "disabled"} title="${escapeHtml(p.ly_do || p.mo_ta)}">${escapeHtml(p.ten)}${p.kha_dung ? "" : " — không dùng được"}</option>`).join("");
+  const firstOk = (r.phuong_phap.find(p => p.ma === "snowball" && p.kha_dung) || r.phuong_phap.find(p => p.kha_dung) || {}).ma;
+  const body = `
+    <div class="${r.can_rut_gon ? "notice notice-warn" : "muted"}" style="${r.can_rut_gon ? "" : "font-size:12.5px;"}">
+      ${r.can_rut_gon ? '<span class="notice-ico">!</span>' : ""}<span>
+      <span>Bộ dữ liệu có ${fmtNum(r.so_dong)} dòng · ${fmtNum(r.so_nguoi_dung)} người dùng.</span>
+      <span>Ước tính chạy phân tích khoảng ${fmtKhoang(est)}, RAM cao nhất khoảng ${fmtRam(est.ram_mb)}.</span>
+      ${r.can_rut_gon ? `<span>Vượt ngưỡng gợi ý ${fmtNum(r.nguong)} dòng — có thể chạy theo chủ đề ở trang Sơ đồ mạng (máy cần đủ RAM) hoặc rút gọn.</span>` : ""}
+      </span></div>
+    <div class="grid grid-3" style="gap:10px;margin-top:10px;align-items:end;">
+      <div class="field"><label class="field-label">Cách rút gọn</label><select id="reduce-method" onchange="updateReduceHint()">${opts}</select></div>
+      <div class="field"><label class="field-label">Số dòng giữ lại</label>
+        <input type="number" id="reduce-rows" min="${r.toi_thieu}" max="${r.so_dong - 1}" step="10000" value="${r.mac_dinh}" oninput="updateReduceHint()"></div>
+      <div class="btn-row"><button class="btn secondary" onclick="runWithLoading(this, reduceDataset)">Rút gọn bộ dữ liệu</button></div>
+    </div>
+    <div class="muted" id="reduce-hint" style="font-size:12px;margin-top:6px;"></div>
+    <div class="muted" style="font-size:12px;margin-top:4px;">Bản rút gọn được lưu thành tệp mới, tệp gốc giữ nguyên.</div>`;
+  box.innerHTML = head + (r.can_rut_gon
+    ? `<div style="margin-top:${head ? 10 : 0}px;">${body}</div>`
+    : `<details style="margin-top:${head ? 10 : 0}px;"><summary class="muted" style="cursor:pointer;font-size:12.5px;">Rút gọn bộ dữ liệu…</summary><div style="margin-top:8px;">${body}</div></details>`);
+  box._info = r;
+  if (firstOk) document.getElementById("reduce-method").value = firstOk;
+  updateReduceHint();
+}
+function updateReduceHint(){
+  const box = document.getElementById("reduce-box"), r = box && box._info;
+  const el = document.getElementById("reduce-hint");
+  if (!r || !el) return;
+  const m = r.phuong_phap.find(p => p.ma === document.getElementById("reduce-method").value);
+  const n = Math.max(0, Math.floor(+document.getElementById("reduce-rows").value || 0));
+  const tl = Math.pow(Math.min(1, n / Math.max(1, r.so_dong)), 1.3), sau = { tu: r.uoc_tinh.tu * tl, den: r.uoc_tinh.den * tl };
+  const ram = Math.round(400 + 3.0 * n / 1000);
+  el.innerHTML = `<span>${escapeHtml(m ? m.mo_ta : "")}</span> <span>Sau rút gọn: ước tính khoảng ${fmtKhoang(sau)}, RAM khoảng ${fmtRam(ram)}.</span>`;
+}
+async function reduceDataset(){
+  const ma = document.getElementById("reduce-method").value;
+  const n = Math.floor(+document.getElementById("reduce-rows").value || 0);
+  const r = await apiPost("/api/reduce_dataset", { phuong_phap: ma, so_dong: n });
+  toast(`Đã rút gọn còn ${fmtNum(r.thong_tin.so_dong_sau)} dòng — lưu thành tệp mới.`, "ok");
+  showCurrent(r.summary, false, false, true);
+  refreshStatusPills(); loadInputFiles();
+}
+function confirmBoxHtml(confirmed, daLoc = false){
+  return `<div class="next-box">
+      <a class="btn big next-go" href="/graph">Sang Sơ đồ mạng →</a>
+      <button class="btn ghost" onclick="openTopicPanel()">Lọc theo chủ đề <span class="opt-tag">tuỳ chọn</span></button>
+      <span class="small-text dim">${daLoc ? "Đã lọc theo chủ đề, sẵn sàng để phân tích." : "Dữ liệu đã sẵn sàng. Chỉ lọc khi tệp trộn nhiều chủ đề và bạn muốn giữ lại vài chủ đề."}</span></div>`;
+}
+function openTopicPanel(){
+  const p = document.getElementById("ai-analyze-social");
+  if (!p.dataset.coCot){ toast("Bộ dữ liệu này không có cột nội dung để phân tích chủ đề.", "warn"); return; }
+  p.style.display = "block";
+  p.open = true;
+  p.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function showAiPanel(type, data){
+  const panel = document.getElementById("ai-analyze-social");
+  panel.style.display = "none";
+  delete panel.dataset.coCot;
+  if (!data || !data.cot_hien_co){ panel.dataset.tempId = ""; return; }
+  panel.dataset.coCot = "1";
+  panel.dataset.tempId = data.temp_id || "";
+  const opts = data.cot_hien_co.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+  const gy = data.goi_y_cot || {};
+  const textSel = document.getElementById("ai-text-col"); textSel.innerHTML = opts;
+  if (gy.cot_noi_dung) textSel.value = gy.cot_noi_dung;
+  else { const guess = data.cot_hien_co.find(c => ["content", "text", "title", "noi_dung", "tieu_de"].includes(String(c).toLowerCase())); if (guess) textSel.value = guess; }
+  const userSel = document.getElementById("ai-user-col"); userSel.innerHTML = `<option value="">— Không chọn —</option>${opts}`; if (gy.cot_nguoi_dung) userSel.value = gy.cot_nguoi_dung;
+  const labelSel = document.getElementById("ai-label-col"); labelSel.innerHTML = `<option value="">— Không chọn —</option>${opts}`; if (gy.cot_nhan_goc) labelSel.value = gy.cot_nhan_goc;
+  document.getElementById("ai-topic-result").innerHTML = "";
+  const warnBox = document.getElementById("ai-text-col-warning");
+  if (!gy.cot_noi_dung){ warnBox.style.display = "flex"; document.getElementById("ai-text-col-warning-msg").textContent = " Không thấy cột nào giống văn bản thật - chọn đúng cột nội dung, nếu không mọi dòng sẽ rơi vào “Khác”."; }
+  else warnBox.style.display = "none";
+}
+function hienKhungChuDe(){ const p = document.getElementById("ai-analyze-social"); p.style.display = "block"; p.open = true; }
+function hideAiPanel(){
+  const panel = document.getElementById("ai-analyze-social");
+  panel.style.display = "none"; panel.dataset.tempId = ""; delete panel.dataset.coCot;
+  document.getElementById("ai-topic-result").innerHTML = "";
+}
+
+function renderMappingPanel(type, data){
+  data.cot_thieu = data.cot_thieu || [];
+  data.cot_hien_co = data.cot_hien_co || [];
+  data.mau_du_lieu = data.mau_du_lieu || [];
+  data.goi_y_chien_luoc = data.goi_y_chien_luoc || {};
+  data.khong_the_tu_sinh = data.khong_the_tu_sinh || [];
+
+  const box = document.getElementById(`mapping-${type}`);
+  const notAutofillable = new Set(data.khong_the_tu_sinh);
+  const moTa = data.mo_ta_cot_thieu || {};
+  const goiYNguon = data.goi_y_nguon_cot_thieu || {};
+
+  const truncateCell = (v) => {
+    const s = String(v ?? "");
+    return escapeHtml(s.length > 140 ? s.slice(0, 140) + "…" : s);
+  };
+  const sampleCols = data.cot_hien_co;
+  const sampleRowsHtml = `
+    <div style="max-height:220px;overflow:auto;margin-bottom:14px;border:1px solid var(--border,#2a2f3a);border-radius:8px;">
+      <table style="font-size:11.5px;">
+        <thead><tr>${sampleCols.map(c=>`<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>
+        <tbody>${data.mau_du_lieu.map(row => "<tr>" + sampleCols.map(c=>`<td ${c === "chu_de" || c === "topic" ? "" : 'class="no-i18n"'} style="max-width:260px;" title="${escapeHtml(row[c] ?? "")}">${truncateCell(row[c])}</td>`).join("") + "</tr>").join("")}</tbody>
+      </table>
+    </div>`;
+
+  const rowsHtml = data.cot_thieu.map(col => {
+    const gopY = data.goi_y_chien_luoc[col] || {};
+    const mustMap = notAutofillable.has(col);
+    const goiYInfo = goiYNguon[col] || {};
+    const goiY = goiYInfo.de_xuat || null;
+    const khopPhu = goiYInfo.khop_phu || {};
+    const options = sampleCols.map(c => {
+      let suffix = "";
+      if (c === goiY) suffix = " (đề xuất)";
+      else if (khopPhu[c]) suffix = ` (khớp từ khoá "${khopPhu[c]}")`;
+      return `<option value="${escapeHtml(c)}" ${c === goiY ? "selected" : ""}>${escapeHtml(c)}${escapeHtml(suffix)}</option>`;
+    }).join("");
+    const autoOption = mustMap ? "" : `<option value="__autofill__" ${goiY ? "" : "selected"}>${col === "label" ? "— Tệp không có cột này —" : "— Để hệ thống tự điền —"}</option>`;
+    let strategyHtml = "";
+    if (!mustMap){
+      const TEN_CL = { row_index: "Đánh số theo thứ tự dòng", constant: col === "label" ? "Cả tệp là một loại tin" : "Một giá trị cho mọi dòng", khong_nhan: "Không có nhãn thật/giả (khuyên dùng)" };
+      const ds = gopY.cac_chien_luoc || [];
+      const stratOptions = ds.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(TEN_CL[s] || s)}</option>`).join("");
+      let paramHtml = "";
+      if (col === "label"){
+        paramHtml = `<div class="field-row" id="label-ca-tep" style="margin-top:6px;display:none;"><span class="small-text">Cả tệp là</span>
+          <select id="param-${type}-${col}-value" aria-label="Cả tệp là" style="width:auto;"><option value="fake">Tin giả</option><option value="real">Tin thật</option></select></div>
+          <div class="small-text dim" style="margin-top:6px;">Không có nhãn thì vẫn tìm được buồng theo cấu trúc mạng và chủ đề, nhưng không kết luận là tin giả hay tin thật.</div>`;
+      } else if (col === "relation" || col === "action") {
+        paramHtml = `<div class="field-row" style="margin-top:6px;"><span class="muted" style="font-size:11.5px;">Giá trị cố định</span>
+          <input type="text" value="${col==='relation' ? 'interact' : 'view'}" id="param-${type}-${col}-value" style="width:110px;"></div>`;
+      } else if (col === "category") {
+        paramHtml = `<div class="field-row" style="margin-top:6px;"><span class="muted" style="font-size:11.5px;">Danh sách (phẩy)</span>
+          <input type="text" value="thoi_trang,cong_nghe,gia_dung,sach,lam_dep,the_thao" id="param-${type}-${col}-options" style="width:220px;"></div>`;
+      }
+      strategyHtml = `
+        <div class="field-row" style="margin-top:6px;"><span class="muted" style="font-size:12px;">${col === "label" ? "Xử lý cột này thế nào" : "Cách điền"}</span></div>
+        <select id="strategy-${type}-${col}" aria-label="Cách điền" style="margin-top:2px;" ${col === "label" ? `onchange="document.getElementById('label-ca-tep').style.display=this.value==='constant'?'':'none'"` : ""}>${stratOptions}</select>
+        ${paramHtml}
+      `;
+    }
+    return `
+      <div class="card" style="padding:14px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><b class="mono">${col}</b><span class="muted" style="font-size:11.5px;"> — ${escapeHtml(moTa[col] || "")}</span></div>
+          ${mustMap ? '<span class="tag echo">Bắt buộc chọn cột</span>' : '<span class="tag mid">Có thể để trống</span>'}
+        </div>
+        <select id="map-${type}-${col}" onchange="onMappingChange('${type}','${col}')" style="margin-top:8px;">
+          ${mustMap && !goiY ? '<option value="">— Chọn cột nguồn —</option>' : ''}
+          ${autoOption}
+          ${options}
+        </select>
+        <div id="preview-${type}-${col}" class="muted" style="font-size:11px;margin-top:6px;"></div>
+        <div id="quality-warning-${type}-${col}"></div>
+        <div id="strategy-wrap-${type}-${col}">${strategyHtml}</div>
+      </div>`;
+  }).join("");
+
+  box.innerHTML = `
+    <div class="card sec">
+      <div class="sec-head">Điều chỉnh cột dữ liệu</div>
+      <div class="card-sub">Tệp thiếu ${data.cot_thieu.length} cột. Chọn cột tương ứng trong tệp; cột nào không có thì để hệ thống tự điền.</div>
+      ${sampleRowsHtml}
+      ${rowsHtml}
+      <div id="mapping-quality-summary-${type}"></div>
+      <div class="btn-row"><button class="btn" onclick="runWithLoading(this, () => finalizeMapping('${type}','${data.temp_id}'))">Hoàn tất &amp; xử lý dữ liệu</button></div>
+    </div>`;
+  box.dataset.sample = JSON.stringify(data.mau_du_lieu || []);
+  box.dataset.tempId = data.temp_id || "";
+  khoiPhucAnhXa(box);
+  box.onchange = box.oninput = () => luuAnhXa(box);
+
+  data.cot_thieu.forEach(col => onMappingChange(type, col));
+}
+
+const _khoaAnhXa = box => "anh_xa_" + box.dataset.tempId;
+const _oAnhXa = box => [...box.querySelectorAll("select[id], input[id]")];
+function luuAnhXa(box){
+  try { sessionStorage.setItem(_khoaAnhXa(box), JSON.stringify(Object.fromEntries(_oAnhXa(box).map(e => [e.id, e.value])))); } catch(e) {}
+}
+function khoiPhucAnhXa(box){
+  let cu = null;
+  try { cu = JSON.parse(sessionStorage.getItem(_khoaAnhXa(box)) || "null"); } catch(e) {}
+  if (!cu) return;
+  _oAnhXa(box).forEach(e => {
+    if (!(e.id in cu) || (e.tagName === "SELECT" && ![...e.options].some(o => o.value === cu[e.id]))) return;
+    e.value = cu[e.id];
+    if (e.id.startsWith("strategy-") && e.onchange) e.onchange();
+  });
+}
+
+let mappingQualityTimer = null;
+
+function onMappingChange(type, col){
+  toggleStrategyVisibility(type, col);
+  updateMappingPreview(type, col);
+  clearTimeout(mappingQualityTimer);
+  mappingQualityTimer = setTimeout(() => checkMappingQuality(type), 300);
+}
+
+async function checkMappingQuality(type){
+  const box = document.getElementById(`mapping-${type}`);
+  const tempId = box ? box.dataset.tempId : "";
+  if (!tempId) return;
+  const cols = Array.from(document.querySelectorAll(`[id^="map-${type}-"]`)).map(el => el.id.replace(`map-${type}-`, ""));
+  const mapping = {};
+  cols.forEach(col => {
+    const sel = document.getElementById(`map-${type}-${col}`);
+    if (sel && sel.value && sel.value !== "__autofill__") mapping[col] = sel.value;
+  });
+  if (!Object.keys(mapping).length) return;
+  try{
+    const r = await apiPost("/api/check_mapping_quality", { temp_id: tempId, mapping });
+    renderMappingQualityWarnings(type, r.ket_qua);
+  }catch(e){
+    console.warn("check_mapping_quality:", e);
+  }
+}
+
+function renderMappingQualityWarnings(type, ketQua){
+  document.querySelectorAll(`[id^="quality-warning-${type}-"]`).forEach(el => { el.innerHTML = ""; });
+
+  Object.entries(ketQua || {}).forEach(([col, info]) => {
+    const el = document.getElementById(`quality-warning-${type}-${col}`);
+    if (!el || !info.canh_bao) return;
+    const styleByMucDo = {
+      nghiem_trong: "background:var(--accent-soft);color:var(--accent);",
+      vua: "background:rgba(251,191,36,0.14);color:var(--warn);",
+      nhe: "color:var(--text-faint);",
+    };
+    const padding = info.muc_do === "nhe" ? "0" : "8px 10px";
+    const icon = info.muc_do === "nhe" ? "" : "⚠ ";
+    el.innerHTML = `<div style="margin-top:6px;padding:${padding};border-radius:7px;font-size:11.5px;line-height:1.5;${styleByMucDo[info.muc_do] || ""}">${icon}${escapeHtml(info.canh_bao)}</div>`;
+  });
+
+  renderMappingQualitySummary(type, ketQua);
+}
+
+function renderMappingQualitySummary(type, ketQua){
+  const box = document.getElementById(`mapping-quality-summary-${type}`);
+  if (!box) return;
+  const src = ketQua && ketQua.source;
+  if (!src || !src.so_gia_tri_duy_nhat){ box.innerHTML = ""; return; }
+  const trungBinh = src.so_dong / src.so_gia_tri_duy_nhat;
+  const noiBat = trungBinh < 1.5;
+  box.innerHTML = `
+    <div class="muted" style="font-size:11.5px;margin:10px 0;">
+      Trước khi hoàn tất: <b>${src.so_gia_tri_duy_nhat.toLocaleString(UI_LOCALE)}</b> tài khoản (source) duy nhất trên
+      <b>${src.so_dong.toLocaleString(UI_LOCALE)}</b> dòng — trung bình mỗi tài khoản xuất hiện
+      <b${noiBat ? ' style="color:var(--accent);"' : ""}>${trungBinh.toFixed(1).replace(".", UI_DEC)} lần</b>${noiBat ? " ⚠ (gần 1 lần — dấu hiệu có thể đã ánh xạ sai)" : ""}.
+    </div>`;
+}
+
+function updateMappingPreview(type, col){
+  const sel = document.getElementById(`map-${type}-${col}`);
+  const box = document.getElementById(`preview-${type}-${col}`);
+  const wrapBox = document.getElementById(`mapping-${type}`);
+  if (!sel || !box || !wrapBox) return;
+  const val = sel.value;
+  if (!val){
+    box.textContent = "";
+  } else if (val === "__autofill__"){
+    box.textContent = "";
+  } else {
+    let sample = [];
+    try { sample = JSON.parse(wrapBox.dataset.sample || "[]"); } catch(e){}
+    const trunc = (v) => { const s = String(v); return s.length > 60 ? s.slice(0, 60) + "…" : s; };
+    const values = sample.map(r => r[val]).filter(v => v !== undefined && v !== "").slice(0, 4).map(trunc);
+    box.textContent = values.length
+      ? `→ Xem trước giá trị cột '${val}': ${values.join(" | ")}`
+      : `→ Cột '${val}' sẽ được dùng làm '${col}'.`;
+  }
+}
+
+function toggleStrategyVisibility(type, col){
+  const sel = document.getElementById(`map-${type}-${col}`);
+  const wrap = document.getElementById(`strategy-wrap-${type}-${col}`);
+  if (!sel || !wrap) return;
+  wrap.style.display = (sel.value === "__autofill__") ? "block" : "none";
+}
+
+async function finalizeMapping(type, tempId){
+  const cols = Array.from(document.querySelectorAll(`[id^="map-${type}-"]`)).map(el => el.id.replace(`map-${type}-`, ""));
+  const mapping = {};
+  const autofill = {};
+  for (const col of cols){
+    const sel = document.getElementById(`map-${type}-${col}`);
+    const val = sel.value;
+    if (!val){ toast(`Vui lòng chọn nguồn cho cột '${col}'.`, "err"); return; }
+    if (val === "__autofill__"){
+      const stratSel = document.getElementById(`strategy-${type}-${col}`);
+      const strategy = stratSel ? stratSel.value : undefined;
+      const params = {};
+      const valueEl = document.getElementById(`param-${type}-${col}-value`);
+      if (valueEl) params.value = valueEl.value;
+      const optionsEl = document.getElementById(`param-${type}-${col}-options`);
+      if (optionsEl) params.options = optionsEl.value.split(",").map(s => s.trim()).filter(Boolean);
+      autofill[col] = { strategy, params };
+    } else {
+      mapping[col] = val;
+    }
+  }
+  try{
+    const r = await apiPost("/api/finalize_mapping", { temp_id: tempId, dataset_type: type, mapping, autofill });
+    toast(`Đã xử lý xong: ${r.so_dong} dòng${r.cot_tu_sinh.length ? " (tự điền: " + r.cot_tu_sinh.join(", ") + ")" : ""}.`, "ok");
+    if (r.da_dung_lan_chay) toast(`Đã dừng lần phân tích đang chạy của '${r.da_dung_lan_chay}' vì bạn vừa nạp bộ khác.`, "warn");
+    showCurrent(r.summary, false, false, true);
+    const boxAx = document.getElementById(`mapping-${type}`);
+    try { sessionStorage.removeItem(_khoaAnhXa(boxAx)); } catch(e) {}
+    boxAx.innerHTML = "";
+    if (type === "social") showAiPanel("social", r);
+    if (type === "social" && r.phan_tich_cu) restoreSavedAnalysis();
+    refreshStatusPills();
+  }catch(e){ toast(e.message, "err"); }
+}
+
+async function runAiTopicAnalysis(force = false){
+  const panel = document.getElementById("ai-analyze-social");
+  const tempId = panel.dataset.tempId;
+  const textCol = document.getElementById("ai-text-col").value;
+  if (!textCol){ toast("Chọn cột nội dung văn bản.", "err"); return; }
+  const userCol = document.getElementById("ai-user-col").value || null;
+  const labelCol = document.getElementById("ai-label-col").value || null;
+  const sampleSize = +document.getElementById("i-samplesize").value;
+  document.getElementById("ai-topic-result").innerHTML = "";
+  const body = { text_col: textCol, user_col: userCol, label_col: labelCol, sample_size: sampleSize, force: !!force };
+  if (tempId) body.temp_id = tempId;
+  const r = await apiPost("/api/ai_topic_analysis_start", body);
+  if (r.tu_bo_nho){
+    document.getElementById("ai-topic-progress").style.display = "none";
+    renderAiTopicResult(tempId || "", r.ket_qua);
+    showNotice(document.getElementById("btn-run-ai-analysis"), "Đã dùng kết quả đã lưu (tiết kiệm thời gian chạy). Bấm 'Chạy lại' nếu muốn phân tích mới.", "ok");
+    return;
+  }
+  await trackAiTopic(r.job_id, tempId || "");
+}
+
+const AI_JOB_TITLES = { running: "Đang phân tích…", done: "Đã phân tích xong", error: "Phân tích tự động gặp lỗi", cancelled: "Đã hủy phân tích" };
+
+async function trackAiTopic(jobId, tempId){ hienKhungChuDe();
+  const btn = document.getElementById("btn-run-ai-analysis");
+  btn.disabled = true;
+  try{
+    const job = await followJob(jobId, document.getElementById("ai-topic-progress"), { titles: AI_JOB_TITLES });
+    if (job.trang_thai === "done") renderAiTopicResult(tempId, job.ket_qua);
+    else if (job.trang_thai === "error") showNotice(btn, job.loi, "err");
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+async function resumeAiTopicJob(){
+  const job = await latestJob("ai_topic");
+  if (!job || job.trang_thai !== "running") return;
+  const cfg = job.du_lieu_tam || {};
+  const panel = document.getElementById("ai-analyze-social");
+  if (!panel.dataset.coCot) return;
+  if ((panel.dataset.tempId || "") !== (cfg.temp_id || "")) return;
+  const setSel = (id, v) => { const el = document.getElementById(id); if (el && v && [...el.options].some(o => o.value === v)) el.value = v; };
+  setSel("ai-text-col", cfg.text_col); setSel("ai-user-col", cfg.user_col); setSel("ai-label-col", cfg.label_col);
+  if (cfg.sample_size){
+    document.getElementById("i-samplesize").value = cfg.sample_size;
+    document.getElementById("v-samplesize").textContent = cfg.sample_size;
+  }
+  document.getElementById("ai-topic-result").innerHTML = "";
+  await trackAiTopic(job.job_id, cfg.temp_id || "");
+}
+
+function suggestionCell(goiY){
+  if (goiY === null || goiY === undefined) return `<span class="muted">chưa đủ dữ liệu lịch sử</span>`;
+  const tag = goiY >= 50 ? "safe" : "mid";
+  return `<span class="tag ${tag}">${goiY}% nên chọn</span>`;
+}
+
+function authenticityTag(v){
+  if (!v) return "";
+  return v === "fake" ? '<span class="tag echo">Tin giả (máy đoán)</span>' : '<span class="tag safe">Tin thật (máy đoán)</span>';
+}
+function itemVerdictTag(v){
+  if (!v) return "";
+  return v === "đúng" ? '<span class="tag safe">Đúng</span>' : '<span class="tag echo">Sai</span>';
+}
+function escapeHtml(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+let currentTopicData = null;
+let topicTranslating = {};
+let translateGen = 0;
+
+async function toggleTopicDetail(i){
+  const row = document.getElementById(`topic-detail-${i}`);
+  const btn = document.getElementById(`topic-detail-btn-${i}`);
+  if (!row) return;
+  const show = row.style.display === "none";
+  row.style.display = show ? "table-row" : "none";
+  if (btn) btn.textContent = show ? "▾ Ẩn chi tiết" : `▸ Chi tiết`;
+  if (show) translateTopicItemsIfNeeded(i);
+}
+
+function translationCellHtml(item){
+  if (item.ngon_ngu !== "en") return `<span class="muted" title="Bài đã là tiếng Việt">—</span>`;
+  if (item.ban_dich) return highlightTerms(escapeHtml(item.ban_dich), item.thuat_ngu, escapeHtml);
+  if (item._loi_dich) return `<span class="muted">Chưa dịch được</span>`;
+  return `<span class="muted"><span class="pp-spin"></span> Đang dịch…</span>`;
+}
+
+function refreshTranslationCells(topicIdx, items){
+  items.forEach(it => {
+    const el = document.getElementById(`tr-${topicIdx}-${it.idx}`);
+    if (el) el.innerHTML = translationCellHtml(it);
+  });
+}
+
+function translateTopicItemsIfNeeded(topicIdx){
+  if (!topicTranslating[topicIdx]) topicTranslating[topicIdx] = _translateTopic(topicIdx, translateGen);
+  return topicTranslating[topicIdx];
+}
+
+async function _translateTopic(topicIdx, gen){
+  const entry = currentTopicData && currentTopicData[topicIdx];
+  if (!entry) return true;
+  const enItems = (entry.chi_tiet || []).filter(it => it.ngon_ngu === "en" && !it.ban_dich);
+  if (!enItems.length) return true;
+  enItems.forEach(it => { delete it._loi_dich; });
+  refreshTranslationCells(topicIdx, enItems);
+  const panel = document.getElementById("ai-analyze-social");
+  const batches = [];
+  let cur = [], chars = 0;
+  for (const it of enItems){
+    if (cur.length && (cur.length >= 25 || chars + it.noi_dung.length > 25000)){ batches.push(cur); cur = []; chars = 0; }
+    cur.push(it); chars += it.noi_dung.length;
+  }
+  if (cur.length) batches.push(cur);
+  try{
+    for (const batch of batches){
+      const r = await apiPost("/api/translate_batch", {
+        texts: batch.map(it => it.noi_dung), idx: batch.map(it => it.idx),
+        temp_id: panel ? panel.dataset.tempId : "", direction: "en_vi",
+      });
+      if (gen !== translateGen) return false;
+      batch.forEach((it, k) => {
+        it.ban_dich = r.ket_qua[k].ban_dich;
+        const seen = new Set((it.thuat_ngu || []).map(t => t.en));
+        it.thuat_ngu = [...(it.thuat_ngu || []), ...(r.ket_qua[k].thuat_ngu || []).filter(t => !seen.has(t.en))];
+      });
+      refreshTranslationCells(topicIdx, batch);
+    }
+    return true;
+  }catch(e){
+    if (gen !== translateGen) return false;
+    enItems.filter(it => !it.ban_dich).forEach(it => { it._loi_dich = true; });
+    refreshTranslationCells(topicIdx, enItems);
+    delete topicTranslating[topicIdx];
+    const btn = document.getElementById(`topic-detail-btn-${topicIdx}`);
+    if (btn) showNotice(btn, "Không dịch được: " + e.message, "err");
+    return false;
+  }
+}
+
+async function autoTranslateAll(gen){
+  if (!currentTopicData) return;
+  for (let i = 0; i < currentTopicData.length; i++){
+    if (gen !== translateGen) return;
+    const ok = await translateTopicItemsIfNeeded(i);
+    if (!ok) return;
+  }
+}
+
+function onTopicCheckChange(topicIdx, checked){
+  document.querySelectorAll(`.ai-item-check[data-topic="${topicIdx}"]`).forEach(cb => { cb.checked = checked; });
+}
+
+const contentHtmlStore = {};
+
+function toggleContentExpand(cellId, btn){
+  const el = document.getElementById(`content-${cellId}`);
+  const stored = contentHtmlStore[cellId];
+  if (!el || !stored) return;
+  const expanded = el.dataset.expanded === "1";
+  el.innerHTML = expanded ? stored.short : stored.full;
+  el.dataset.expanded = expanded ? "0" : "1";
+  btn.textContent = expanded ? "Mở rộng" : "Thu gọn";
+}
+
+const STICKY_TH = 'position:sticky;top:0;background:var(--panel-2);z-index:1;text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);';
+
+let TOPIC_LABELS = [];
+apiGet("/api/topic_labels").then(r => { TOPIC_LABELS = r.chu_de || []; }).catch(() => {});
+
+function topicSelect(topicIdx, item, cur){
+  const labels = TOPIC_LABELS.length ? TOPIC_LABELS : [cur];
+  const opts = labels.map(l => `<option value="${escapeHtml(l)}" ${l === cur ? "selected" : ""}>${escapeHtml(l)}</option>`).join("");
+  return `<select class="topic-fix" data-idx="${item.idx}" data-orig="${escapeHtml(cur)}" style="font-size:11px;padding:2px 4px;width:auto;"
+    onchange="this.dataset.changed = this.value !== this.dataset.orig ? '1' : ''">${opts}</select>`;
+}
+
+async function saveTopicFeedback(topicIdx, btn){
+  const entry = currentTopicData && currentTopicData[topicIdx];
+  if (!entry) return;
+  const all = document.getElementById(`topic-confirm-all-${topicIdx}`)?.checked;
+  const byIdx = new Map((entry.chi_tiet || []).map(it => [String(it.idx), it]));
+  const items = [...document.querySelectorAll(`#topic-detail-${topicIdx} .topic-fix`)]
+    .filter(sel => all || sel.dataset.changed === "1")
+    .map(sel => ({ text: (byIdx.get(sel.dataset.idx) || {}).noi_dung, chu_de: sel.value }))
+    .filter(it => it.text);
+  if (!items.length){ showNotice(btn, "Chưa sửa dòng nào. Đổi chủ đề ở cột “Chủ đề đúng” hoặc đánh dấu “Xác nhận cả các dòng không sửa”.", "warn"); return; }
+  btn.disabled = true;
+  try{
+    const r = await apiPost("/api/topic_feedback", { items });
+    showNotice(btn, r.thong_bao, "ok");
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+
+function renderTopicDetailItems(topicIdx, items){
+  if (!items || !items.length) return `<div class="muted" style="font-size:11.5px;">Không có bài mẫu nào cho chủ đề này.</div>`;
+  const curTopic = (currentTopicData && currentTopicData[topicIdx] && currentTopicData[topicIdx].chu_de) || "";
+  const rows = items.map(item => {
+    const short = item.noi_dung.length > 140 ? item.noi_dung.slice(0, 140) + "…" : item.noi_dung;
+    const cellId = `${topicIdx}-${item.idx}`;
+    const expandBtn = item.noi_dung.length > 140
+      ? `<button type="button" class="btn ghost" style="padding:1px 6px;font-size:10px;margin-top:4px;" onclick="toggleContentExpand('${cellId}', this)">Mở rộng</button>`
+      : "";
+    const nhanGocHtml = item.nhan_goc
+      ? (item.nhan_goc === "giả" ? '<span class="tag echo">Giả</span>' : '<span class="tag safe">Thật</span>')
+      : '<span class="muted">—</span>';
+    const linkHtml = item.url
+      ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Xem bài ↗</a>`
+      : '<span class="muted">—</span>';
+    const shortHtml = highlightTerms(escapeHtml(short), item.thuat_ngu, escapeHtml);
+    const fullHtml = highlightTerms(escapeHtml(item.noi_dung), item.thuat_ngu, escapeHtml);
+    contentHtmlStore[cellId] = { short: shortHtml, full: fullHtml };
+    return `
+      <tr>
+        <td style="padding:6px 8px;border-bottom:1px solid var(--border);"><input type="checkbox" class="ai-item-check" data-idx="${item.idx}" data-topic="${topicIdx}" checked></td>
+        <td style="padding:6px 8px;border-bottom:1px solid var(--border);">${item.stt}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid var(--border);max-width:200px;">
+          <span class="no-i18n">${escapeHtml(item.tieu_de)}</span>
+          ${item.chu_de_phuong_phap === "ai" ? '<span class="tag topo" style="font-size:9px;margin-left:4px;" title="Chủ đề bài này do mô hình không cần mẫu chấm lại, không phải mô hình tự học mặc định">Không cần mẫu</span>' : ""}
+        </td>
+        <td style="padding:6px 8px;border-bottom:1px solid var(--border);min-width:220px;max-width:320px;vertical-align:top;">
+          <div id="content-${cellId}" class="no-i18n" data-expanded="0" style="font-size:12px;line-height:1.4;">${shortHtml}</div>
+          ${expandBtn}
+          <div style="margin-top:5px;display:flex;gap:4px;flex-wrap:wrap;">${(item.tags || []).map(tg => `<span class="tag" style="opacity:.7;font-size:10px;">#${escapeHtml(tg)}</span>`).join("")}</div>
+          ${termChipsHtml(item.thuat_ngu, escapeHtml)}
+        </td>
+        <td class="tr-cell no-i18n" id="tr-${topicIdx}-${item.idx}">${translationCellHtml(item)}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid var(--border);text-align:center;">${item.so_luot_tuong_tac ?? "—"}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid var(--border);">${nhanGocHtml}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid var(--border);">${authenticityTag(item.du_doan_ai)}
+</td>
+        <td style="padding:6px 8px;border-bottom:1px solid var(--border);">${topicSelect(topicIdx, item, curTopic)}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid var(--border);">${linkHtml}</td>
+      </tr>`;
+  }).join("");
+  return `
+    <div style="max-height:360px;overflow:auto;border:1px solid var(--border);border-radius:8px;">
+      <table style="font-size:12px;width:100%;border-collapse:collapse;">
+        <thead>
+          <tr>
+            <th style="${STICKY_TH}">Giữ?</th>
+            <th style="${STICKY_TH}">#</th>
+            <th style="${STICKY_TH}">Tiêu đề</th>
+            <th style="${STICKY_TH}">Nội dung gốc</th>
+            <th style="${STICKY_TH}">Bản dịch (Việt)</th>
+            <th style="${STICKY_TH}">Lượt tương tác</th>
+            <th style="${STICKY_TH}">Nhãn gốc</th>
+            <th style="${STICKY_TH}">Máy dự đoán</th>
+            <th style="${STICKY_TH}">Chủ đề đúng</th>
+            <th style="${STICKY_TH}">Liên kết bài viết</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="btn-row" style="margin-top:6px;">
+      <label class="small-text dim"><input type="checkbox" id="topic-confirm-all-${topicIdx}"> Xác nhận cả các dòng không sửa</label>
+      <button type="button" class="btn small" onclick="saveTopicFeedback(${topicIdx}, this)">Lưu xác nhận</button>
+    </div>`;
+}
+
+const TT_LUU = { con_hieu_luc: ["Còn hiệu lực", "safe"], da_loc: ["Đã lọc", "mid"], file_doi: ["Tệp đã đổi", "echo"] };
+const fmtWhenVN = iso => { if (!iso) return "—"; const t = new Date(iso);
+  return `${_p2(t.getDate())}/${_p2(t.getMonth() + 1)}/${t.getFullYear()} ${_p2(t.getHours())}:${_p2(t.getMinutes())}`; };
+
+function savedBannerHtml(info){
+  if (!info) return "";
+  const tk = info.thong_ke || {};
+  const desc = `phương pháp: ${escapeHtml(info.phuong_phap || "—")}, ${tk.so_chu_de ?? "?"} chủ đề, ${fmtNum(tk.tong_so_dong_phan_tich ?? 0)} dòng`;
+  let msg, cls = "notice-ok";
+  if (info.trang_thai === "da_loc"){
+    const dl = info.da_loc || {};
+    msg = `Kết quả này thuộc lần phân tích <b>trước khi lọc</b> (đã giữ: ${escapeHtml((dl.chu_de_da_chon || []).join(", ") || "—")}; còn ${fmtNum(dl.so_dong_sau_loc ?? 0)} dòng). Chỉ để xem; muốn lọc tiếp hãy chạy lại phân tích.`;
+    cls = "notice-warn";
+  } else if (info.trang_thai === "file_doi"){
+    msg = `Tệp đã thay đổi kể từ lần phân tích này (${fmtWhenVN(info.tao_luc)}) — kết quả có thể không còn đúng.`;
+    cls = "notice-warn";
+  } else {
+    msg = `Đang hiển thị kết quả phân tích đã lưu lúc ${fmtWhenVN(info.tao_luc)} (${desc}). Không phải chạy lại.`;
+  }
+  const list = info.danh_sach || [];
+  const pick = list.length > 1 ? `<select style="width:auto;font-size:12px;" onchange="loadSavedAnalysis('${escapeHtml(info.stored_filename || "")}', this.value, this)">
+      ${list.map(m => `<option value="${m.analysis_id}" ${m.analysis_id === info.analysis_id ? "selected" : ""}>${fmtWhenVN(m.tao_luc)} · ${(TT_LUU[m.trang_thai] || [m.trang_thai])[0]} · ${(m.thong_ke || {}).so_chu_de ?? "?"} chủ đề</option>`).join("")}
+    </select>` : "";
+  return `<div class="notice ${cls} saved-banner" style="margin-bottom:10px;"><span class="notice-msg">${msg}
+    <span class="btn-row" style="margin-top:6px;gap:8px;">
+      <button type="button" class="btn small secondary" onclick="runWithLoading(this, () => runAiTopicAnalysis(true))">Chạy lại phân tích</button>
+      ${list.length > 1 ? `<span class="small-text dim">Xem lần phân tích khác:</span>${pick}` : ""}
+    </span></span></div>`;
+}
+
+function renderAiTopicResult(tempId, data){ document.getElementById("ai-analyze-social").open = true;
+  hienKhungChuDe();
+  const box = document.getElementById("ai-topic-result");
+  currentTopicData = data.theo_chu_de;
+  topicTranslating = {};
+  const gen = ++translateGen;
+  const rows = data.theo_chu_de.map((t, i) => {
+    const checked = (t.goi_y_diem === null || t.goi_y_diem === undefined || t.goi_y_diem >= 50) ? "checked" : "";
+    return `
+    <tr>
+      <td>
+        <label><input type="checkbox" class="ai-topic-check" value="${escapeHtml(t.chu_de)}" ${checked} onchange="onTopicCheckChange(${i}, this.checked)"> ${escapeHtml(t.chu_de)}</label>
+        <button type="button" class="btn ghost" id="topic-detail-btn-${i}" style="padding:2px 8px;font-size:11px;margin-left:6px;" onclick="toggleTopicDetail(${i})">▸ Chi tiết</button>
+      </td>
+      <td>${t.so_luong}</td>
+      <td>${t.ty_le_dung ?? "—"}${t.ty_le_dung == null ? "" : "%"}</td>
+      <td>${t.ty_le_sai ?? "—"}${t.ty_le_sai == null ? "" : "%"}</td>
+      <td>${t.do_de_xac_dinh ?? "—"}${t.do_de_xac_dinh == null ? "" : "%"}</td>
+      <td>${t.so_nguoi_dung ?? "—"}</td>
+      <td>${suggestionCell(t.goi_y_diem)}</td>
+    </tr>
+    <tr id="topic-detail-${i}" style="display:none;">
+      <td colspan="7" style="background:var(--panel-2);">
+        ${renderTopicDetailItems(i, t.chi_tiet)}
+      </td>
+    </tr>`;
+  }).join("");
+  const khongKhopWarning = data.noi_dung_giong_id_khong_phai_van_ban
+    ? `<div class="notice notice-warn"><span class="notice-msg">Cột nội dung trông giống mã/ID, không phải câu văn — hãy chọn cột nội dung khác.</span></div>`
+    : (data.ty_le_khong_khop_tu_khoa >= 50 ? `<div class="notice notice-warn"><span class="notice-msg">${soTP(data.ty_le_khong_khop_tu_khoa)}% số dòng không xác định được chủ đề (rơi vào “Khác”).</span></div>` : "");
+  const aiTopicWarning = data.canh_bao_ai_topic ? `<div class="notice notice-warn"><span class="notice-msg">${escapeHtml(data.canh_bao_ai_topic)}</span></div>` : "";
+  const info = data.thong_tin_luu;
+  const chiXem = !!info && info.trang_thai !== "con_hieu_luc";
+  box.innerHTML = `
+    ${savedBannerHtml(info)}
+    <div class="btn-row small-text dim" style="gap:14px;">
+      <span>Đã quét <b>${fmtNum(data.tong_so_dong_phan_tich)}</b> dòng</span>
+      <span>Kiểm tra thật/giả: <b>${fmtNum(data.tong_so_dong_da_cham_ai)}</b> dòng mẫu</span>
+      ${data.mo_hinh_chu_de ? `<span>Mô hình chủ đề: <b>${escapeHtml(data.mo_hinh_chu_de)}</b></span>` : ""}
+    </div>
+    ${khongKhopWarning}
+    ${aiTopicWarning}
+    <div style="overflow-x:auto;margin-top:10px;">
+      <table style="font-size:12px;">
+        <thead><tr><th>Muốn làm buồng âm vang?</th><th>Số dòng</th><th>% đúng</th><th>% sai</th><th>% dễ xác định</th><th>Số người dùng</th><th>Máy gợi ý</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="field-row" style="margin-top:12px;">
+      <label><input type="checkbox" id="ai-keep-only-correct" checked> Chỉ giữ dòng được máy đánh giá "đúng"</label>
+    </div>
+    <div class="btn-row" style="margin-top:10px;"><button class="btn" ${chiXem ? `disabled title="Kết quả chỉ để xem — chạy lại phân tích để lọc"` : ""} onclick="runWithLoading(this, () => applyAiFilter('${tempId}'))">Áp dụng lựa chọn &amp; tiếp tục</button></div>
+  `;
+  if (info && info.trang_thai === "da_loc"){
+    const kept = new Set((info.da_loc || {}).chu_de_da_chon || []);
+    box.querySelectorAll(".ai-topic-check").forEach(cb => {
+      cb.checked = kept.has(cb.value);
+      if (kept.has(cb.value)) cb.closest("tr").classList.add("topic-kept");
+    });
+  }
+  autoTranslateAll(gen);
+}
+
+async function applyAiFilter(tempId){
+  const selected = Array.from(document.querySelectorAll(".ai-topic-check:checked")).map(el => el.value);
+  if (!selected.length){ toast("Chọn ít nhất 1 chủ đề để giữ lại.", "err"); return; }
+  const keepOnlyCorrect = document.getElementById("ai-keep-only-correct").checked;
+  const excludedIdx = Array.from(document.querySelectorAll(".ai-item-check"))
+    .filter(el => !el.checked)
+    .map(el => parseInt(el.dataset.idx, 10));
+  try{
+    const body = { selected_topics: selected, keep_only_correct: keepOnlyCorrect, excluded_idx: excludedIdx };
+    if (tempId) body.temp_id = tempId;
+    const r = await apiPost("/api/apply_ai_filter", body);
+    if (r.can_dieu_chinh){
+      toast(`Đã lọc còn ${r.so_dong} dòng — vẫn thiếu ${r.cot_thieu.length} cột bắt buộc, hãy điều chỉnh bên dưới.`, "ok");
+      renderMappingPanel("social", r);
+      document.getElementById("ai-topic-result").innerHTML = "";
+    } else {
+      toast(`Đã lọc tự động & nạp dữ liệu: ${r.so_dong} dòng.`, "ok");
+      showCurrent(r.summary, true, true, true);
+      document.getElementById("mapping-social").innerHTML = "";
+      showAiPanel("social", r);
+    }
+    refreshStatusPills();
+    loadDatasetHistory();
+  }catch(e){ toast(e.message, "err"); }
+}
+
+function loadDatasetHistory(){ return loadInputFiles(); }
+
+async function resetData(type){
+  if (!confirm("Xoá dữ liệu đang dùng và kết quả phân tích của nó?\n\nTệp đã tải lên vẫn còn ở mục Tệp đã nạp, bấm Dùng lại để nạp lại.")) return;
+  await apiPost("/api/reset_data", {dataset_type: type});
+  hideCurrent();
+  document.getElementById("mapping-social").innerHTML = "";
+  hideAiPanel();
+  toast("Đã xoá dữ liệu khỏi phiên làm việc.", "ok");
+  refreshStatusPills();
+}
+
+function renderLastActiveSuggestion(info){
+  const box = document.getElementById("last-active-suggestion");
+  box.innerHTML = `<div class="card" style="margin-bottom:14px;">
+    <div class="btn-row" style="justify-content:space-between;">
+      <div><b>Dùng lại bộ dữ liệu gần nhất?</b> <span class="mono small-text dim">${escapeHtml(info.ten_goc)}</span></div>
+      <button class="btn" onclick="runWithLoading(this, async () => { await reuseFile('${info.stored_filename}', '${escapeHtml(info.ten_goc).replace(/'/g, "\\'")}'); document.getElementById('last-active-suggestion').innerHTML=''; })">Dùng lại</button>
+    </div></div>`;
+}
+
+document.getElementById("huong-dan-cot").open = document.documentElement.dataset.co !== "1";
+
+(async function initLoad(){
+  loadDatasetHistory();
+  loadInputFiles();
+  if (LA_MAY_NAY) try{
+    const ps = await apiGet("/api/picker_state");
+    pickerState = Object.assign(pickerState, ps.state || {});
+    renderSingle();
+    if (pickerState.folder) loadFolder(pickerState.folder, true);
+  }catch(e){ console.warn(e); }
+  try{
+    const tm = await apiGet("/api/topic_models/current");
+    document.getElementById("topic-model-label").textContent = tm.ten ? "Mô hình chủ đề: " + tm.ten : "";
+  }catch(e){}
+  try{
+    const s = await apiGet("/api/upload_page_state");
+    if (s.social) showCurrent({...s.social}, !!s.social_confirmed, !!s.social_da_loc);
+    if (s.pending){ renderMappingPanel("social", s.pending); showAiPanel("social", s.pending); }
+    else if (s.ai_result){ showAiPanel("social", { cot_hien_co: s.ai_cot_hien_co, temp_id: s.ai_temp_id }); renderAiTopicResult(s.ai_temp_id, s.ai_result); }
+    else if (s.social){
+      const preview = await apiGet("/api/data_preview?dataset_type=social&page_size=1");
+      showAiPanel("social", { cot_hien_co: preview.cot.map(c => c.ten_cot) });
+    } else if (s.last_active_file) renderLastActiveSuggestion(s.last_active_file);
+  }catch(e){ console.error("initLoad:", e); }
+  try{ await resumeAiTopicJob(); }catch(e){ showNotice(document.getElementById("btn-run-ai-analysis"), e.message, "err"); }
+})();
+</script>
+{% endblock %}

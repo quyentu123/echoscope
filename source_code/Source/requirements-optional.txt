@@ -1,0 +1,5 @@
+# Thư viện tuỳ chọn cho trang "So sánh phương pháp".
+# Thiếu gói nào thì phương pháp tương ứng dùng phương án dự phòng và được ghi "Phỏng theo" / "Không áp dụng".
+cdlib        # MPR: thuật toán Eva (thiếu → Louvain)
+pymetis      # RWC: chia đôi bằng METIS (thiếu → Kernighan–Lin)
+infomap      # INF: Infomap có hướng (thiếu → không áp dụng)

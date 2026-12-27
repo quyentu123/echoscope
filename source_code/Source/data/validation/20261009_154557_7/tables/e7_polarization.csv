@@ -1,0 +1,7 @@
+﻿dataset,bo_qua,so_cong_dong,spearman_co_lap,ci_co_lap,spearman_betti1,ci_betti1
+Tổng hợp S1,khong_co_nhan_phe,,,,,
+PolitiSky24,,8.0,0.5714,"(-0.285, 1.0)",0.0,"(-0.797, 0.924)"
+Garimella,,60.0,0.6727,"(0.471, 0.818)",-0.1316,"(-0.381, 0.121)"
+MC-Fake,khong_co_nhan_phe,,,,,
+PHEME,khong_co_nhan_phe,,,,,
+Twitter16,khong_co_nhan_phe,,,,,

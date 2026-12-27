@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Thử mô hình{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Thử mô hình</h1>
+  </div>
+</div>
+
+<div class="card sec" style="margin-bottom:16px;">
+  <div class="sec-head">Chọn mô hình lọc chủ đề tốt nhất
+    <div class="sec-right"><span class="tag topo" id="topic-current">—</span></div>
+  </div>
+  {% if la_chu_may %}<div class="btn-row">
+    <button class="btn" id="btn-bench" onclick="runBenchmark(this)">▶ Chạy thử &amp; chọn mô hình tốt nhất</button>
+    <label class="small-text dim"><input type="checkbox" id="bench-zs" checked> Gồm cả mô hình không cần mẫu (cần tải mô hình, chậm)</label>
+  </div>{% endif %}
+  <div id="bench-progress" style="display:none;"></div>
+  <div id="bench-result" style="margin-top:10px;"></div>
+</div>
+
+<div class="card sec" style="margin-bottom:16px;">
+  <div class="sec-head">Văn bản cần kiểm thử</div>
+  <textarea id="test-input" rows="4" placeholder="Dán 1 câu, tiêu đề hoặc bài đăng vào đây..." style="width:100%;"></textarea>
+  <div class="field-row" style="margin-top:10px;gap:16px;justify-content:flex-start;">
+    <label class="small-text"><input type="radio" name="test-lang" value="auto" checked> Tự nhận diện</label>
+    <label class="small-text"><input type="radio" name="test-lang" value="vi"> Tiếng Việt</label>
+    <label class="small-text"><input type="radio" name="test-lang" value="en"> Tiếng Anh</label>
+  </div>
+</div>
+
+<div class="card sec" style="margin-bottom:16px;">
+  <div class="sec-head">Phân loại chủ đề</div>
+  <div style="display:flex;flex-direction:column;gap:6px;">
+    <label class="small-text"><input type="checkbox" class="tm-topic" value="chon" checked> Mô hình đang dùng (do đánh giá chuẩn chọn)</label>
+    <label class="small-text"><input type="checkbox" class="tm-topic" value="zero_shot"> Suy luận không cần mẫu (bart-large-mnli / mDeBERTa)</label>
+  </div>
+  <div id="res-topic" class="muted" style="margin-top:12px;font-size:12.5px;">Chưa chạy.</div>
+</div>
+
+<div class="card sec" style="margin-bottom:16px;">
+  <div class="sec-head">Phân loại tin giả</div>
+  <div style="display:flex;flex-direction:column;gap:6px;">
+    <label style="font-size:12.5px;"><input type="checkbox" class="tm-fake" value="pretrained" checked style="width:auto;"> Mô hình chính (RoBERTa tiếng Anh / PhoBERT tiếng Việt — tự chọn theo ngôn ngữ)</label>
+    <label style="font-size:12.5px;"><input type="checkbox" class="tm-fake" value="ml_phu_tro" style="width:auto;"> Mô hình phụ trợ tự học (cần đã huấn luyện ≥30 mẫu)</label>
+  </div>
+  <div id="res-fake" class="muted" style="margin-top:12px;font-size:12.5px;">Chưa chạy.</div>
+</div>
+
+<div class="card sec" style="margin-bottom:22px;">
+  <div class="sec-head">Dịch máy</div>
+  <div style="display:flex;flex-direction:column;gap:6px;">
+    <label style="font-size:12.5px;"><input type="checkbox" class="tm-translate" value="gemini" checked style="width:auto;"> Gemini (cần đặt <span class="mono">GEMINI_API_KEY</span>)</label>
+  </div>
+  <div id="res-translate" class="muted" style="margin-top:12px;font-size:12.5px;">Chưa chạy.</div>
+</div>
+
+<div class="btn-row"><button class="btn" onclick="runWithLoading(this, runModelTest)">▶ Chạy kiểm thử</button></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function escapeHtmlTM(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+const TM_TOPIC_LABEL = { zero_shot: "Zero-shot NLI", chon: "Mô hình đang dùng" };
+const TM_FAKE_LABEL = { pretrained: "Mô hình chính", ml_phu_tro: "Mô hình phụ trợ tự học" };
+const TM_TRANSLATE_LABEL = { gemini: "Gemini" };
+
+function tmResultRow(modelKey, info, labelMap, isData = false){
+  const label = (labelMap && labelMap[modelKey]) || modelKey;
+  if (!info){
+    return `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b>${label}</b>: <span class="muted">không chạy</span></div>`;
+  }
+  if (info.loi){
+    return `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b>${label}</b>: <span style="color:var(--accent);">⚠ ${escapeHtmlTM(info.loi)}</span></div>`;
+  }
+  const extra = [];
+  if (info.do_tin_cay !== undefined && info.do_tin_cay !== null) extra.push(`độ tin cậy ${(info.do_tin_cay * 100).toFixed(1).replace(".", UI_DEC)}%`);
+  if (info.tags && info.tags.length) extra.push(`tags: ${info.tags.map(t => "#" + escapeHtmlTM(t)).join(" ")}`);
+  if (info.mo_hinh) extra.push(`<span class="mono" style="font-size:10.5px;">${escapeHtmlTM(info.mo_hinh)}</span>`);
+  const extraHtml = extra.length ? `<div class="muted" style="font-size:11px;margin-top:2px;">${extra.join(" · ")}</div>` : "";
+  return `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b>${label}</b>: <span class="${isData ? "no-i18n" : ""}">${escapeHtmlTM(info.ket_qua)}</span>${extraHtml}</div>`;
+}
+
+async function runModelTest(){
+  const text = document.getElementById("test-input").value.trim();
+  if (!text){ toast("Nhập 1 đoạn văn bản trước.", "err"); return; }
+  const langSel = document.querySelector('input[name="test-lang"]:checked').value;
+  const lang = langSel === "auto" ? null : langSel;
+
+  const topicModels = Array.from(document.querySelectorAll(".tm-topic:checked")).map(el => el.value);
+  const fakeModels = Array.from(document.querySelectorAll(".tm-fake:checked")).map(el => el.value);
+  const translateModels = Array.from(document.querySelectorAll(".tm-translate:checked")).map(el => el.value);
+
+  if (!topicModels.length && !fakeModels.length && !translateModels.length){
+    toast("Chọn ít nhất 1 mô hình để chạy.", "err");
+    return;
+  }
+
+  const boxTopic = document.getElementById("res-topic");
+  const boxFake = document.getElementById("res-fake");
+  const boxTranslate = document.getElementById("res-translate");
+  boxTopic.innerHTML = topicModels.length ? `<div class="muted">Đang chạy…</div>` : `Chưa chạy.`;
+  boxFake.innerHTML = fakeModels.length ? `<div class="muted">Đang chạy…</div>` : `Chưa chạy.`;
+  boxTranslate.innerHTML = translateModels.length ? `<div class="muted">Đang chạy…</div>` : `Chưa chạy.`;
+
+  try{
+    const r = await apiPost("/api/test_models", {
+      text, lang, topic_models: topicModels, fake_models: fakeModels, translate_models: translateModels,
+    });
+
+    boxTopic.innerHTML = topicModels.length
+      ? `<div class="muted" style="margin-bottom:6px;">Ngôn ngữ nhận diện: <b>${r.lang_phat_hien}</b></div>` + topicModels.map(m => tmResultRow(m, r.chu_de[m], TM_TOPIC_LABEL)).join("")
+      : `Chưa chạy.`;
+    boxFake.innerHTML = fakeModels.length
+      ? fakeModels.map(m => tmResultRow(m, r.tin_gia[m], TM_FAKE_LABEL)).join("")
+      : `Chưa chạy.`;
+    boxTranslate.innerHTML = translateModels.length
+      ? translateModels.map(m => tmResultRow(m, r.dich[m], TM_TRANSLATE_LABEL, true)).join("")
+      : `Chưa chạy.`;
+  }catch(e){
+    toast(e.message, "err");
+    if (topicModels.length) boxTopic.innerHTML = `<div class="muted" style="color:var(--accent);">${escapeHtmlTM(e.message)}</div>`;
+    if (fakeModels.length) boxFake.innerHTML = `<div class="muted" style="color:var(--accent);">${escapeHtmlTM(e.message)}</div>`;
+    if (translateModels.length) boxTranslate.innerHTML = `<div class="muted" style="color:var(--accent);">${escapeHtmlTM(e.message)}</div>`;
+  }
+}
+
+function renderBench(ch){
+  document.getElementById("topic-current").textContent = "Đang dùng: " + (ch.ten || "—");
+  if (!ch.ket_qua){ document.getElementById("bench-result").innerHTML = ""; return; }
+  const rows = ch.ket_qua.map(r => `<tr ${r.key === ch.key ? 'style="background:var(--hl-soft);"' : ""}>
+    <td>${r.key === ch.key ? "🏆 " : ""}<b style="color:var(--text);">${escapeHtml(r.mo_hinh)}</b></td>
+    <td>${r.loi ? `<span class="tag echo" title="${escapeHtml(r.loi)}">lỗi</span>` : (soTP(r.macro_f1) || "—")}</td>
+    <td>${soTP(r.accuracy) || "—"}</td><td>${soTP(r.f1_tieng_viet) || "—"}</td><td>${soTP(r.f1_tap_con) || "—"}</td>
+    <td>${soTP(r.ms_moi_cau) || "—"}</td><td>${soTP(r.giay_huan_luyen) || "—"}</td></tr>`).join("");
+  document.getElementById("bench-result").innerHTML = `
+    <div class="btn-row small-text dim" style="gap:14px;margin-bottom:8px;">
+      <span>Chạy lúc <b>${new Date(ch.chay_luc).toLocaleString(UI_LOCALE)}</b></span>
+      <span>${fmtNum(ch.so_mau)} câu có nhãn (huấn luyện ${fmtNum(ch.so_mau_train)} / kiểm tra ${fmtNum(ch.so_mau_test)})</span>
+      <span>${escapeHtml(ch.ly_do || "")}</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Mô hình</th><th>F1 trung bình các lớp %</th><th>Độ chính xác %</th><th>F1 tiếng Việt %</th><th>F1 tập con chung %</th><th>ms / câu</th><th>Giây huấn luyện</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+async function runBenchmark(btn){
+  btn.disabled = true;
+  try{
+    const r = await apiPost("/api/topic_models/benchmark_start", { include_zero_shot: document.getElementById("bench-zs").checked });
+    await trackBench(r.job_id, btn);
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+async function trackBench(jobId, btn){
+  btn = btn || document.getElementById("btn-bench");
+  const job = await followJob(jobId, document.getElementById("bench-progress"), { titles: { running: "Đang chạy thử các mô hình…", done: "Đã chọn mô hình tốt nhất", error: "Đánh giá chuẩn gặp lỗi", cancelled: "Đã hủy" } });
+  if (job.trang_thai === "done"){ renderBench(job.ket_qua); showNotice(btn, "Đã chọn: " + job.ket_qua.ten, "ok"); }
+  else if (job.trang_thai === "error") showNotice(btn, job.loi, "err");
+}
+(async function(){
+  try{ renderBench(await apiGet("/api/topic_models/current")); }catch(e){}
+  const job = await latestJob("topic_benchmark");
+  if (job && job.trang_thai === "running") trackBench(job.job_id);
+})();
+</script>
+{% endblock %}

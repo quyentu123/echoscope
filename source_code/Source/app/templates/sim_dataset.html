@@ -1,0 +1,1443 @@
+{% extends "base.html" %}
+{% block title %}Mô phỏng dữ liệu{% endblock %}
+{% block content %}
+<style>
+.pk-toggle{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;margin-left:-6px;padding:0;border:0;background:transparent;color:var(--text-dim);cursor:pointer;font-size:10px;line-height:1;}
+.pk-toggle:hover,.picker-head.pk-head:hover .pk-toggle{color:var(--text);}
+.pk-toggle .tri{display:inline-block;transition:transform .18s;}
+.picker.collapsed .pk-toggle .tri{transform:rotate(-90deg);}
+.picker-head.pk-head{cursor:pointer;user-select:none;}
+.picker-head.pk-head:hover{background:var(--panel-3);}
+.picker.collapsed > .picker-body{display:none !important;}
+.picker.collapsed > .picker-head{border-bottom:0;}
+#up-q{background:var(--input-deep);border-color:var(--border);}
+#up-q:focus{border-color:var(--hl-border);outline:0;}
+.sim-tabs{max-width:460px;margin:0 0 16px;}
+.sim-tabs button{font-size:13.5px;padding:8px 12px;}
+.sw-wrap{border:1px solid var(--border);border-radius:14px;padding:0 16px 16px;background:var(--panel-2);}
+.sw-wrap-head{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin:0 -16px 16px;padding:12px 16px 0;}
+.sw-wrap-title{font-weight:600;font-size:15px;padding-bottom:10px;}
+.sw-subtabs{display:flex;gap:4px;}
+.sw-subtabs button{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--text-dim);font:inherit;font-size:13.5px;padding:8px 12px 9px;cursor:pointer;margin-bottom:-1px;}
+.sw-subtabs button:hover{color:var(--text);}
+.sw-subtabs button.on{color:var(--text);border-bottom-color:var(--accent);font-weight:600;}
+.sw-adv{margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:0 14px;}
+.sw-adv > summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:13.5px;list-style-position:inside;}
+.sw-adv[open] > summary{border-bottom:1px solid var(--border);margin-bottom:4px;}
+.sw-adv[open]{padding-bottom:14px;}
+.sw-adv-group{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text-dim);margin:14px 0 8px;}
+.sw-adv-changed{color:var(--accent);font-weight:500;}
+.src-hint{font-size:13px;color:var(--text-dim);}
+.src-hint.can-chon{color:var(--warn-text);font-weight:600;}
+.src-hint b{color:var(--text);}
+.miss-box{margin-top:12px;font-size:13px;}
+.miss-box > summary{cursor:pointer;color:var(--text-dim);}
+.src-grid.dang-tai{min-height:330px;}
+.sum-slot #result-box{margin-top:14px !important;padding-top:14px;border-top:1px solid var(--border);}
+.sum-slot #result-box > .card{border:0;padding:0;background:none;box-shadow:none;margin:0;}
+#btn-run-now,#sw-btn-run-now{display:none !important;}
+.rp-table td,.rp-table th{vertical-align:top;}
+.rp-table .tag{white-space:nowrap;}
+.rp-table td.num{font-family:var(--font-mono);text-align:right;white-space:nowrap;}
+.rp-title a{color:var(--text);text-decoration:none;font-weight:500;}
+.rp-title a:hover{text-decoration:underline;}
+.rp-verdict{font-size:12px;color:var(--text-dim);margin-top:4px;line-height:1.45;}
+.rp-src{font-size:11.5px;margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 10px;}
+.rp-src a{color:var(--info);}
+.rp-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;}
+.rp-form .wide{grid-column:span 2;}
+.rp-form .full{grid-column:1/-1;}
+.rp-form textarea{min-height:56px;resize:vertical;}
+.rp-params{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;}
+.rp-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--panel-3);min-width:160px;}
+.rp-bar span{display:block;height:100%;}
+.rp-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--text-dim);margin:6px 0 10px;}
+.rp-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+.swt-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
+.swt-tools input[type=search]{min-width:220px;flex:1 1 220px;max-width:340px;}
+.swt-sum{font-size:12.5px;color:var(--text-dim);margin:2px 0 8px;}
+.swt-sum b{color:var(--text);}
+.swt-list{max-height:420px;overflow:auto;border:1px solid var(--border);border-radius:10px;}
+.swt-list table{margin:0;}
+.swt-list thead th{position:sticky;top:0;background:var(--panel-2);z-index:1;}
+.swt-list tr.off td:not(:first-child){opacity:.45;}
+.swt-nhan{display:block;cursor:pointer;user-select:none;} .swt-nhan.khoa{cursor:default;}
+.swt-w{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.swt-w input[type=range]{width:120px;}
+.swt-w .rp-mini{min-width:34px;text-align:right;}
+.swt-ch{margin-top:14px;border-top:1px solid var(--border);padding-top:12px;}
+.swt-ch-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;}
+.swt-ch-row select{width:auto;min-width:220px;max-width:360px;flex:0 1 auto;}
+.swt-ch-row .rp-mini{min-width:58px;}
+.rp-mini{font-size:11.5px;color:var(--text-dim);font-family:var(--font-mono);}
+@media (max-width:900px){.rp-form,.rp-params{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.rp-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
+.rp-filter input[type=search]{flex:1;min-width:200px;}
+.rp-group td{background:var(--panel-2);font-weight:600;font-size:12.5px;}
+.rp-est{font-size:10.5px;}
+#rp-bo .btn:not(.ghost) .rp-mini{color:inherit;opacity:.85;}
+.rp-thread-row > td{background:var(--panel-2);}
+.fb-post{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--panel);max-width:720px;}
+.fb-head{font-weight:600;margin-bottom:4px;}
+.fb-stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text-dim);border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:6px;}
+.fb-c{display:flex;gap:8px;margin-top:8px;align-items:flex-start;}
+.fb-av{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font:600 10px var(--font-mono);color:#fff;}
+.fb-bubble{background:var(--panel-2);border-radius:14px;padding:6px 11px;max-width:560px;}
+.fb-name{font-size:12px;font-weight:600;}
+.fb-text{font-size:13px;line-height:1.4;}
+.fb-meta{font-size:11px;color:var(--text-faint);margin:2px 0 0 4px;display:flex;gap:10px;align-items:center;}
+.fb-replies{margin-left:36px;}
+.fb-share{font-size:12.5px;margin-top:6px;}
+.fb-st{display:inline-block;width:8px;height:8px;border-radius:50%;}
+</style>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Mô phỏng dữ liệu</h1>
+  </div>
+</div>
+
+<div class="seg sim-tabs" id="sim-tabs" role="tablist">
+  <button type="button" role="tab" data-tab="ds" class="on" onclick="setSimTab('ds')">Từ bộ dữ liệu đã nạp</button>
+  <button type="button" role="tab" data-tab="sw" onclick="setSimTab('sw')">Mô phỏng mạng xã hội</button>
+</div>
+
+<div id="tab-ds">
+<div class="card ds-build-top" style="margin-bottom:16px;">
+  <div class="btn-row">
+    <button class="btn big" id="btn-build" onclick="buildDataset(this)">▶ Tạo bộ dữ liệu mô phỏng</button>
+    <button class="btn big run-now" id="btn-run-now" style="display:none;" onclick="runPipelineNow(this)">▶ Chạy phân tích ngay</button>
+    <span class="src-hint" id="src-hint" role="status">Đang đọc danh sách nguồn…</span>
+  </div>
+  <div id="build-progress" style="display:none;"></div>
+  <div class="sum-slot" data-tab="ds"></div>
+</div>
+
+<div class="picker">
+  <div class="picker-head pk-head" onclick="onPickerHeadClick(event, this)">
+    <span class="picker-title">Chọn nguồn &amp; số người dùng lấy mẫu</span>
+    <button type="button" class="pk-toggle" aria-expanded="true" title="Thu gọn / mở rộng" onclick="event.stopPropagation(); togglePicker(this)"><span class="tri">▼</span></button>
+  </div>
+  <div class="picker-body">
+    <div class="sel-toolbar">
+      <input type="checkbox" id="chk-all-sources" aria-label="Chọn tất cả nguồn" onchange="onAllSourcesBox()">
+      <label for="chk-all-sources" style="cursor:pointer;">Chọn tất cả nguồn</label>
+      <label for="chk-all-sources" class="small-text dim" id="src-count" style="cursor:pointer;">0/0 nguồn được chọn</label>
+    </div>
+    <div class="src-grid dang-tai" id="src-grid"><div class="muted">Đang tải…</div></div>
+    <details class="miss-box" id="miss-box" style="display:none;">
+      <summary id="miss-title"></summary>
+      <div class="small-text dim" style="margin:8px 0;">Tải các bộ này về thư mục bộ dữ liệu, hoặc đổi thư mục ở mục Nâng cao bên dưới.</div>
+      <div class="src-grid" id="miss-grid"></div>
+    </details>
+  </div>
+</div>
+
+<div class="picker">
+  <div class="picker-head pk-head" onclick="onPickerHeadClick(event, this)">
+    <span class="picker-title">Bộ dữ liệu đã từng thêm vào EchoScope</span>
+    <button type="button" class="pk-toggle" aria-expanded="true" title="Thu gọn / mở rộng" onclick="event.stopPropagation(); togglePicker(this)"><span class="tri">▼</span></button>
+    <span class="small-text dim" style="margin-left:auto;">Đã chọn: <b id="up-count">0</b> tệp</span>
+  </div>
+  <div class="picker-body">
+    <div class="btn-row" style="margin-bottom:10px;">
+      <input type="text" id="up-q" aria-label="Tìm bộ dữ liệu theo tên" placeholder="Tìm theo tên…" style="flex:1;min-width:200px;" oninput="renderUploaded()">
+      <div class="chip-row" id="up-filters">
+        <button class="btn small" data-f="all" onclick="setUpFilter('all')">Tất cả</button>
+        <button class="btn ghost small" data-f="ok" onclick="setUpFilter('ok')">Dùng được</button>
+        <button class="btn ghost small" data-f="map" onclick="setUpFilter('map')">Cần ánh xạ cột</button>
+        <button class="btn ghost small" data-f="sim" onclick="setUpFilter('sim')">Bản mô phỏng</button>
+      </div>
+    </div>
+    <div class="sel-toolbar">
+      <input type="checkbox" id="chk-all-up" aria-label="Chọn tất cả tệp đang hiện" onchange="onAllUpBox()">
+      <label for="chk-all-up" style="cursor:pointer;">Chọn tất cả tệp đang hiện</label>
+      <label for="chk-all-up" class="small-text dim" id="up-sel-count" style="cursor:pointer;"></label>
+    </div>
+    <div class="up-list" id="up-list"><div class="muted">Đang tải…</div></div>
+  </div>
+</div>
+
+<details class="card sec" id="ds-adv" style="margin:16px 0;">
+  <summary class="sec-head">Nâng cao <span class="small-text muted" style="font-weight:400;">(thư mục bộ dữ liệu, số buồng, chế độ vá, hạt giống)</span></summary>
+  <div class="field">
+    <label class="field-label" for="root-input">Thư mục chứa bộ dữ liệu</label>
+    <div class="btn-row">
+      <input type="text" id="root-input" class="mono" style="flex:1;min-width:200px;">
+      <button class="btn secondary" onclick="runWithLoading(this, () => loadSources(document.getElementById('root-input').value))">Kiểm tra</button>
+    </div>
+  </div>
+  <div class="patch-grid">
+    <div class="field">
+      <label class="field-label" for="muc-tieu-buong">Mục tiêu số buồng</label>
+      <select id="muc-tieu-buong" onchange="showPatchHint()"><option value="0">0</option><option value="-1">Ngẫu nhiên — theo dữ liệu</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="che-do-va">Chế độ vá</label>
+      <select id="che-do-va" onchange="showPatchHint()">
+        <option value="khong_va">Không vá</option>
+        <option value="chi_them_du_lieu_that">Chỉ thêm dữ liệu thật</option>
+        <option value="va_canh" selected>Vá cạnh (khép vòng, gắn kết, đồng nhất)</option>
+        <option value="cho_phep_tong_hop">Cho phép cấy buồng tổng hợp</option>
+      </select>
+      <div class="small-text dim" id="che-do-hint" style="margin-top:4px;"></div>
+    </div>
+    <div class="field">
+      <div class="field-row" style="margin:0;"><label class="field-label" for="ty-le-va">Tỷ lệ vá tối đa</label><span class="val" id="v-ty-le-va">20%</span></div>
+      <input type="range" id="ty-le-va" min="5" max="40" step="1" value="20" oninput="document.getElementById('v-ty-le-va').textContent=this.value+'%'">
+    </div>
+    <div class="field">
+      <label class="field-label" for="seed">Hạt giống</label>
+      <input type="number" id="seed" value="42" min="1" max="99999">
+      <div class="small-text dim" style="margin-top:4px;">Cùng hạt giống và cùng nguồn thì ra cùng một bộ dữ liệu.</div>
+    </div>
+  </div>
+</details>
+
+</div>
+
+<div id="tab-sw" class="sw-wrap" style="display:none;">
+  <div class="sw-wrap-head">
+    <div class="sw-subtabs" id="sw-sub-tabs" role="tablist">
+      <button type="button" role="tab" data-sub="posts" onclick="setSwSub('posts')">Các bài viết đã thêm <span class="rp-mini" id="sw-sub-count"></span></button>
+      <button type="button" role="tab" data-sub="sim" class="on" onclick="setSwSub('sim')">Mô phỏng</button>
+    </div>
+  </div>
+
+<div id="sw-sub-posts" style="display:none;">
+<div class="picker">
+    <div class="picker-head pk-head" onclick="onPickerHeadClick(event, this)">
+      <span class="picker-title">Các bài viết đã thêm</span>
+      <button type="button" class="pk-toggle" aria-expanded="true" title="Thu gọn / mở rộng" onclick="event.stopPropagation(); togglePicker(this)"><span class="tri">▼</span></button>
+      <span class="small-text dim" style="margin-left:auto;">Tổng: <b id="rp-count">0</b> bài</span>
+    </div>
+    <div class="picker-body">
+      <div class="sel-toolbar">
+        <button type="button" class="btn small" id="rp-them" onclick="rpOpenForm()">+ Thêm bài viết</button>
+        {% if la_may_nay %}<span class="sel-actions">
+          <button type="button" class="btn ghost small" onclick="rpReset(this)">Khôi phục bộ mặc định</button>
+        </span>{% endif %}
+      </div>
+      <div class="rp-filter">
+        <div class="chip-row" id="rp-bo"></div>
+        <input type="search" id="rp-q" placeholder="Tìm theo tiêu đề, chủ đề, mã bài…" oninput="rpRender()">
+      </div>
+      <div class="table-wrap"><table class="rp-table">
+        <thead><tr><th>Bài viết &amp; kết quả kiểm chứng</th><th>Chủ đề</th><th>Nhãn</th>
+          <th class="num">Cảm xúc</th><th class="num">Bình luận</th><th class="num">Chia sẻ</th><th></th></tr></thead>
+        <tbody id="rp-body"><tr><td colspan="7" class="muted">Đang tải…</td></tr></tbody>
+      </table></div>
+
+      <form id="rp-form" class="card" style="display:none;margin-top:12px;" onsubmit="event.preventDefault(); rpSave(this);">
+        <div class="card-title" style="font-size:14px;" id="rp-form-title">Thêm bài viết</div>
+        <input type="hidden" name="id">
+        <div class="rp-form">
+          <div class="field wide"><label class="field-label">Tiêu đề / nội dung chính *</label><input name="title" required maxlength="300"></div>
+          <div class="field"><label class="field-label">Chủ đề *</label><input name="topic" required maxlength="80" list="rp-topics"></div>
+          <div class="field"><label class="field-label">Ngày đăng</label><input name="posted_at" type="date"></div>
+          <div class="field wide"><label class="field-label">Liên kết bài viết</label><input name="url" type="url" placeholder="https://www.facebook.com/share/p/…"></div>
+          <div class="field"><label class="field-label">Nhóm / trang</label><input name="group" maxlength="120"></div>
+          <div class="field"><label class="field-label">Bộ bài viết</label><input name="bo" maxlength="80" list="rp-bos" placeholder="vd. Tin giả VN 2026"></div>
+          <div class="field" style="align-self:end;"><label class="small-text" style="cursor:pointer;"><input type="checkbox" name="uoc_luong"> Chưa có số tương tác (để mô phỏng ước lượng)</label></div>
+          <div class="field"><label class="field-label">Nhãn kiểm chứng</label>
+            <select name="label" onchange="rpLabelDefaults(this.form)">
+              <option value="real">Thật</option><option value="fake">Giả</option>
+              <option value="unverified" selected>Chưa xác minh</option><option value="misleading">Gây hiểu lầm</option>
+            </select></div>
+          <div class="field"><label class="field-label">Cảm xúc</label><input name="reactions" type="number" min="0" value="0"></div>
+          <div class="field"><label class="field-label">Bình luận</label><input name="comments" type="number" min="0" value="0"></div>
+          <div class="field"><label class="field-label">Chia sẻ</label><input name="shares" type="number" min="0" value="0"></div>
+          <div class="field"><label class="field-label">Độ tin cậy (0–1)</label><input name="credibility" type="number" min="0" max="1" step="0.05" value="0.3"></div>
+          <div class="field"><label class="field-label">Mức giật gân (0–1)</label><input name="sensational" type="number" min="0" max="1" step="0.05" value="0.6"></div>
+          <div class="field"><label class="field-label">% bình luận tin / ủng hộ</label><input name="st_support" type="number" min="0" max="100" value="40"></div>
+          <div class="field"><label class="field-label">% bình luận phản bác</label><input name="st_refute" type="number" min="0" max="100" value="20"></div>
+          <div class="field"><label class="field-label">% trung lập</label><input name="st_neutral" type="number" min="0" max="100" value="40"></div>
+          <div class="field full"><label class="field-label">Kết luận kiểm chứng</label><textarea name="verdict" maxlength="1000" placeholder="Vì sao thật / giả, ai đã đưa tin hoặc bác bỏ…"></textarea></div>
+          <div class="field full"><label class="field-label">Nguồn kiểm chứng (mỗi dòng 1 liên kết)</label><textarea name="sources"></textarea></div>
+        </div>
+        <datalist id="rp-topics"></datalist>
+        <datalist id="rp-bos"></datalist>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn" type="submit">Lưu bài viết</button>
+          <button class="btn ghost" type="button" onclick="rpHuyForm()">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="sw-sub-sim">
+  <div class="picker" id="swt-box" style="display:none;">
+    <div class="picker-head pk-head" onclick="onPickerHeadClick(event, this)">
+      <span class="picker-title">Chủ đề đưa vào mô phỏng <span class="rp-mini" id="swt-head-count"></span></span>
+      <button type="button" class="pk-toggle" aria-expanded="true" title="Thu gọn / mở rộng" onclick="event.stopPropagation(); togglePicker(this)"><span class="tri">▼</span></button>
+    </div>
+    <div class="picker-body">
+      <div class="small-text dim" style="margin-bottom:8px;">Tích chủ đề để lấy toàn bộ bài của chủ đề đó (bài thật, biến thể và bài từ bộ dữ liệu ngoài); kho bài được lọc trước khi chạy. Thanh kéo là mức được chú ý: lớn hơn 1 thì nhiều cộng đồng quan tâm hơn và bài lan xa hơn.</div>
+      <div class="swt-tools">
+        <input type="search" id="swt-q" placeholder="Lọc chủ đề…" oninput="swtRender()">
+        <button type="button" class="btn ghost" onclick="swtBulk('all')">Chọn tất cả</button>
+        <button type="button" class="btn ghost" onclick="swtBulk('none')">Bỏ chọn tất cả</button>
+        <button type="button" class="btn ghost" onclick="swtBulk('invert')">Đảo chọn</button>
+        <button type="button" class="btn ghost" onclick="swtBulk('shown')" title="Chọn đúng các chủ đề đang hiện theo ô lọc">Chỉ chọn chủ đề đang hiện</button>
+        <button type="button" class="btn ghost" onclick="swtBulk('fake')">Chỉ chủ đề nhiều tin giả (≥ 50%)</button>
+        <button type="button" class="btn ghost" onclick="swtBulk('cand')">Chỉ ứng viên buồng</button>
+        <button type="button" class="btn ghost" onclick="swtResetWeights()">Đặt lại tỉ trọng</button>
+        <label class="small-text" style="display:flex;gap:6px;align-items:center;margin-left:auto;"><input type="checkbox" id="swt-junk" checked onchange="swtSummary()"> Có tin rác (meme, câu tương tác)</label>
+      </div>
+      <div class="swt-sum" id="swt-sum" role="status"></div>
+      <div class="swt-list"><table class="rp-table"><thead><tr><th style="width:30px;"><input type="checkbox" id="swt-all" title="Chọn / bỏ chọn tất cả chủ đề đang hiện" onchange="swtBulk(this.checked ? 'shown-add' : 'shown-remove')"></th><th>Chủ đề</th><th class="num">Số bài</th><th class="num">Tin giả</th><th>Tỉ trọng quan tâm</th><th></th></tr></thead><tbody id="swt-rows"></tbody></table></div>
+      <div class="swt-ch">
+        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+          <b style="font-size:13.5px;">Buồng thiết kế</b>
+          <label class="small-text"><input type="radio" name="swt-ch-mode" value="tu_dong" checked onchange="swtChMode(this.value)"> Hệ thống tự chọn chủ đề (theo ô “Số buồng thiết kế”)</label>
+          <label class="small-text"><input type="radio" name="swt-ch-mode" value="chi_dinh" onchange="swtChMode(this.value)"> Tự chỉ định chủ đề và kiểu buồng</label>
+        </div>
+        <div id="swt-ch-body" style="display:none;">
+          <div id="swt-ch-rows"></div>
+          <div class="swt-tools" style="margin-top:6px;">
+            <button type="button" class="btn ghost" onclick="swtChAdd()">+ Thêm buồng</button>
+            <button type="button" class="btn ghost" onclick="swtChEach('de_tin')" title="Mỗi chủ đề đang chọn một buồng dễ tin">Mỗi chủ đề một buồng dễ tin</button>
+            <button type="button" class="btn ghost" onclick="swtChEach('phan_bac')" title="Mỗi chủ đề đang chọn một buồng phản bác">Mỗi chủ đề một buồng phản bác</button>
+            <button type="button" class="btn ghost" onclick="swtChClear()">Xoá hết buồng</button>
+          </div>
+          <div class="small-text dim">Buồng dễ tin: thành viên tin và lan truyền tin giả của chủ đề. Buồng phản bác: cùng bác bỏ, ít tin giả. Có thể đặt nhiều buồng cùng một chủ đề (là các nhóm tách biệt).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="picker">
+    <div class="picker-head pk-head" onclick="onPickerHeadClick(event, this)">
+      <span class="picker-title">Tham số mạng xã hội</span>
+      <button type="button" class="pk-toggle" aria-expanded="true" title="Thu gọn / mở rộng" onclick="event.stopPropagation(); togglePicker(this)"><span class="tri">▼</span></button>
+    </div>
+    <div class="picker-body">
+      <div class="chip-row" id="sw-presets" style="margin-bottom:10px;"></div>
+      <div class="rp-params">
+        <div class="field"><label class="field-label" for="sw-n_users">Số người dùng</label><input id="sw-n_users" type="number" min="1000" max="50000" step="1000"></div>
+        <div class="field"><label class="field-label" for="sw-n_chambers">Số buồng thiết kế</label><select id="sw-n_chambers" onchange="swNote()"><option value="0">0</option><option value="-1">Ngẫu nhiên — theo dữ liệu</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option></select></div>
+        <div class="field"><label class="field-label" for="sw-seed">Hạt giống</label><input id="sw-seed" type="number" min="1" max="99999" value="42"></div>
+      </div>
+      <details class="sw-adv" id="sw-adv">
+        <summary>Tùy chỉnh nâng cao <span class="small-text dim" id="sw-adv-state">— đang dùng giá trị mặc định của cấu hình đã chọn</span></summary>
+        <div class="sw-adv-group">Nội dung</div>
+        <div class="rp-params">
+        <div class="field"><label class="field-label" for="sw-external_posts">Bài từ bộ dữ liệu ngoài</label><input id="sw-external_posts" type="number" min="0" max="20000" step="500"></div>
+        <div class="field"><label class="field-label" for="sw-junk_posts">Số tin rác</label><input id="sw-junk_posts" type="number" min="0" max="20000" step="100"></div>
+        <div class="field"><label class="field-label" for="sw-variants_fake">Biến thể / tin cổ xuý</label><input id="sw-variants_fake" type="number" min="0" max="10"></div>
+        <div class="field"><label class="field-label" for="sw-variants_real">Biến thể / tin thật</label><input id="sw-variants_real" type="number" min="0" max="10"></div>
+        <div class="field">
+          <label class="field-label" for="sw-chamber_from_candidates">Chủ đề lõi của buồng</label>
+          <select id="sw-chamber_from_candidates"><option value="1" selected>Ưu tiên chủ đề thống nhất ứng viên</option><option value="0">Chủ đề nhiều tin cổ xuý nhất</option></select>
+        </div>
+        </div>
+        <div class="sw-adv-group">Mạng &amp; cộng đồng</div>
+        <div class="rp-params">
+        <div class="field"><label class="field-label" for="sw-n_communities">Số cộng đồng tiềm ẩn</label><input id="sw-n_communities" type="number" min="6" max="120"></div>
+        <div class="field"><label class="field-label" for="sw-follow_mean">Theo dõi trung bình / người</label><input id="sw-follow_mean" type="number" min="5" max="80"></div>
+        <div class="field"><label class="field-label" for="sw-homophily_main">Đồng loại – cộng đồng thường</label><input id="sw-homophily_main" type="number" min="0" max="0.99" step="0.01"></div>
+        <div class="field"><label class="field-label" for="sw-homophily_chamber">Đồng loại – buồng</label><input id="sw-homophily_chamber" type="number" min="0" max="0.99" step="0.01"></div>
+        <div class="field"><label class="field-label" for="sw-chamber_activity">Hệ số hoạt động của buồng</label><input id="sw-chamber_activity" type="number" min="0.5" max="5" step="0.1"></div>
+        <div class="field"><label class="field-label" for="sw-emergent_frac" title="Tỉ lệ cộng đồng thường đã nghiêng về một phía, có thể tự thành buồng qua tương tác">Cộng đồng dễ phân cực</label><input id="sw-emergent_frac" type="number" min="0" max="0.5" step="0.01"></div>
+        </div>
+        <div class="sw-adv-group">Thời gian &amp; tăng trưởng</div>
+        <div class="rp-params">
+        <div class="field"><label class="field-label" for="sw-days">Số ngày mô phỏng</label><input id="sw-days" type="number" min="7" max="365"></div>
+        <div class="field"><label class="field-label" for="sw-epochs">Số giai đoạn</label><input id="sw-epochs" type="number" min="1" max="12"></div>
+        <div class="field"><label class="field-label" for="sw-growth_frac" title="Tỉ lệ người dùng vào mạng sau giai đoạn 1, phần lớn qua lời mời của người quen">Người dùng tham gia dần</label><input id="sw-growth_frac" type="number" min="0" max="0.8" step="0.05"></div>
+        <div class="field"><label class="field-label" for="sw-churn_frac" title="Tỉ lệ người ít hoạt động rời mạng sau mỗi giai đoạn">Rời mạng mỗi giai đoạn</label><input id="sw-churn_frac" type="number" min="0" max="0.3" step="0.01"></div>
+        <div class="field">
+          <label class="field-label" for="sw-diurnal">Giờ đăng bài</label>
+          <select id="sw-diurnal"><option value="1" selected>Theo nhịp trong ngày (trưa, tối cao điểm)</option><option value="0">Đều cả ngày</option></select>
+        </div>
+        </div>
+        <div class="sw-adv-group">Hành vi người dùng</div>
+        <div class="rp-params">
+        <div class="field"><label class="field-label" for="sw-unfollow_prob">Bỏ theo dõi khi bất đồng</label><input id="sw-unfollow_prob" type="number" min="0" max="1" step="0.05"></div>
+        <div class="field"><label class="field-label" for="sw-selective_unfollow" title="Người đã phân cực bỏ theo dõi người lệch xa và theo dõi người cùng phe trong nhóm">Bỏ theo dõi chọn lọc</label><input id="sw-selective_unfollow" type="number" min="0" max="1" step="0.05"></div>
+        <div class="field"><label class="field-label" for="sw-triadic_prob" title="Tỉ lệ người theo dõi thêm một người bạn của bạn cùng quan điểm sau mỗi giai đoạn">Theo dõi bạn của bạn</label><input id="sw-triadic_prob" type="number" min="0" max="1" step="0.05"></div>
+        <div class="field"><label class="field-label" for="sw-interest_drift" title="Sở thích dịch về chủ đề vừa tương tác, nên bảng tin gợi ý thêm chủ đề đó">Sở thích trôi theo tương tác</label><input id="sw-interest_drift" type="number" min="0" max="1" step="0.05"></div>
+        <div class="field"><label class="field-label" for="sw-tag_prob" title="Xác suất người bình luận gắn thẻ một người bạn vào xem bài">Gắn thẻ bạn bè khi bình luận</label><input id="sw-tag_prob" type="number" min="0" max="1" step="0.01"></div>
+        <div class="field"><label class="field-label" for="sw-algo_bias" title="Thuật toán gợi ý bài cổ xuý cho người đang tin, bài bác bỏ cho người đang bác">Gợi ý thiên quan điểm</label><input id="sw-algo_bias" type="number" min="0" max="3" step="0.1"></div>
+        <div class="field"><label class="field-label" for="sw-conformity" title="Mỗi giai đoạn, quan điểm dịch về trung bình người mình theo dõi nếu không quá khác mình (Hegselmann–Krause)">Chịu ảnh hưởng số đông</label><input id="sw-conformity" type="number" min="0" max="1" step="0.05"></div>
+        <div class="field"><label class="field-label" for="sw-group_polarization" title="Cùng phe với người mình theo dõi thì cực đoan thêm mỗi giai đoạn">Phân cực nhóm</label><input id="sw-group_polarization" type="number" min="0" max="0.3" step="0.01"></div>
+        <div class="field"><label class="field-label" for="sw-backfire" title="Phản bác nội dung trái quan điểm làm mình tin chắc hơn">Hiệu ứng phản tác dụng</label><input id="sw-backfire" type="number" min="0" max="0.3" step="0.01"></div>
+        </div>
+        <div class="sw-adv-group">Xuất bộ dữ liệu</div>
+        <div class="rp-params">
+        <div class="field">
+          <label class="field-label" for="sw-include_follow">Xuất cạnh theo dõi</label>
+          <select id="sw-include_follow"><option value="1" selected>Có (quan hệ theo dõi)</option><option value="0">Không — chỉ tương tác</option></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="sw-va">Chế độ vá khi dựng bộ dữ liệu</label>
+          <select id="sw-va">
+            <option value="khong_va" selected>Không vá — giữ thuần mô phỏng</option>
+            <option value="va_canh">Vá cạnh (ghi rõ trong hồ sơ)</option>
+          </select>
+        </div>
+        </div>
+      </details>
+      <div class="small-text dim" id="sw-note" style="margin-top:8px;"></div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn big" id="sw-btn-build" onclick="swBuild(this)">▶ Tạo bộ dữ liệu &amp; nạp vào phiên</button>
+        <button class="btn big run-now" id="sw-btn-run-now" style="display:none;" onclick="runPipelineNow(this)">▶ Chạy phân tích ngay</button>
+        <button class="btn secondary" id="sw-btn-preview" onclick="swPreview(this)">Xem trước mô phỏng</button>
+      </div>
+      <div id="sw-progress" style="display:none;"></div>
+      <div class="sum-slot" data-tab="sw"></div>
+    </div>
+  </div>
+  <div class="picker collapsed" id="sw-topics-box" style="display:none;">
+    <div class="picker-head pk-head" onclick="onPickerHeadClick(event, this)">
+      <span class="picker-title">Chủ đề từ bộ dữ liệu ngoài &amp; ứng viên buồng</span>
+      <button type="button" class="pk-toggle" aria-expanded="false" title="Thu gọn / mở rộng" onclick="event.stopPropagation(); togglePicker(this)"><span class="tri">▼</span></button>
+    </div>
+    <div class="picker-body" id="sw-topics"></div>
+  </div>
+  <div id="sw-report" style="display:none;"></div>
+</div>
+</div>
+
+
+<div id="manifest-box" style="display:none;margin-top:16px;"></div>
+
+<div id="result-box" style="display:none;margin-top:16px;">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div class="card-title">Bộ dữ liệu đã tạo &amp; nạp vào phiên</div>
+      <div class="btn-row">
+        <button class="btn" onclick="runPipelineNow(this)">▶ Chạy phân tích ngay</button>
+        <a class="btn ghost" href="/data-view">Xem dữ liệu</a>
+      </div>
+    </div>
+    <div class="grid grid-4" id="sum-cards" style="margin-top:12px;"></div>
+  </div>
+</div>
+
+<details class="card fold-card ds-only" style="margin-top:16px;">
+  <summary class="card-title">Nguồn dữ liệu tham khảo </summary>
+  <div id="refs-box" style="margin-top:10px;"><div class="muted">Chưa tạo bộ dữ liệu mô phỏng nào trong phiên này.</div></div>
+  <div class="card-title" style="font-size:14px;margin-top:20px;">Trích dẫn</div>
+  <div class="src-grid" id="cite-box" style="margin-top:8px;"></div>
+  <div class="card-title" style="font-size:14px;margin-top:20px;">Nguồn bên ngoài có thể bổ sung</div>
+  <div id="ext-box" style="margin-top:8px;"></div>
+</details>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const DEFAULTS = {
+  politisky24: { on: true, budget: 800 },
+  garimella:   { on: true, budget: 800, topics: ["beefban", "gunsense", "baltimore", "germanwings"] },
+  mcfake:      { on: true, budget: 800, topics: ["politics", "covid19"] },
+  pheme:       { on: true, budget: 600 },
+  twitter16:   { on: false, budget: 300 },
+  synthetic:   { on: false, budget: 200 },
+};
+const LOAI = { quan_diem: ["Quan điểm", "info"], tin_gia: ["Tin giả", "echo"], tong_hop: ["Tổng hợp", "topo"] };
+let SOURCES = [];
+function onPickerHeadClick(ev, head){
+  if (ev.target.closest("input, select, textarea, a, button:not(.pk-toggle)")) return;
+  togglePicker(head.querySelector(".pk-toggle"));
+}
+function togglePicker(btn){
+  const box = btn.closest(".picker");
+  const collapsed = box.classList.toggle("collapsed");
+  btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+}
+
+let UPLOADED = [];
+let upFilter = "all";
+const UP_SEL_KEY = "sim_uploaded_sel";
+let upSel = {};
+try { upSel = JSON.parse(localStorage.getItem(UP_SEL_KEY) || "{}") || {}; } catch(e) { upSel = {}; }
+
+function saveUpSel(){
+  try { localStorage.setItem(UP_SEL_KEY, JSON.stringify(upSel)); } catch(e) {}
+  document.getElementById("up-count").textContent = Object.keys(upSel).length;
+}
+
+function setUpFilter(f){
+  upFilter = f;
+  document.querySelectorAll("#up-filters button").forEach(b => b.classList.toggle("ghost", b.dataset.f !== f));
+  renderUploaded();
+}
+
+function upRow(u){
+  const sel = upSel[u.stored_filename];
+  const date = u.them_luc ? new Date(u.them_luc).toLocaleDateString(UI_LOCALE) : "";
+  const sf = escapeHtml(u.stored_filename);
+  const budget = sel ? sel.budget : 800;
+  return `<div class="src-option ${u.dung_duoc ? (sel ? "checked" : "") : "missing"}${u.stored_filename === upJustPicked ? " just-moved" : ""}">
+    <input type="checkbox" aria-label="Chọn ${escapeHtml(u.ten_goc)}" ${sel ? "checked" : ""} ${u.dung_duoc ? "" : "disabled"} onchange="setSource('up:${sf}', this.checked)">
+    <div style="flex:1;min-width:0;">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <b style="word-break:break-all;">${escapeHtml(u.ten_goc)}</b>
+        <span class="tag">${escapeHtml(u.nguon_nhan || "")}</span>
+        ${u.co_quan_diem ? '<span class="tag info">quan điểm</span>' : ""}
+        <span class="small-text dim">${date} · ${fmtBytes(u.kich_thuoc)}</span>
+      </div>
+      ${u.la_ban_mo_phong ? (u.co_ho_so && u.tom_tat_buong
+        ? `<div class="chip-row" style="margin-top:4px;">${buongChips(u.tom_tat_buong)}</div>`
+        : `<div class="small-text" style="margin-top:4px;color:var(--warn);">⚠ Bản mô phỏng cũ, có thể chứa buồng cấy, không có hồ sơ.</div>`) : ""}
+      ${u.dung_duoc ? "" : `<div class="small-text" style="margin-top:4px;color:var(--accent);">⚠ ${escapeHtml(u.ly_do || "")}
+        <a href="#" onclick="mapColumns('${sf}', this);return false;">→ Ánh xạ cột</a></div>`}
+      ${sel ? `<div class="budget-wrap"><div class="field-row" style="margin:6px 0 0;"><span class="small-text muted">Người dùng tối đa</span><span class="val" id="v-up-${sf}">${budget}</span></div>
+        <input type="range" min="50" max="5000" step="50" value="${budget}" aria-label="Người dùng tối đa: ${escapeHtml(u.ten_goc)}" oninput="setUpBudget('${sf}', this.value)">
+        ${u.la_ban_mo_phong ? "" : `<label class="small-text dim"><input type="checkbox" ${sel.giu_id_goc ? "checked" : ""} onchange="setUpJoin('${sf}', this.checked)"> Nối người dùng trùng mã</label>`}</div>` : ""}
+    </div>
+  </div>`;
+}
+
+function filteredUploads(){
+  const q = document.getElementById("up-q").value.trim().toLowerCase();
+  return UPLOADED.filter(u => (!q || (u.ten_goc || "").toLowerCase().includes(q))
+    && (upFilter === "all" || (upFilter === "ok" && u.dung_duoc) || (upFilter === "map" && !u.dung_duoc) || (upFilter === "sim" && u.la_ban_mo_phong)));
+}
+const visibleUploads = () => filteredUploads().filter(u => u.dung_duoc);
+
+function setAllUploads(on){
+  const t = Date.now();
+  visibleUploads().forEach(u => {
+    const had = !!upSel[u.stored_filename];
+    toggleUp(u.stored_filename, on);
+    if (on && !had) upSel[u.stored_filename].t = t;
+  });
+  upJustPicked = null;
+  saveUpSel();
+  renderUploaded();
+}
+
+function onAllUpBox(){
+  const v = visibleUploads();
+  setAllUploads(!(v.length && v.every(u => upSel[u.stored_filename])));
+}
+
+function renderUploaded(){
+  const box = document.getElementById("up-list");
+  if (!UPLOADED.length){
+    box.innerHTML = `<div class="muted">Chưa có bộ dữ liệu nào được thêm vào EchoScope. <a href="/upload">Thêm dữ liệu</a></div>`;
+    refreshSelectionUI();
+    return;
+  }
+  const rows = filteredUploads().map((u, i) => [u, i]).sort(([a, i], [b, j]) => {
+    const sa = upSel[a.stored_filename], sb = upSel[b.stored_filename];
+    if (sa && sb) return (sb.t || 0) - (sa.t || 0) || i - j;
+    if (sa || sb) return sa ? -1 : 1;
+    return i - j;
+  }).map(([u]) => u);
+  box.innerHTML = rows.length ? rows.map(upRow).join("") : `<div class="muted">Không có tệp nào khớp.</div>`;
+  if (upJustPicked){ box.scrollTop = 0; upJustPicked = null; }
+  refreshSelectionUI();
+}
+
+function toggleUp(sf, on){
+  if (on && !upSel[sf]){
+    upSel[sf] = { budget: 800, giu_id_goc: false, t: Date.now() };
+    upJustPicked = sf;
+  } else if (!on) delete upSel[sf];
+  saveUpSel();
+}
+let upJustPicked = null;
+
+function setUpBudget(sf, v){
+  if (!upSel[sf]) return;
+  upSel[sf].budget = +v;
+  document.getElementById("v-up-" + sf).textContent = v;
+  saveUpSel();
+}
+
+function setUpJoin(sf, on){
+  if (!upSel[sf]) return;
+  upSel[sf].giu_id_goc = on;
+  saveUpSel();
+}
+
+async function mapColumns(sf, el){
+  try{
+    await apiPost("/api/reuse_uploaded_file", { stored_filename: sf });
+    location.href = "/upload";
+  }catch(e){ showNotice(el, e.message, "err"); }
+}
+
+function srcCard(s){
+  const d = DEFAULTS[s.key] || { on: false, budget: 500 };
+  const [loaiTxt, loaiCls] = LOAI[s.loai] || ["", ""];
+  const on = s.co_san && d.on;
+  const subs = (s.chu_de_con || []).map(t => `<label class="tag ${t.tranh_cai === false ? "" : "info"}" style="cursor:pointer;"><input type="checkbox" class="sub-${s.key}" value="${t.key}" ${(d.topics || []).includes(t.key) && on ? "checked" : ""} ${on ? "" : "disabled"} onchange="refreshSelectionUI()"> ${escapeHtml(t.ten)}</label>`).join(" ");
+  const topicBar = subs ? `<div class="topics-wrap ${on ? "" : "is-off"}" id="topics-${s.key}" role="group" aria-label="Chủ đề của ${escapeHtml(s.ten)}">
+      <div class="sel-toolbar sub">
+        <input type="checkbox" id="sub-all-${s.key}" aria-label="Tất cả chủ đề của ${escapeHtml(s.ten)}" onchange="onAllTopicsBox('${s.key}')">
+        <label for="sub-all-${s.key}" style="cursor:pointer;">Tất cả chủ đề</label>
+        <span class="small-text dim" id="sub-count-${s.key}"></span>
+        <span class="sel-actions">
+          <button type="button" class="btn ghost small" onclick="setAllTopics('${s.key}', true)">Chọn tất cả</button>
+          <button type="button" class="btn ghost small" onclick="setAllTopics('${s.key}', false)">Bỏ chọn tất cả</button>
+        </span>
+      </div>
+      <div class="chip-row topic-scroll">${subs}</div>
+    </div>` : "";
+  return `<div class="src-option ${s.co_san ? (on ? "checked" : "") : "missing"}" id="opt-${s.key}">
+    <input type="checkbox" id="chk-${s.key}" aria-label="Chọn ${escapeHtml(s.ten)}" ${on ? "checked" : ""} ${s.co_san ? "" : "disabled"} onchange="setSource('${s.key}', this.checked)">
+    <div style="flex:1;min-width:0;">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><b>${escapeHtml(s.ten)}</b> <span class="tag ${loaiCls}">${loaiTxt}</span> ${s.co_san ? "" : '<span class="tag echo">thiếu tệp</span>'}
+        ${s.key === "synthetic" ? '<span class="tag">Dữ liệu tổng hợp — buồng là buồng cấy</span>' : ""}</div>
+      <div class="small-text dim" style="margin:2px 0 6px;">${escapeHtml(s.chu_de)}</div>
+      ${topicBar}
+      <div class="budget-wrap ${on ? "" : "is-off"}" id="budget-${s.key}">
+        <div class="field-row" style="margin:0;"><span class="small-text muted">Người dùng tối đa</span><span class="val" id="v-b-${s.key}">${d.budget}</span></div>
+        <input type="range" min="50" max="5000" step="50" value="${d.budget}" id="b-${s.key}" aria-label="Người dùng tối đa: ${escapeHtml(s.ten)}" ${on ? "" : "disabled"} oninput="document.getElementById('v-b-${s.key}').textContent=this.value">
+      </div>
+    </div>
+  </div>`;
+}
+
+const selectable = () => SOURCES.filter(x => x.co_san);
+const usableUploads = () => UPLOADED.filter(u => u.dung_duoc);
+
+function setSource(key, on, { allTopics = true } = {}){
+  if (key.startsWith("up:")){
+    toggleUp(key.slice(3), on);
+    if (typeof DragTick !== "undefined" && DragTick.on){
+      upJustPicked = null;
+      document.getElementById("up-count").textContent = Object.keys(upSel).length;
+      document.addEventListener("dragtickend", renderUploaded, { once: true });
+      return;
+    }
+    renderUploaded();
+    return;
+  }
+  const chk = document.getElementById("chk-" + key);
+  if (!chk || chk.disabled) return;
+  chk.checked = on;
+  const subs = document.querySelectorAll(".sub-" + key);
+  subs.forEach(x => { x.disabled = !on; x.checked = on && allTopics; });
+  const b = document.getElementById("b-" + key);
+  if (b) b.disabled = !on;
+  document.getElementById("opt-" + key).classList.remove("is-error");
+  refreshSelectionUI();
+}
+
+function setAllSources(on){
+  selectable().forEach(x => {
+    const chk = document.getElementById("chk-" + x.key);
+    if (chk && !chk.disabled) setSource(x.key, on);
+  });
+  usableUploads().forEach(u => toggleUp(u.stored_filename, on));
+  renderUploaded();
+  refreshSelectionUI();
+}
+
+function setAllTopics(key, on){
+  const chk = document.getElementById("chk-" + key);
+  if (!chk || !chk.checked) return;
+  document.querySelectorAll(".sub-" + key).forEach(x => { if (!x.disabled) x.checked = on; });
+  refreshSelectionUI();
+}
+
+function onAllSourcesBox(){
+  const st = sourceSelectionState();
+  setAllSources(!(st.n === st.m && st.m > 0));
+}
+
+function onAllTopicsBox(key){
+  const subs = [...document.querySelectorAll(".sub-" + key)];
+  setAllTopics(key, !(subs.length && subs.every(x => x.checked)));
+}
+
+function sourceSelectionState(){
+  const src = selectable();
+  const ups = usableUploads();
+  const n = src.filter(x => document.getElementById("chk-" + x.key)?.checked).length
+    + ups.filter(u => upSel[u.stored_filename]).length;
+  return { n, m: src.length + ups.length };
+}
+
+function setTri(el, n, m){
+  if (!el) return;
+  el.checked = m > 0 && n === m;
+  el.indeterminate = n > 0 && n < m;
+  el.setAttribute("aria-checked", el.indeterminate ? "mixed" : String(el.checked));
+}
+
+function refreshSelectionUI(){
+  for (const x of SOURCES){
+    const chk = document.getElementById("chk-" + x.key);
+    const card = document.getElementById("opt-" + x.key);
+    if (!chk || !card) continue;
+    const on = chk.checked;
+    if (x.co_san) card.classList.toggle("checked", on);
+    const b = document.getElementById("budget-" + x.key);
+    if (b) b.classList.toggle("is-off", !on);
+    const wrap = document.getElementById("topics-" + x.key);
+    if (!wrap) continue;
+    wrap.classList.toggle("is-off", !on);
+    const subs = [...document.querySelectorAll(".sub-" + x.key)];
+    const k = subs.filter(s => s.checked).length;
+    const cnt = document.getElementById("sub-count-" + x.key);
+    cnt.textContent = on ? `${k}/${subs.length} chủ đề` : "";
+    setTri(document.getElementById("sub-all-" + x.key), k, subs.length);
+    if (k) card.classList.remove("is-error");
+  }
+  const st = sourceSelectionState();
+  document.getElementById("src-count").textContent = `${st.n}/${st.m} nguồn được chọn`;
+  setTri(document.getElementById("chk-all-sources"), st.n, st.m);
+  const vis = visibleUploads();
+  const kUp = vis.filter(u => upSel[u.stored_filename]).length;
+  const allUp = document.getElementById("chk-all-up");
+  setTri(allUp, kUp, vis.length);
+  if (allUp) allUp.disabled = !vis.length;
+  document.getElementById("up-sel-count").textContent = vis.length ? `${kUp}/${vis.length} tệp dùng được đang hiện` : "";
+  const btn = document.getElementById("btn-build");
+  if (btn) btn.title = st.n ? "" : "Chọn ít nhất 1 nguồn";
+  const goiY = document.getElementById("src-hint");
+  goiY.classList.toggle("can-chon", !st.n);
+  goiY.innerHTML = st.n ? `Sẽ lấy từ <b>${st.n}</b> nguồn đang chọn.` : "Trước tiên, chọn ít nhất 1 nguồn bên dưới.";
+}
+
+async function loadSources(root){
+  const r = await apiGet("/api/sim_dataset/sources" + (root ? "?root=" + encodeURIComponent(root) : ""));
+  document.getElementById("root-input").value = r.root;
+  SOURCES = r.sources.filter(s => !s.an_khoi_luoi);
+  const thieu = SOURCES.filter(s => !s.co_san), grid = document.getElementById("src-grid");
+  grid.innerHTML = SOURCES.filter(s => s.co_san).map(srcCard).join("");
+  grid.classList.remove("dang-tai");
+  document.getElementById("miss-grid").innerHTML = thieu.map(srcCard).join("");
+  document.getElementById("miss-title").textContent = `${thieu.length} nguồn chưa có tệp trên máy`;
+  document.getElementById("miss-box").style.display = thieu.length ? "" : "none";
+  refreshSelectionUI();
+  UPLOADED = r.uploaded || [];
+  const usable = new Set(UPLOADED.filter(u => u.dung_duoc).map(u => u.stored_filename));
+  Object.keys(upSel).forEach(sf => { if (!usable.has(sf)) delete upSel[sf]; });
+  saveUpSel();
+  renderUploaded();
+  if (root && !r.root_ton_tai) toast(`Không tìm thấy thư mục ${r.root} — chỉ dùng được nguồn tổng hợp.`, "warn", document.getElementById("root-input"));
+  document.getElementById("cite-box").innerHTML = SOURCES.map(s => `<div class="ref-card"><h4>${escapeHtml(s.ten)}</h4>
+    <dl class="kv"><dt>Tác giả</dt><dd>${escapeHtml(s.tac_gia)}</dd><dt>Chủ đề</dt><dd>${escapeHtml(s.chu_de)}</dd>
+    <dt>Mô tả</dt><dd>${escapeHtml(s.mo_ta)}</dd><dt>Nhãn</dt><dd>${escapeHtml(s.ghi_chu_nhan)}</dd>
+    ${s.link ? `<dt>Liên kết</dt><dd><a href="${escapeHtml(s.link)}" target="_blank" rel="noopener">${escapeHtml(s.link)}</a></dd>` : ""}</dl></div>`).join("");
+  document.getElementById("ext-box").innerHTML = `<div class="table-wrap"><table><thead><tr><th>Bộ dữ liệu</th><th>Chủ đề</th><th>Quy mô</th></tr></thead><tbody>` +
+    r.external.map(e => `<tr><td><a href="${escapeHtml(e.link)}" target="_blank" rel="noopener">${escapeHtml(e.ten)}</a></td><td>${escapeHtml(e.chu_de)}</td><td>${escapeHtml(e.quy_mo)}</td></tr>`).join("") + `</tbody></table></div>`;
+  if (r.last) renderRefs(r.last);
+  if (r.tham_so_va){
+    document.getElementById("muc-tieu-buong").value = r.tham_so_va.muc_tieu_buong;
+    document.getElementById("che-do-va").value = r.tham_so_va.che_do_va;
+    document.getElementById("ty-le-va").value = Math.round(r.tham_so_va.ty_le_va_toi_da * 100);
+    document.getElementById("v-ty-le-va").textContent = Math.round(r.tham_so_va.ty_le_va_toi_da * 100) + "%";
+    showPatchHint();
+  }
+  showPatchHint();
+  const want = new URLSearchParams(location.search).get("ho_so");
+  if (want) loadManifest(want).then(() => document.getElementById("manifest-box").scrollIntoView({ behavior: "smooth" }));
+  else if (r.last && r.last.stored_filename) loadManifest(r.last.stored_filename, true);
+}
+
+function renderRefs(refs){
+  const rows = refs.bang || [];
+  const box = document.getElementById("refs-box");
+  box.innerHTML = `
+    <div class="btn-row small-text dim" style="margin-bottom:8px;gap:16px;">
+      <span>Tạo lúc <b>${new Date(refs.tao_luc).toLocaleString(UI_LOCALE)}</b></span>
+      <span>Tổng: <b>${fmtNum(refs.tong.so_dong)}</b> tương tác · <b>${fmtNum(refs.tong.so_nguoi_dung)}</b> người dùng · <b>${refs.tong.so_nguon}</b> nguồn</span>
+      <span class="mono">${escapeHtml(refs.thu_muc_goc || "")}</span>
+    </div>
+    <div class="table-wrap" style="max-height:460px;"><table>
+      <thead><tr><th>Bộ dữ liệu</th><th>Nguồn</th><th>Chủ đề</th><th>Người dùng</th><th>Tương tác</th><th>Sự kiện</th><th>% tin giả</th><th>Loại</th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td><b style="color:var(--text);">${escapeHtml(r.dataset)}</b></td>
+        <td class="small-text">${r.link ? `<a href="${escapeHtml(r.link)}" target="_blank" rel="noopener">${escapeHtml(r.nguon || "")}</a>` : escapeHtml(r.nguon || "")}</td>
+        <td>${escapeHtml(r.chu_de)}</td><td>${fmtNum(r.so_nguoi_dung)}</td><td>${fmtNum(r.so_tuong_tac)}</td>
+        <td>${fmtNum(r.so_su_kien)}</td><td>${r.ty_le_fake}%</td>
+        <td>${r.loai === "tai_len" ? '<span class="tag">tải lên</span>' : r.co_quan_diem ? '<span class="tag info">quan điểm</span>' : (r.loai === "tong_hop" ? '<span class="tag topo">tổng hợp</span>' : '<span class="tag echo">tin giả</span>')}</td></tr>`).join("")}</tbody>
+    </table></div>
+    ${refs.da_bo_trung ? `<div class="small-text dim" style="margin-top:6px;">Đã bỏ ${fmtNum(refs.da_bo_trung)} tương tác trùng giữa các nguồn.</div>` : ""}
+    ${(refs.loi || []).length ? `<div class="notice notice-warn"><span class="notice-msg">${escapeHtml(refs.loi.join("\n"))}</span></div>` : ""}`;
+}
+
+const fmtV = v => v === null || v === undefined ? "—" : (typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toLocaleString(UI_LOCALE, { maximumFractionDigits: 3 })) : escapeHtml(String(v)));
+async function loadManifest(stored, silent){
+  try{
+    const r = await apiGet("/api/sim_manifest?stored_filename=" + encodeURIComponent(stored));
+    renderManifest(r.ho_so);
+  }catch(e){ if (!silent) showNotice(document.getElementById("btn-build"), e.message, "err"); }
+}
+
+function renderManifest(m){
+  const box = document.getElementById("manifest-box");
+  const kq = m.ket_qua || {};
+  const c = { tu_nhien: 0, nho_va: 0, tong_hop: 0 };
+  (kq.buong || []).forEach(b => c[b.phan_loai] = (c[b.phan_loai] || 0) + 1);
+  const pctVa = ((m.ty_le_canh_va_dataset || 0) * 100).toFixed(1).replace(".", UI_DEC);
+  const cd = m.chan_doan_ban_dau || {};
+  box.style.display = "block";
+  box.innerHTML = `<div class="card">
+    <div class="card-title">Hồ sơ bộ dữ liệu</div>
+    <div style="margin:6px 0 10px;"><b>Tạo ${kq.so_buong || 0} buồng: ${c.tu_nhien} tự nhiên · ${c.nho_va} nhờ vá · ${c.tong_hop} tổng hợp.</b>
+      Đã vá ${fmtNum(m.so_canh_va || 0)} cạnh (${pctVa}% bộ dữ liệu).</div>
+    ${(m.canh_bao || []).length ? `<div class="notice notice-warn"><span class="notice-msg">${escapeHtml(m.canh_bao.join("\n"))}</span></div>` : ""}
+    <div class="card-title" style="font-size:14px;margin-top:12px;">Thành phần</div>
+    <div class="table-wrap"><table><thead><tr><th>Nguồn</th><th>Loại dòng</th><th>Dòng</th><th>Người</th><th>Sự kiện</th><th>% tin giả</th><th>Tệp gốc</th></tr></thead><tbody>
+      ${(m.thanh_phan || []).map(t => `<tr><td>${escapeHtml(t.nguon_key)}</td><td>${LOAI_DONG_TEN[t.loai_dong] || t.loai_dong}</td><td>${fmtNum(t.so_dong)}</td>
+        <td>${fmtNum(t.so_nguoi)}</td><td>${fmtNum(t.so_su_kien)}</td><td>${t.ty_le_fake}%</td><td class="small-text mono">${(t.nguon_file || []).map(escapeHtml).join("<br>")}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="card-title" style="font-size:14px;margin-top:12px;">Chẩn đoán ban đầu</div>
+    <div class="small-text">${cd.so_buong ?? 0} buồng trên ${cd.so_cong_dong ?? 0} cộng đồng trước khi vá.</div>
+    <ul class="small-text">${(cd.ly_do_chinh || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+    <div class="card-title" style="font-size:14px;margin-top:12px;">Các bước vá</div>
+    ${(m.cac_buoc || []).length ? `<ol class="patch-steps">${m.cac_buoc.map(b => `<li><span class="tag">${escapeHtml(b.bac)}</span> <b>${escapeHtml(b.ten)}</b>
+        ${b.cong_dong !== null && b.cong_dong !== undefined ? ` · cộng đồng #${escapeHtml(String(b.cong_dong))}` : ""}
+        · ${b.so_dong_them ? fmtNum(b.so_dong_them) + " dòng" : fmtNum(b.so_canh_them) + " cạnh"}
+        · nhắm: ${(b.dieu_kien_nham || []).join(", ")}
+        ${b.truoc ? ` · ${b.truoc.so_dieu_kien_dat}/5 → ${b.sau.so_dieu_kien_dat}/5, β₁ ${b.truoc.beta_1} → ${b.sau.beta_1}` : ""}
+        <span class="dim mono small-text">${escapeHtml(b.ma)}</span></li>`).join("")}</ol>` : `<div class="small-text muted">Không vá (B0).</div>`}
+    ${(kq.buong || []).length ? `<div class="small-text dim" style="margin-top:12px;">Minh chứng từng buồng xem ở trang <a href="/echo">Buồng âm vang</a> sau khi chạy phân tích.</div>` : ""}
+    <div class="btn-row" style="margin-top:12px;">
+      <a class="btn ghost small" href="/api/sim_manifest?stored_filename=${encodeURIComponent(m.stored_filename)}" target="_blank" rel="noopener">Tải hồ sơ JSON</a>
+      ${m.tep_dong_va ? `<a class="btn ghost small" href="/api/sim_manifest/rows_va?stored_filename=${encodeURIComponent(m.stored_filename)}">Tải dòng vá (CSV)</a>` : ""}
+      <span class="small-text dim mono" title="SHA-256 của tệp kết quả">${escapeHtml((m.hash_du_lieu || "").slice(0, 23))}…</span>
+    </div>
+  </div>`;
+}
+
+function renderSummary(s){
+  document.getElementById("result-box").style.display = "block";
+  document.getElementById("sum-cards").innerHTML = `
+    <div class="metric"><div class="label">Số dòng</div><div class="value">${fmtNum(s.so_dong)}</div></div>
+    <div class="metric"><div class="label">Người dùng</div><div class="value">${fmtNum(s.so_nguoi_dung)}</div></div>
+    <div class="metric"><div class="label">Tỷ lệ tin giả</div><div class="value accent">${s.ty_le_fake}%</div></div>
+    <div class="metric"><div class="label">Sự kiện</div><div class="value">${fmtNum(s.so_su_kien)}</div></div>`;
+}
+
+const CHE_DO_HINT = {
+  khong_va: "Dùng nguyên dữ liệu đã chọn; không có buồng thì hồ sơ ghi rõ lý do.",
+  chi_them_du_lieu_that: "Chỉ mượn thêm dữ liệu thật (nguồn có cộng đồng đạt ≥ 4/5 điều kiện), không tạo cạnh mới.",
+  va_canh: "Thêm dữ liệu thật, rồi thêm cạnh có kiểm soát giữa người cùng nguồn đã cùng một sự kiện thật.",
+  cho_phep_tong_hop: "Như vá cạnh; vẫn thiếu thì cấy buồng tổng hợp (ghi rõ là tổng hợp).",
+};
+const PHAN_LOAI = { tu_nhien: ["Tự nhiên", "pl-tu-nhien"], nho_va: ["Nhờ vá", "pl-nho-va"], tong_hop: ["Tổng hợp", "pl-tong-hop"] };
+const LOAI_DONG_TEN = { goc: "gốc", muon: "tự thêm (thật)", va: "vá", tong_hop: "tổng hợp" };
+function showPatchHint(){
+  const rnd = document.getElementById("muc-tieu-buong").value === "-1";
+  ["che-do-va", "ty-le-va"].forEach(id => document.getElementById(id).disabled = rnd);
+  document.getElementById("che-do-hint").textContent = rnd
+    ? "Ngẫu nhiên: không đặt mục tiêu và không vá. Bộ dữ liệu giữ nguyên như dữ liệu đã chọn, nên kết quả có thể có 0, 1 hoặc nhiều buồng."
+    : (CHE_DO_HINT[document.getElementById("che-do-va").value] || "");
+}
+function buongChips(c){
+  return `<span class="tag pl-tu-nhien">${c.tu_nhien || 0} tự nhiên</span><span class="tag pl-nho-va">${c.nho_va || 0} nhờ vá</span><span class="tag pl-tong-hop">${c.tong_hop || 0} tổng hợp</span>`;
+}
+
+async function buildDataset(btn){
+  const sources = SOURCES.filter(s => s.co_san && document.getElementById("chk-" + s.key).checked).map(s => {
+    const opts = {};
+    const subs = [...document.querySelectorAll(".sub-" + s.key + ":checked")].filter(x => !x.disabled).map(x => x.value);
+    if (s.chu_de_con) opts.topics = subs;
+    return { key: s.key, budget: +document.getElementById("b-" + s.key).value, opts };
+  });
+  Object.entries(upSel).forEach(([sf, v]) => sources.push({ key: "uploaded", stored_filename: sf, budget: v.budget, opts: { giu_id_goc: !!v.giu_id_goc } }));
+  if (!sources.length){ showNotice(btn, "Chọn ít nhất 1 nguồn.", "err"); return; }
+  if (sources.length > 20){ showNotice(btn, "Chỉ chọn tối đa 20 nguồn mỗi lần.", "err"); return; }
+  const bad = sources.filter(s => s.opts.topics && !s.opts.topics.length);
+  if (bad.length){
+    bad.forEach(s => document.getElementById("opt-" + s.key)?.classList.add("is-error"));
+    showNotice(btn, "Nguồn có chủ đề con cần chọn ít nhất 1 chủ đề.", "err"); return;
+  }
+  btn.disabled = true;
+  try{
+    const r = await apiPost("/api/sim_dataset/build", { root: document.getElementById("root-input").value, sources, seed: +document.getElementById("seed").value,
+      muc_tieu_buong: +document.getElementById("muc-tieu-buong").value,
+      che_do_va: document.getElementById("muc-tieu-buong").value === "-1" ? "khong_va" : document.getElementById("che-do-va").value,
+      ty_le_va_toi_da: +document.getElementById("ty-le-va").value / 100 });
+    await trackBuild(r.job_id, btn);
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+
+async function trackBuild(jobId, btn){
+  const job = await followJob(jobId, document.getElementById("build-progress"), { titles: { running: "Đang tạo bộ dữ liệu…", done: "Đã tạo bộ dữ liệu", error: "Tạo bộ dữ liệu gặp lỗi", cancelled: "Đã hủy" } });
+  if (job.trang_thai === "done"){
+    renderSummary(job.ket_qua.summary);
+    renderRefs(job.ket_qua.references);
+    refreshStatusPills();
+    const hs = job.ket_qua.ho_so || {};
+    showNotice(btn || document.getElementById("btn-build"), `Xong sau ${fmtElapsed(job.da_chay_giay)} — ${hs.mot_dong || "đã nạp " + fmtNum(job.ket_qua.summary.so_dong) + " dòng vào phiên."}`,
+      hs.dat_muc_tieu === false ? "warn" : "ok");
+    loadManifest(job.ket_qua.stored_filename);
+    showRunNow(document.getElementById("btn-build"), "btn-run-now");
+  } else if (job.trang_thai === "error") showNotice(btn || document.getElementById("btn-build"), job.loi, "err");
+}
+
+function showRunNow(buildBtn, runId){
+  const run = document.getElementById(runId);
+  if (run) run.style.display = "";
+  if (buildBtn){
+    buildBtn.classList.add("secondary"); buildBtn.classList.remove("big");
+    if (!buildBtn.dataset.goc) buildBtn.dataset.goc = buildBtn.innerHTML;
+    buildBtn.innerHTML = "↻ Tạo lại bộ dữ liệu";
+  }
+}
+async function runPipelineNow(btn){
+  try{
+    if (!await batDauPhanTich(btn)) return;
+    location.href = "/graph";
+  }catch(e){ showNotice(btn, e.message, "err"); }
+}
+
+function onCardClick(e){
+  const card = e.target.closest(".src-option");
+  if (!card || card.classList.contains("missing")) return;
+  if (e.target.closest("input, label, a, button, select, textarea, .topics-wrap, .budget-wrap")) return;
+  if (String(window.getSelection ? window.getSelection() : "")) return;
+  const chk = card.querySelector(":scope > input[type=checkbox]");
+  if (!chk || chk.disabled) return;
+  chk.checked = !chk.checked;
+  chk.dispatchEvent(new Event("change", { bubbles: true }));
+}
+document.getElementById("src-grid").addEventListener("click", onCardClick);
+document.getElementById("up-list").addEventListener("click", onCardClick);
+
+const SIM_TAB_KEY = "sim_dataset_tab", SW_SUB_KEY = "sim_sw_sub";
+function setSimTab(t){
+  document.querySelectorAll("#sim-tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  document.getElementById("tab-ds").style.display = t === "ds" ? "" : "none";
+  document.getElementById("tab-sw").style.display = t === "sw" ? "" : "none";
+  document.querySelectorAll(".ds-only").forEach(el => el.style.display = t === "ds" ? "" : "none");
+  const slot = document.querySelector(`.sum-slot[data-tab="${t}"]`);
+  if (slot) slot.appendChild(document.getElementById("result-box"));
+  try { localStorage.setItem(SIM_TAB_KEY, t); } catch(e) {}
+}
+function setSwSub(t){
+  document.querySelectorAll("#sw-sub-tabs button").forEach(b => b.classList.toggle("on", b.dataset.sub === t));
+  document.getElementById("sw-sub-posts").style.display = t === "posts" ? "" : "none";
+  document.getElementById("sw-sub-sim").style.display = t === "sim" ? "" : "none";
+  try { localStorage.setItem(SW_SUB_KEY, t); } catch(e) {}
+}
+
+const RP_LABEL = { real: ["Thật", "safe"], fake: ["Giả", "echo"], unverified: ["Chưa xác minh", "mid"], misleading: ["Gây hiểu lầm", "mid"] };
+let RP_POSTS = [];
+let rpBo = "all";
+
+async function rpLoad(){
+  const r = await apiGet("/api/real_posts");
+  RP_POSTS = r.posts || [];
+  rpRender();
+}
+
+function rpLabelTag(l){ const [t, c] = RP_LABEL[l] || [l, ""]; return `<span class="tag ${c}">${escapeHtml(t)}</span>`; }
+
+function rpVisible(){
+  const q = (document.getElementById("rp-q")?.value || "").trim().toLowerCase();
+  return RP_POSTS.filter(p => (rpBo === "all" || (p.bo || "Khác") === rpBo)
+    && (!q || [p.id, p.title, p.topic, p.verdict, p.bo].join(" ").toLowerCase().includes(q)));
+}
+function rpSetBo(b){ rpBo = b; rpRender(); }
+function rpRender(){
+  const body = document.getElementById("rp-body");
+  const bos = [...new Set(RP_POSTS.map(p => p.bo || "Khác"))];
+  const cnt = b => RP_POSTS.filter(p => (p.bo || "Khác") === b);
+  document.getElementById("rp-bo").innerHTML = [["all", "Tất cả", RP_POSTS], ...bos.map(b => [b, b, cnt(b)])]
+    .map(([k, t, list]) => `<button type="button" class="btn small ${rpBo === k ? "" : "ghost"}" onclick="rpSetBo(${escapeHtml(JSON.stringify(k))})"><span class="${k === "all" ? "" : "no-i18n"}">${escapeHtml(t)}</span> <span class="rp-mini">${list.length}</span></button>`).join("");
+  const vis = rpVisible();
+  if (!RP_POSTS.length){
+    body.innerHTML = `<tr><td colspan="7" class="muted">Chưa có bài viết nào. Bấm “+ Thêm bài viết”.</td></tr>`;
+  } else if (!vis.length){
+    body.innerHTML = `<tr><td colspan="7" class="muted">Không có bài nào khớp bộ lọc.</td></tr>`;
+  } else {
+    let lastBo = null;
+    body.innerHTML = vis.map(p => {
+      const bo = p.bo || "Khác";
+      const head = rpBo === "all" && bo !== lastBo ? `<tr class="rp-group"><td colspan="7"><span class="no-i18n">${escapeHtml(bo)}</span> · ${cnt(bo).length} bài</td></tr>` : "";
+      lastBo = bo;
+      const src = (p.sources || []).map((u, i) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">Nguồn ${i + 1}</a>`).join("");
+      const title = p.url ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">${escapeHtml(p.title)}</a>` : escapeHtml(p.title);
+      const num = v => p.uoc_luong ? `<span class="tag mid rp-est" title="Chưa có số thật: mô phỏng sẽ ước lượng từ các bài có số thật và mức giật gân">ước lượng</span>` : fmtNum(v);
+      return head + `<tr>
+        <td class="rp-title"><span class="rp-mini">${escapeHtml(p.id)}${p.posted_at ? " · " + escapeHtml(p.posted_at) : ""}${p.group ? ` · <span class="no-i18n">${escapeHtml(p.group)}</span>` : ""}</span><br><span class="no-i18n">${title}</span>
+          ${p.verdict ? `<div class="rp-verdict no-i18n">${escapeHtml(p.verdict)}</div>` : ""}
+          ${src ? `<div class="rp-src">${src}</div>` : ""}</td>
+        <td class="no-i18n">${escapeHtml(p.topic)}</td>
+        <td>${rpLabelTag(p.label)}<div class="rp-mini" style="margin-top:4px;">tin cậy ${(+p.credibility).toFixed(2).replace(".", UI_DEC)}</div></td>
+        <td class="num">${num(p.reactions)}</td><td class="num">${p.uoc_luong ? "" : fmtNum(p.comments)}</td><td class="num">${p.uoc_luong ? "" : fmtNum(p.shares)}</td>
+        <td style="white-space:nowrap;"><button class="btn ghost small" onclick="rpEdit('${escapeHtml(p.id)}')">Sửa</button>
+          {% if la_may_nay %}<button class="btn danger small" style="margin-left:20px;" onclick="rpDelete('${escapeHtml(p.id)}', this)">Xoá</button>{% endif %}</td></tr>`;
+    }).join("");
+  }
+  document.getElementById("rp-count").textContent = RP_POSTS.length;
+  document.getElementById("sw-sub-count").textContent = RP_POSTS.length;
+  document.getElementById("rp-topics").innerHTML = [...new Set(RP_POSTS.map(p => p.topic))].map(t => `<option value="${escapeHtml(t)}">`).join("");
+  document.getElementById("rp-bos").innerHTML = bos.map(t => `<option value="${escapeHtml(t)}">`).join("");
+}
+function rpChanged(){ rpRender(); swLoad().catch(() => {}); }
+
+function rpOpenForm(p){
+  const f = document.getElementById("rp-form");
+  f.reset();
+  f.style.display = "block";
+  document.getElementById("rp-form-title").textContent = p ? "Sửa bài " + p.id : "Thêm bài viết";
+  f.id.value = p ? p.id : "";
+  if (!p && rpBo !== "all") f.bo.value = rpBo;
+  if (p){
+    ["title", "topic", "posted_at", "url", "group", "bo", "label", "reactions", "comments", "shares", "credibility", "sensational", "verdict"]
+      .forEach(k => { if (f[k]) f[k].value = p[k] ?? ""; });
+    f.uoc_luong.checked = !!p.uoc_luong;
+    f.st_support.value = Math.round((p.stance?.support ?? 0.4) * 100);
+    f.st_refute.value = Math.round((p.stance?.refute ?? 0.2) * 100);
+    f.st_neutral.value = Math.round((p.stance?.neutral ?? 0.4) * 100);
+    f.sources.value = (p.sources || []).join("\n");
+  }
+  const nhap = rpNhap()[f.id.value];
+  if (nhap){
+    Object.entries(nhap).forEach(([k, v]) => { const o = f.elements[k]; if (o && k !== "id") { if (o.type === "checkbox") o.checked = v; else o.value = v; } });
+    toast("Đã mở lại nội dung đang viết dở.", "ok");
+  }
+  f.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  f.title.focus();
+}
+const RP_NHAP_KEY = "rp_nhap";
+function rpNhap(){ try { return JSON.parse(localStorage.getItem(RP_NHAP_KEY) || "{}") || {}; } catch(e) { return {}; } }
+function rpGhiNhap(id, v){
+  const n = rpNhap();
+  if (v) n[id] = v; else delete n[id];
+  try { localStorage.setItem(RP_NHAP_KEY, JSON.stringify(n)); } catch(e) {}
+  rpNutThem();
+}
+function rpNutThem(){ document.getElementById("rp-them").textContent = rpNhap()[""] ? "Viết tiếp bài dở" : "+ Thêm bài viết"; }
+document.getElementById("rp-form").addEventListener("input", e => {
+  const f = e.currentTarget;
+  rpGhiNhap(f.id.value, Object.fromEntries([...f.elements].filter(o => o.name && o.name !== "id").map(o => [o.name, o.type === "checkbox" ? o.checked : o.value])));
+});
+document.addEventListener("DOMContentLoaded", rpNutThem);
+function rpCloseForm(){ document.getElementById("rp-form").style.display = "none"; }
+function rpHuyForm(){
+  const id = document.getElementById("rp-form").elements.id.value;
+  if (rpNhap()[id] && !confirm("Bỏ nội dung đang viết dở?")) return;
+  rpGhiNhap(id, null);
+  rpCloseForm();
+}
+function rpEdit(id){ rpOpenForm(RP_POSTS.find(p => p.id === id)); }
+function rpLabelDefaults(f){
+  if (f.id.value) return;
+  f.credibility.value = { real: 0.9, fake: 0.1, unverified: 0.3, misleading: 0.6 }[f.label.value];
+}
+async function rpSave(f){
+  const btn = f.querySelector("button[type=submit]");
+  const body = {
+    id: f.id.value, title: f.title.value, topic: f.topic.value, posted_at: f.posted_at.value, url: f.url.value,
+    group: f.group.value, label: f.label.value, reactions: +f.reactions.value, comments: +f.comments.value,
+    shares: +f.shares.value, credibility: +f.credibility.value, sensational: +f.sensational.value,
+    stance: { support: +f.st_support.value / 100, refute: +f.st_refute.value / 100, neutral: +f.st_neutral.value / 100 },
+    verdict: f.verdict.value, sources: f.sources.value, bo: f.bo.value, uoc_luong: f.uoc_luong.checked,
+  };
+  try{
+    const r = await apiPost("/api/real_posts", body);
+    RP_POSTS = r.posts;
+    rpGhiNhap(body.id, null);
+    rpChanged(); rpCloseForm();
+    showNotice(document.getElementById("rp-body"), `Đã lưu bài ${r.post.id}.`, "ok");
+  }catch(e){ showNotice(btn, e.message, "err"); }
+}
+async function rpDelete(id, btn){
+  if (!window.confirm(`Xoá bài ${id} khỏi kho bài viết? Các bộ dữ liệu đã tạo không bị ảnh hưởng.`)) return;
+  try{
+    const r = await fetch("/api/real_posts/" + encodeURIComponent(id), { method: "DELETE" }).then(x => x.json());
+    if (!r.ok) throw new Error(r.loi || "Không xoá được");
+    RP_POSTS = r.posts; rpChanged();
+  }catch(e){ showNotice(btn, e.message, "err"); }
+}
+async function rpReset(btn){
+  if (!window.confirm("Khôi phục bộ 4 bài mặc định? Tất cả các bài khác (kể cả bộ Epstein và Tin giả VN 2026) sẽ bị bỏ khỏi danh sách.")) return;
+  try{ const r = await apiPost("/api/real_posts/reset", {}); RP_POSTS = r.posts; rpChanged(); }
+  catch(e){ showNotice(btn, e.message, "err"); }
+}
+
+const RP_ST_COLOR = { support: "var(--accent)", refute: "var(--trust)", neutral: "var(--text-faint)" };
+const RP_ST_VI = { support: "tin / ủng hộ", refute: "phản bác", neutral: "trung lập" };
+function rpAvatar(uid){
+  const n = parseInt(String(uid).replace(/\D/g, ""), 10) || 0;
+  return `<div class="fb-av" style="background:hsl(${(n * 47) % 360} 45% 45%)">${escapeHtml(String(uid).slice(-3))}</div>`;
+}
+function rpCommentHtml(c){
+  return `<div class="fb-c">${rpAvatar(c.nguoi)}<div>
+    <div class="fb-bubble"><div class="fb-name">Người dùng <span class="no-i18n">${escapeHtml(c.nguoi)}</span> <span class="fb-st" style="background:${RP_ST_COLOR[c.lap_truong]}" title="${RP_ST_VI[c.lap_truong]}"></span></div>
+    <div class="fb-text no-i18n">${escapeHtml(c.noi_dung)}</div></div>
+    <div class="fb-meta"><span>${escapeHtml(c.sau)}</span>${c.thich ? `<span>👍 ${c.thich}</span>` : ""}<span>${escapeHtml(c.giong)}</span></div>
+    ${(c.tra_loi || []).length ? `<div class="fb-replies">${c.tra_loi.map(rpCommentHtml).join("")}</div>` : ""}</div></div>`;
+}
+const SW_FIELDS = ["n_users","n_communities","n_chambers","junk_posts","variants_fake","variants_real","days","epochs",
+                   "follow_mean","homophily_main","homophily_chamber","chamber_activity","unfollow_prob","include_follow",
+                   "external_posts","chamber_from_candidates","growth_frac","triadic_prob","interest_drift","churn_frac",
+                   "tag_prob","diurnal","algo_bias","conformity","group_polarization","backfire","emergent_frac",
+                   "selective_unfollow"];
+const SW_PRESET_VI = { nho: ["Nhỏ · 5.000 người", "~3 giây mô phỏng, ~15 giây phân tích"],
+                       chuan: ["Chuẩn · 20.000 người", "~3–5 giây mô phỏng, ~45 giây phân tích"],
+                       lon: ["Lớn · 50.000 người", "~6 giây mô phỏng, ~1–2 phút phân tích"],
+                       mxh: ["Mạng xã hội · 40.000 người", "~12 giây mô phỏng, ~5 phút phân tích; 10 buồng thiết kế + cộng đồng dễ phân cực"] };
+const SW_ACT_VI = { cam_xuc: "Thả cảm xúc", binh_luan: "Bình luận", tra_loi: "Trả lời bình luận", thich_binh_luan: "Thích bình luận",
+                    chia_se: "Chia sẻ / đăng lại", chia_se_bac_bo: "Chia sẻ kèm bác bỏ" };
+const SW_LOAI_VI = { goc: "Bài thật (đã kiểm chứng)", bien_the: "Biến thể tổng hợp", rac: "Tin rác", ngoai: "Bài từ bộ dữ liệu ngoài" };
+let SW_DEF = null, SW_LAST = null;
+let SW_BASE = {}, SW_PRESET_CUR = "chuan";
+const SW_MAIN = ["n_users", "n_chambers"];
+function swSet(params, presetKey){
+  SW_FIELDS.forEach(k => { const el = document.getElementById("sw-" + k); if (el && params[k] !== undefined) el.value = params[k]; });
+  SW_BASE = { ...params };
+  if (presetKey) SW_PRESET_CUR = presetKey;
+  document.querySelectorAll("#sw-presets button[data-k]").forEach(b => b.classList.toggle("ghost", b.dataset.k !== SW_PRESET_CUR));
+  swNote(); swAdvState();
+}
+function swAdvState(){
+  const diff = SW_FIELDS.filter(k => !SW_MAIN.includes(k)).filter(k => {
+    const el = document.getElementById("sw-" + k);
+    return el && SW_BASE[k] !== undefined && el.value !== "" && +el.value !== +SW_BASE[k];
+  }).length + (document.getElementById("sw-va").value !== "khong_va" ? 1 : 0);
+  const st = document.getElementById("sw-adv-state");
+  st.textContent = diff ? `— đã chỉnh ${diff} mục so với cấu hình đã chọn` : "— đang dùng giá trị mặc định của cấu hình đã chọn";
+  st.classList.toggle("dim", !diff);
+  st.classList.toggle("sw-adv-changed", !!diff);
+}
+function swParams(){
+  const out = {};
+  SW_FIELDS.forEach(k => { const el = document.getElementById("sw-" + k); if (el && el.value !== "") out[k] = +el.value; });
+  return { ...out, ...swtParams() };
+}
+const SW_TIME_KEY = "sw_thoi_gian";
+function swThoiGian(){ try { return JSON.parse(localStorage.getItem(SW_TIME_KEY) || "{}") || {}; } catch(e) { return {}; } }
+function swUocTinh(n){
+  const giay = swThoiGian()[n];
+  if (giay) return `khoảng ${fmtElapsed(giay)} (đo ở lần chạy trước trên máy này)`;
+  return n >= 40000 ? "từ 1 đến 10 phút tuỳ máy" : n >= 15000 ? "từ 1 đến 5 phút tuỳ máy" : "từ 20 giây đến 3 phút tuỳ máy";
+}
+function swNote(){
+  const n = +document.getElementById("sw-n_users").value || 0;
+  document.getElementById("sw-note").textContent = `Mô phỏng ${fmtNum(n)} người dùng thường mất vài giây; bước dựng bộ dữ liệu chạy cả quy trình phân tích phát hiện nên mất ${swUocTinh(n)}. ${typeof SWT_MODE !== "undefined" && SWT_MODE === "chi_dinh"
+    ? `Đang tự chỉ định ${SWT_CH.length} buồng ở mục Chủ đề đưa vào mô phỏng (ô Số buồng thiết kế không dùng).`
+    : document.getElementById("sw-n_chambers").value === "-1"
+    ? "Số buồng ngẫu nhiên: mô phỏng tự bốc theo hạt giống 0, 1 hoặc nhiều buồng (không biết trước), cộng đồng dễ phân cực có thể tự thành buồng hoặc không. Số thật hiện trong báo cáo sau khi chạy."
+    : "Số buồng thiết kế nên dưới 15% số cộng đồng: ngưỡng của bộ phát hiện là phân vị nên buồng phải là thiểu số mới nổi bật."}`;
+}
+async function swLoad(){
+  const r = await apiGet("/api/social_world");
+  const first = !SW_DEF;
+  SW_DEF = r;
+  document.getElementById("sw-presets").innerHTML = `<span class="small-text dim" style="align-self:center;">Cấu hình nhanh:</span>` +
+    Object.keys(r.presets).map(k => `<button type="button" class="btn ghost" data-k="${escapeHtml(k)}" title="${escapeHtml((SW_PRESET_VI[k] || [])[1] || "")}" onclick="swSet({...SW_DEF.params, ...SW_DEF.presets['${k}']}, '${k}')">${escapeHtml((SW_PRESET_VI[k] || [k])[0])}</button>`).join("");
+  if (first) swSet({ ...r.params, ...(r.presets.chuan || {}) }, "chuan");
+  else document.querySelectorAll("#sw-presets button[data-k]").forEach(b => b.classList.toggle("ghost", b.dataset.k !== SW_PRESET_CUR));
+  const kb = r.kho_bai.theo_loai || {};
+  const kn = r.kho_ngoai || {};
+  const poolEl = document.getElementById("sw-pool");
+  if (poolEl) poolEl.textContent = `Kho nội dung mặc định: ${fmtNum(r.so_bai_that)} bài thật đã kiểm chứng · ${fmtNum(kb.ngoai || 0)} bài lấy từ bộ dữ liệu ngoài (kho có ${fmtNum(kn.so_bai || 0)} bài, ${kn.so_chu_de || 0} chủ đề) · ${fmtNum(kb.bien_the || 0)} biến thể · ${fmtNum(kb.rac || 0)} tin rác — tổng ${fmtNum(r.kho_bai.tong)} bài thuộc ${r.so_chu_de} chủ đề lớn.`;
+  swTopics(kn);
+  swtInit(r);
+}
+function swTopics(kn){
+  const list = kn.chu_de || [];
+  if (!list.length) return;
+  document.getElementById("sw-topics-box").style.display = "";
+  const rows = list.slice(0, 30).map(t => `<tr><td>${t.ung_vien_buong ? '<span class="tag echo">Ứng viên buồng</span>' : ""}</td>
+    <td class="rp-title no-i18n">${escapeHtml(t.ten)}<div class="rp-verdict">${escapeHtml((t.vi_du || []).slice(0, 2).join(" · "))}</div></td>
+    <td class="num">${fmtNum(t.so_bai)}</td><td class="num">${Math.round(100 * t.ty_le_gia)}%</td><td class="num">${soTP(t.do_thong_nhat)}</td><td class="num">${soTP(t.diem_buong)}</td></tr>`).join("");
+  document.getElementById("sw-topics").innerHTML = `
+    <div class="table-wrap"><table class="rp-table"><thead><tr><th></th><th>Chủ đề · ví dụ</th><th class="num">Số bài</th><th class="num">Tin giả</th><th class="num">Thống nhất</th><th class="num">Điểm</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function swPayload(){ return { params: swParams(), seed: +document.getElementById("sw-seed").value }; }
+let SWT = [], SWT_SEL = new Set(), SWT_W = {}, SWT_CH = [], SWT_MODE = "tu_dong", SWT_LIM = { so_chu_de_toi_thieu: 2, so_bai_toi_thieu: 20, ty_trong: [0.1, 5] };
+function swtInit(r){
+  const first = !SWT.length;
+  SWT = r.chu_de_mo_phong || [];
+  SWT_LIM = r.gioi_han_chu_de || SWT_LIM;
+  if (!SWT.length) return;
+  document.getElementById("swt-box").style.display = "";
+  const names = new Set(SWT.map(t => t.ten));
+  if (first) SWT.forEach(t => SWT_SEL.add(t.ten));
+  else {
+    [...SWT_SEL].forEach(n => { if (!names.has(n)) SWT_SEL.delete(n); });
+    SWT_CH = SWT_CH.filter(c => names.has(c.chu_de));
+  }
+  swtRender(); swtChRender();
+}
+function swtShown(){
+  const q = (document.getElementById("swt-q").value || "").trim().toLowerCase();
+  return SWT.filter(t => !q || t.ten.toLowerCase().includes(q));
+}
+const swtW = n => SWT_W[n] ?? 1;
+const swtWTxt = v => "×" + soTP(Math.round(v * 10) / 10);
+function swtRender(){
+  const shown = swtShown();
+  const [lo, hi] = SWT_LIM.ty_trong;
+  document.getElementById("swt-rows").innerHTML = shown.map(t => {
+    const on = SWT_SEL.has(t.ten), i = SWT.indexOf(t), thieu = t.so_bai < SWT_LIM.so_bai_toi_thieu;
+    return `<tr class="${on ? "" : "off"}">
+      <td><input type="checkbox" id="swt-c-${i}" ${on ? "checked" : ""} ${thieu ? "disabled" : ""} aria-label="Chọn chủ đề" onchange="swtToggle(${i}, this.checked)"></td>
+      <td><label for="swt-c-${i}" class="swt-nhan${thieu ? " khoa" : ""}"><span class="no-i18n">${escapeHtml(t.ten)}</span> ${t.ung_vien_buong ? '<span class="tag echo">Ứng viên buồng</span>' : ""}
+        <span class="rp-mini" style="display:block;">${fmtNum(t.so_bai_that)} bài thật · ${fmtNum(t.so_bai_ngoai)} bài ngoài${thieu ? " · quá ít bài" : ""}</span></label></td>
+      <td class="num">${fmtNum(t.so_bai)}</td><td class="num">${Math.round(100 * t.ty_le_gia)}%</td>
+      <td><div class="swt-w"><input type="range" min="${lo}" max="${hi}" step="0.1" value="${swtW(t.ten)}" ${on ? "" : "disabled"} aria-label="Tỉ trọng quan tâm"
+        oninput="swtSetW(${i}, this.value, this)"><span class="rp-mini">${swtWTxt(swtW(t.ten))}</span></div></td>
+      <td><button type="button" class="btn ghost" style="padding:2px 8px;" ${on ? "" : "disabled"} title="Thêm một buồng quanh chủ đề này" onclick="swtChAdd(${i})">+ Buồng</button></td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="muted">Không có chủ đề khớp ô lọc.</td></tr>`;
+  const all = document.getElementById("swt-all");
+  const nOn = shown.filter(t => SWT_SEL.has(t.ten)).length;
+  all.checked = shown.length > 0 && nOn === shown.length;
+  all.indeterminate = nOn > 0 && nOn < shown.length;
+  swtSummary();
+}
+function swtToggle(i, on){
+  const n = SWT[i].ten;
+  if (on) SWT_SEL.add(n); else SWT_SEL.delete(n);
+  swtRender(); swtChRender();
+}
+function swtSetW(i, v, el){
+  SWT_W[SWT[i].ten] = +v;
+  el.nextElementSibling.textContent = swtWTxt(+v);
+  swtSummary();
+}
+function swtResetWeights(){ SWT_W = {}; swtRender(); }
+function swtBulk(kind){
+  const ok = t => t.so_bai >= SWT_LIM.so_bai_toi_thieu;
+  const shown = swtShown();
+  if (kind === "all") SWT.filter(ok).forEach(t => SWT_SEL.add(t.ten));
+  else if (kind === "none") SWT_SEL.clear();
+  else if (kind === "invert") SWT.filter(ok).forEach(t => SWT_SEL.has(t.ten) ? SWT_SEL.delete(t.ten) : SWT_SEL.add(t.ten));
+  else if (kind === "shown") { SWT_SEL.clear(); shown.filter(ok).forEach(t => SWT_SEL.add(t.ten)); }
+  else if (kind === "shown-add") shown.filter(ok).forEach(t => SWT_SEL.add(t.ten));
+  else if (kind === "shown-remove") shown.forEach(t => SWT_SEL.delete(t.ten));
+  else if (kind === "fake") { SWT_SEL.clear(); SWT.filter(t => ok(t) && t.ty_le_gia >= 0.5).forEach(t => SWT_SEL.add(t.ten)); }
+  else if (kind === "cand") { SWT_SEL.clear(); SWT.filter(t => ok(t) && t.ung_vien_buong).forEach(t => SWT_SEL.add(t.ten)); }
+  swtRender(); swtChRender();
+}
+function swtAllSelected(){ return SWT.filter(t => t.so_bai >= SWT_LIM.so_bai_toi_thieu).every(t => SWT_SEL.has(t.ten)); }
+function swtSummary(){
+  const sel = SWT.filter(t => SWT_SEL.has(t.ten));
+  const bai = sel.reduce((a, t) => a + t.so_bai, 0);
+  const nW = sel.filter(t => swtW(t.ten) !== 1).length;
+  const el = document.getElementById("swt-sum");
+  el.classList.remove("o-sai-chu");
+  el.textContent = `Đang chọn ${sel.length}/${SWT.length} chủ đề · ${fmtNum(bai)} bài có sẵn${nW ? ` · ${nW} chủ đề đổi tỉ trọng` : ""} · ${document.getElementById("swt-junk").checked ? "có tin rác" : "không có tin rác"}.` +
+    (swtAllSelected() ? " Chọn tất cả = dùng toàn bộ kho như mặc định." : ` Bài từ bộ dữ liệu ngoài lấy tối đa theo ô “Bài từ bộ dữ liệu ngoài”, chỉ trong các chủ đề đã chọn.`);
+  document.getElementById("swt-head-count").textContent = `${sel.length}/${SWT.length}`;
+}
+function swtChMode(v){
+  SWT_MODE = v;
+  document.getElementById("swt-ch-body").style.display = v === "chi_dinh" ? "" : "none";
+  if (v === "chi_dinh" && !SWT_CH.length) swtChEach("de_tin", 3);
+  swtChRender();
+}
+function swtChAdd(i){
+  const sel = SWT.filter(t => SWT_SEL.has(t.ten));
+  const t = i !== undefined ? SWT[i] : sel[0];
+  if (!t) return;
+  if (SWT_MODE !== "chi_dinh") { document.querySelector('input[name="swt-ch-mode"][value="chi_dinh"]').checked = true; SWT_MODE = "chi_dinh"; document.getElementById("swt-ch-body").style.display = ""; }
+  SWT_CH.push({ chu_de: t.ten, kieu: "de_tin" });
+  swtChRender();
+}
+function swtChEach(kieu, max){
+  const sel = SWT.filter(t => SWT_SEL.has(t.ten)).sort((a, b) => b.ty_le_gia - a.ty_le_gia);
+  SWT_CH = SWT_CH.concat(sel.slice(0, max || sel.length).map(t => ({ chu_de: t.ten, kieu })));
+  swtChRender();
+}
+function swtChClear(){ SWT_CH = []; swtChRender(); }
+function swtChRender(){
+  const sel = SWT.filter(t => SWT_SEL.has(t.ten));
+  document.getElementById("swt-ch-rows").innerHTML = SWT_CH.map((c, k) => {
+    const lac = !SWT_SEL.has(c.chu_de);
+    const opts = (lac ? [{ ten: c.chu_de }] : []).concat(sel).map(t => `<option value="${escapeHtml(t.ten)}" ${t.ten === c.chu_de ? "selected" : ""}>${escapeHtml(t.ten)}</option>`).join("");
+    return `<div class="swt-ch-row"><span class="rp-mini">Buồng ${k + 1}</span>
+      <select class="no-i18n" aria-label="Chủ đề của buồng" onchange="SWT_CH[${k}].chu_de = this.value; swtChRender()">${opts}</select>
+      <select aria-label="Kiểu buồng" onchange="SWT_CH[${k}].kieu = this.value"><option value="de_tin" ${c.kieu === "de_tin" ? "selected" : ""}>Dễ tin (lan truyền tin giả)</option><option value="phan_bac" ${c.kieu === "phan_bac" ? "selected" : ""}>Phản bác (bác bỏ tin giả)</option></select>
+      <button type="button" class="btn ghost" style="padding:2px 8px;" title="Bỏ buồng này" onclick="SWT_CH.splice(${k}, 1); swtChRender()">✕</button>
+      ${lac ? '<span class="small-text" style="color:var(--warn);">chủ đề này chưa được tích chọn</span>' : ""}</div>`;
+  }).join("") || '<div class="small-text dim" style="margin:6px 0;">Chưa có buồng nào — mô phỏng sẽ không có buồng thiết kế.</div>';
+  const nb = document.getElementById("sw-n_chambers");
+  const chiDinh = SWT_MODE === "chi_dinh";
+  nb.disabled = chiDinh;
+  nb.title = chiDinh ? "Đang tự chỉ định buồng ở mục Chủ đề đưa vào mô phỏng" : "";
+  swNote();
+}
+function swtParams(){
+  const out = { tin_rac: document.getElementById("swt-junk").checked ? 1 : 0 };
+  if (!SWT.length) return out;
+  if (!swtAllSelected()) out.chu_de_chon = [...SWT_SEL];
+  const w = {};
+  SWT_SEL.forEach(n => { if (swtW(n) !== 1) w[n] = swtW(n); });
+  if (Object.keys(w).length) out.ty_trong = w;
+  if (SWT_MODE === "chi_dinh") {
+    out.buong_chi_dinh = SWT_CH.map(c => ({ ...c }));
+    out.n_chambers = SWT_CH.length;
+  }
+  return out;
+}
+function swtKiemTra(){
+  if (!SWT.length) return "";
+  const n = SWT_SEL.size, min = SWT_LIM.so_chu_de_toi_thieu;
+  if (n < min) return `Chọn ít nhất ${min} chủ đề để mô phỏng (đang chọn ${n}).`;
+  if (SWT_MODE === "chi_dinh") {
+    const lac = SWT_CH.filter(c => !SWT_SEL.has(c.chu_de));
+    if (lac.length) return `Buồng quanh chủ đề “${lac[0].chu_de}” nhưng chủ đề này chưa được tích chọn.`;
+  }
+  return "";
+}
+function swKiemTra(){
+  document.querySelectorAll("#sw-sub-sim .o-sai").forEach(e => e.classList.remove("o-sai"));
+  document.querySelectorAll("#sw-sub-sim .o-sai-chu").forEach(e => e.remove());
+  const loiChuDe = swtKiemTra();
+  if (loiChuDe) {
+    const d = document.createElement("div");
+    d.className = "o-sai-chu"; d.setAttribute("role", "alert"); d.textContent = loiChuDe;
+    document.getElementById("swt-sum").insertAdjacentElement("afterend", d);
+    document.getElementById("swt-box").scrollIntoView({ behavior: "smooth", block: "start" });
+    return false;
+  }
+  const sai = [...document.querySelectorAll("#sw-sub-sim input[type=number]")].filter(e =>
+    e.value === "" || +e.value < +e.min || +e.value > +e.max || (+e.step >= 1 || !e.step) && !Number.isInteger(+e.value));
+  sai.forEach(e => {
+    e.classList.add("o-sai");
+    const d = document.createElement("div");
+    d.className = "o-sai-chu"; d.setAttribute("role", "alert");
+    d.textContent = `Nhập từ ${fmtNum(+e.min)} đến ${fmtNum(+e.max)}.`;
+    e.insertAdjacentElement("afterend", d);
+  });
+  if (!sai.length) return true;
+  const kin = sai[0].closest("details");
+  if (kin) kin.open = true;
+  sai[0].focus();
+  return false;
+}
+async function swPreview(btn){
+  if (!swKiemTra()) return;
+  btn.disabled = true;
+  const t0 = Date.now();
+  try{ const r = await apiPost("/api/social_world/preview", swPayload()); swRenderReport(r.report, null);
+       showNotice(btn, `Mô phỏng xong sau ${((Date.now() - t0) / 1000).toFixed(1).replace(".", UI_DEC)} giây.`, "ok"); }
+  catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+async function swBuild(btn){
+  if (!swKiemTra()) return;
+  btn.disabled = true;
+  try{
+    const r = await apiPost("/api/social_world/build", { ...swPayload(), che_do_va: document.getElementById("sw-va").value, muc_tieu_buong: document.getElementById("sw-n_chambers").value === "-1" ? -1 : 1 });
+    await swTrack(r.job_id, btn);
+  }catch(e){ showNotice(btn, e.message, "err"); }
+  finally{ btn.disabled = false; }
+}
+async function swTrack(jobId, btn){
+  const job = await followJob(jobId, document.getElementById("sw-progress"), { titles: { running: "Đang mô phỏng mạng xã hội & dựng bộ dữ liệu…", done: "Đã tạo bộ dữ liệu", error: "Mô phỏng gặp lỗi", cancelled: "Đã hủy" } });
+  btn = btn || document.getElementById("sw-btn-build");
+  if (job.trang_thai === "done"){
+    const k = job.ket_qua;
+    const soNguoi = k.bao_cao && k.bao_cao.tham_so && k.bao_cao.tham_so.n_users;
+    if (soNguoi){
+      try { localStorage.setItem(SW_TIME_KEY, JSON.stringify({ ...swThoiGian(), [soNguoi]: Math.round(job.da_chay_giay) })); } catch(e) {}
+      swNote();
+    }
+    renderSummary(k.summary);
+    refreshStatusPills();
+    if (k.bao_cao) swRenderReport(k.bao_cao, k.stored_filename);
+    const hs = k.ho_so || {};
+    showNotice(btn, `Xong sau ${fmtElapsed(job.da_chay_giay)} — đã nạp ${fmtNum(k.summary.so_dong)} dòng vào phiên. ${hs.mot_dong || ""}`, "ok");
+    loadManifest(k.stored_filename);
+    showRunNow(document.getElementById("sw-btn-build"), "sw-btn-run-now");
+  } else if (job.trang_thai === "error") showNotice(btn, job.loi, "err");
+}
+function swBar(obj, names, colors){
+  const tot = Object.values(obj).reduce((a, b) => a + b, 0) || 1;
+  const keys = Object.keys(obj).sort((a, b) => obj[b] - obj[a]);
+  return `<div class="rp-bar" style="height:16px;">${keys.map((k, i) => `<span title="${escapeHtml((names[k] || k) + ": " + fmtNum(obj[k]))}" style="width:${100 * obj[k] / tot}%;background:${colors[i % colors.length]}"></span>`).join("")}</div>
+    <div class="rp-legend">${keys.map((k, i) => `<span><i style="background:${colors[i % colors.length]}"></i>${escapeHtml(names[k] || k)} · ${fmtNum(obj[k])} (${Math.round(100 * obj[k] / tot)}%)</span>`).join("")}</div>`;
+}
+function swToggle(id){
+  const row = document.getElementById("sw-th-" + id);
+  if (!row) return;
+  const open = row.style.display === "none";
+  row.style.display = open ? "" : "none";
+  if (!open || row.dataset.done) return;
+  const p = (SW_LAST?.bai_nhieu_tuong_tac || []).find(x => x.id === id);
+  if (!p) return;
+  const cm = (p.binh_luan_mau || []).map(rpCommentHtml).join("") || `<div class="muted small-text">Chưa có bình luận mẫu cho bài này.</div>`;
+  const sh = (p.chia_se_mau || []).map(x => `<div class="fb-share">${x.bac_bo ? "🛑" : "↗"} <b>Người dùng <span class="no-i18n">${escapeHtml(x.nguoi)}</span></b> ${x.bac_bo ? "đã chia sẻ kèm lời bác bỏ" : "đã chia sẻ"}${x.noi_dung ? `: <span class="no-i18n">“${escapeHtml(x.noi_dung)}”</span>` : ""} <span class="rp-mini">· ${escapeHtml(x.sau)}</span></div>`).join("");
+  row.firstElementChild.innerHTML = `<div class="fb-post"><div class="fb-head no-i18n">${escapeHtml(p.tieu_de)}</div>
+    <div class="fb-stats"><span>Người đăng: ${escapeHtml(p.nguoi_dang)} (${escapeHtml(p.vai_tro_nguoi_dang)})</span><span>${fmtNum(p.tiep_xuc)} người thấy bài</span><span>${fmtNum(p.su_kien)} tương tác</span></div>
+    ${cm}${sh ? `<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:8px;"><div class="small-text dim">Một vài lượt chia sẻ đầu tiên</div>${sh}</div>` : ""}
+    <div class="small-text dim" style="margin-top:10px;">Người dùng và bình luận do mô phỏng sinh ra từ mẫu câu, không phải người thật.</div></div>`;
+  row.dataset.done = "1";
+}
+function swRenderReport(rep, stored){
+  SW_LAST = rep;
+  const box = document.getElementById("sw-report");
+  box.style.display = "";
+  const p = rep.tham_so || {};
+  const colors = ["var(--accent)", "var(--info)", "var(--trust)", "var(--warn)", "var(--text-faint)", "hsl(280 50% 60%)"];
+  const card = (v, l) => `<div class="metric"><div class="label">${escapeHtml(l)}</div><div class="value">${v}</div></div>`;
+  const truth = (rep.dap_an_buong || []).slice().sort((a, b) => (b.la_buong - a.la_buong) || (b.buong_thiet_ke - a.buong_thiet_ke) || (b.so_nguoi - a.so_nguoi))
+    .slice(0, 40).map(t => `<tr><td class="num">${t.cong_dong}</td><td class="num">${fmtNum(t.so_nguoi)}</td><td>${t.buong_thiet_ke ? (t.kieu === "phan_bac" ? "Buồng phản bác" : "Buồng dễ tin") : (t.kieu === "de_phan_cuc" ? "Dễ phân cực" : "Thường")}</td>
+      <td class="no-i18n">${escapeHtml((t.chu_de_loi || []).join(", "))}</td><td class="num">${Math.round(100 * t.ty_le_noi_bo)}%</td><td class="num">${soTP(t.quan_diem_tb)}</td><td class="num">${soTP(t.do_lech_quan_diem)}</td>
+      <td>${t.la_buong ? '<span class="tag echo">Buồng</span>' : '<span class="tag safe">Không</span>'}</td></tr>`).join("");
+  const posts = (rep.bai_nhieu_tuong_tac || []).slice(0, 25).map(x => `<tr><td class="rp-title"><span class="rp-mini"><span class="no-i18n">${escapeHtml(x.id)}</span> · ${escapeHtml(SW_LOAI_VI[x.loai_bai] || x.loai_bai)}${x.kieu && x.kieu !== "goc" ? ` · <span class="no-i18n">${escapeHtml(x.kieu)}</span>` : ""}</span><br><span class="no-i18n">${escapeHtml(x.tieu_de)}</span></td>
+      <td class="no-i18n">${escapeHtml(x.chu_de)}</td><td>${rpLabelTag(x.nhan === "rac" ? "real" : x.nhan)}</td><td class="num">${fmtNum(x.tiep_xuc)}</td><td class="num">${fmtNum(x.su_kien)}</td>
+      <td>${(x.binh_luan_mau || []).length ? `<button class="btn small ghost" onclick="swToggle(${escapeHtml(JSON.stringify(x.id))})">Bình luận</button>` : ""}</td></tr>
+      <tr id="sw-th-${escapeHtml(x.id)}" class="rp-thread-row" style="display:none;"><td colspan="6"></td></tr>`).join("");
+  const ep = (rep.giai_doan || []).map(e => `<tr><td class="num">${e.giai_doan}</td><td class="num">${fmtNum(e.nguoi_hoat_dong ?? 0)}</td>
+      <td class="num">${fmtNum(e.tham_gia_moi ?? 0)}</td><td class="num">${fmtNum(e.roi_mang ?? 0)}</td><td class="num">${fmtNum(e.so_bai)}</td>
+      <td class="num">${fmtNum(e.su_kien)}</td><td class="num">${fmtNum(e.so_quan_he_theo_doi)}</td><td class="num">${fmtNum(e.theo_doi_moi)} / ${fmtNum(e.bo_theo_doi)}</td>
+      <td class="num">${fmtNum(e.khep_tam_giac ?? 0)}</td><td class="num">${e.bac_ra_tb ?? ""}</td><td class="num">${e.ty_le_theo_doi_lai ?? ""}</td><td class="num">${e.he_so_khep_tam_giac ?? ""}</td></tr>`).join("");
+  const ml = rep.mang_luoi || {};
+  const hours = ml.gio_dang_bai || [];
+  const hmax = Math.max(1, ...hours);
+  const hourBars = hours.length ? `<div style="display:flex;align-items:flex-end;gap:2px;height:56px;margin-top:6px;">${hours.map((v, h) =>
+      `<div title="${h}h: ${fmtNum(v)}" style="flex:1;background:var(--accent);opacity:.75;height:${Math.max(2, Math.round(54 * v / hmax))}px;border-radius:2px 2px 0 0;"></div>`).join("")}</div>
+      <div class="rp-mini" style="display:flex;justify-content:space-between;"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div>` : "";
+  const dl = stored ? `<div class="btn-row" style="margin-top:10px;"><a class="btn ghost small" href="/api/social_world/report?stored_filename=${encodeURIComponent(stored)}&format=nodes_csv">Tải đáp án theo người dùng (CSV)</a>
+     <a class="btn ghost small" href="/api/social_world/report?stored_filename=${encodeURIComponent(stored)}&format=json">Tải báo cáo mô phỏng (JSON)</a></div>` : "";
+  box.innerHTML = `<div class="card">
+    <div class="card-title">Kết quả mô phỏng mạng xã hội</div>
+    <div class="grid grid-4" style="margin-top:10px;">
+      ${card(fmtNum(p.n_users), "người dùng ẩn danh")}${card(fmtNum(rep.so_dong), "dòng dữ liệu (cạnh)")}
+      ${card(fmtNum(rep.so_su_kien), "tương tác")}${card(fmtNum(rep.so_buong_dap_an) + (rep.so_buong_tu_hinh_thanh ? ` <span class="small-text dim">(${fmtNum(rep.so_buong_tu_hinh_thanh)} tự hình thành)</span>` : ""), p.so_buong_ngau_nhien ? "buồng theo đáp án (số buồng ngẫu nhiên)" : "buồng theo đáp án")}
+    </div>
+    <div class="small-text dim" style="margin-top:6px;">Mô phỏng ${rep.tong_thoi_gian_giay}s · ${fmtNum(rep.so_quan_he_theo_doi_cuoi)} quan hệ theo dõi cuối kỳ (đầu kỳ ${fmtNum(rep.so_quan_he_theo_doi_dau)}) · ${fmtNum(rep.so_canh_theo_doi)} cạnh theo dõi xuất ra · ${(rep.chu_de || []).length} chủ đề</div>
+    <div class="card-title" style="font-size:14px;margin-top:16px;">Hành vi người dùng</div>${swBar(rep.theo_hanh_dong || {}, SW_ACT_VI, colors)}
+    <div class="card-title" style="font-size:14px;margin-top:8px;">Tương tác theo loại nội dung</div>${swBar(rep.theo_loai_bai || {}, SW_LOAI_VI, colors)}
+    <div class="card-title" style="font-size:14px;margin-top:8px;">Vai trò người dùng</div>${swBar(rep.vai_tro || {}, {}, colors)}
+    <div class="card-title" style="font-size:14px;margin-top:16px;">Bài nhiều tương tác nhất</div>
+    <div class="table-wrap"><table class="rp-table"><thead><tr><th>Bài</th><th>Chủ đề</th><th>Nhãn</th><th class="num">Người thấy</th><th class="num">Tương tác</th><th></th></tr></thead><tbody>${posts}</tbody></table></div>
+    <div class="card-title" style="font-size:14px;margin-top:16px;">Đáp án buồng âm vang (sự thật nền của mô phỏng)</div>
+    <div class="small-text dim" style="margin-bottom:6px;">Buồng = cộng đồng có ≥ ${Math.round(100 * (p.chamber_internal || 0.75))}% quan hệ theo dõi trỏ vào nội bộ, độ lệch quan điểm về chủ đề lõi ≤ ${p.chamber_std} và quan điểm trung bình cực đoan (|TB| ≥ ${p.chamber_extreme}). Hiện các buồng trước, tối đa 40 cộng đồng.</div>
+    <div class="table-wrap"><table class="rp-table"><thead><tr><th class="num">Cộng đồng</th><th class="num">Số người</th><th>Thiết kế</th><th>Chủ đề lõi</th><th class="num">Theo dõi nội bộ</th><th class="num">Quan điểm TB</th><th class="num">Lệch</th><th>Đáp án</th></tr></thead><tbody>${truth}</tbody></table></div>
+    <div class="card-title" style="font-size:14px;margin-top:16px;">Mạng lưới qua từng giai đoạn</div>
+    <div class="small-text dim" style="margin-bottom:6px;">${fmtNum(ml.nguoi_tham_gia_muon || 0)} người tham gia muộn · ${fmtNum(ml.nguoi_roi_mang || 0)} người rời mạng · ${fmtNum(ml.gan_the_ban_be || 0)} lượt gắn thẻ bạn bè · ${fmtNum(ml.bai_co_tuong_tac_that || 0)} bài mang số tương tác thật (ReINTEL)</div>
+    <div class="table-wrap"><table class="rp-table"><thead><tr><th class="num">Giai đoạn</th><th class="num">Đang hoạt động</th><th class="num">Tham gia</th><th class="num">Rời mạng</th><th class="num">Bài</th><th class="num">Sự kiện</th><th class="num">Quan hệ theo dõi</th><th class="num">Theo dõi mới / bỏ</th><th class="num">Bạn của bạn</th><th class="num">Bậc ra TB</th><th class="num">Theo dõi lại</th><th class="num">Khép tam giác</th></tr></thead><tbody>${ep}</tbody></table></div>
+    ${hourBars ? `<div class="card-title" style="font-size:14px;margin-top:12px;">Số bài đăng theo giờ trong ngày</div>${hourBars}` : ""}
+    <div class="small-text dim" style="margin-top:4px;">${escapeHtml(rep.y_nghia_canh || "")} ${escapeHtml(rep.ghi_chu || "")}</div>${dl}
+  </div>`;
+}
+
+(async function init(){
+  let tab = "ds";
+  try { tab = localStorage.getItem(SIM_TAB_KEY) || "ds"; } catch(e) {}
+  let sub = "sim";
+  try { sub = localStorage.getItem(SW_SUB_KEY) === "posts" ? "posts" : "sim"; } catch(e) {}
+  const qtab = new URLSearchParams(location.search).get("tab");
+  if (qtab === "sw") tab = "sw";
+  if (qtab === "rp" || tab === "rp"){ tab = "sw"; if (qtab === "rp") sub = "posts"; }
+  setSimTab(tab === "sw" ? "sw" : "ds");
+  setSwSub(sub);
+  swLoad().catch(e => showNotice(document.getElementById("sw-btn-build"), e.message, "err"));
+  ["input", "change"].forEach(ev => document.getElementById("sw-adv").addEventListener(ev, swAdvState));
+  latestJob("social_world_sim").then(j => {
+    if (j && j.trang_thai === "running") swTrack(j.job_id);
+    else if (j) renderJobPanel(document.getElementById("sw-progress"), j, { done: "Đã tạo bộ dữ liệu", error: "Mô phỏng gặp lỗi", cancelled: "Đã hủy" });
+  }).catch(() => {});
+  rpLoad().catch(e => showNotice(document.getElementById("rp-body"), e.message, "err"));
+  try{ await loadSources(); }catch(e){ showNotice(document.getElementById("root-input"), e.message, "err"); }
+  const job = await latestJob("sim_dataset");
+  if (job && job.trang_thai === "running") trackBuild(job.job_id);
+  else if (job) renderJobPanel(document.getElementById("build-progress"), job, { done: "Đã tạo bộ dữ liệu", error: "Tạo bộ dữ liệu gặp lỗi", cancelled: "Đã hủy" });
+  try{
+    const cur = await apiGet("/api/current_summary");
+    const last = await apiGet("/api/sim_dataset/sources");
+    if (cur.social && last.last) renderSummary(cur.social);
+  }catch(e){}
+})();
+</script>
+{% endblock %}

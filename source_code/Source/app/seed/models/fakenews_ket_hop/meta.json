@@ -1,0 +1,29 @@
+{
+ "sha": "f6bcd6c1f7107ce25179c32e2c7fa5a76562358bab78253586e2fae4d3f84f3d",
+ "phien_ban_may_chu": 5,
+ "lan_hoc": {
+  "thoi_gian": "2026-12-26T01:52:23",
+  "so_mau": 3000,
+  "so_mau_kiem_tra": 602,
+  "cach_chia": "trong_dataset",
+  "diem": 0.7442,
+  "diem_cu": null,
+  "bi_tu_choi": false,
+  "diem_transformer": 0.4319,
+  "diem_tfidf": 0.7475
+ },
+ "trang_thai": {
+  "dang_bat": false,
+  "so_sanh": {
+   "diem_ket_hop": 0.7442,
+   "diem_transformer": 0.4319,
+   "diem_tfidf": 0.7475,
+   "phien_ban": 5,
+   "trong_so": [
+    0.12,
+    3.17
+   ]
+  }
+ },
+ "xuat_ban_luc": "2026-12-26T01:52:38"
+}

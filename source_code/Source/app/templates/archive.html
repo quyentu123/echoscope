@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+{% block title %}Lịch sử &amp; tệp{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Lịch sử &amp; tệp</h1>
+</div>
+
+<div class="grid grid-3" style="gap:14px;display:none;">
+  <div class="metric"><div class="label">Tổng số hành động đã ghi</div><div class="value" id="m-tong-hanh-dong">—</div></div>
+  <div class="metric"><div class="label">Số tệp đang lưu trên đĩa</div><div class="value topo" id="m-tong-file">—</div></div>
+  <div class="metric"><div class="label">Số lần thêm bộ dữ liệu</div><div class="value accent" id="m-tong-dataset">—</div></div>
+</div>
+
+<div class="card sec">
+  <div class="sec-head">Các thao tác đã làm
+    <div class="sec-right"><button class="btn ghost small" onclick="runWithLoading(this, loadActionLog)">↻ Tải lại</button></div>
+  </div>
+  <div class="btn-row" style="margin-bottom:8px;">
+    <select id="log-file" aria-label="Lọc theo tệp" style="width:auto;max-width:320px;" onchange="loadActionLog()"><option value="">Mọi tệp</option></select>
+    <select id="log-act" aria-label="Lọc theo hành động" style="width:auto;" onchange="loadActionLog()"><option value="">Mọi hành động</option></select>
+    <span class="small-text dim" id="log-count"></span>
+  </div>
+  <div id="action-log-box"><div class="muted">Đang tải nhật ký…</div></div>
+</div>
+
+<details class="card sec" style="margin-top:16px;">
+  <summary class="sec-head">Tệp đang lưu trên máy</summary>
+  <div id="stored-files-box"><div class="muted">Đang tải danh sách tệp…</div></div>
+</details>
+
+<details class="card sec" style="margin-top:16px;">
+  <summary class="sec-head">Đã xoá (có thể khôi phục)</summary>
+  <div id="deleted-backups-box"><div class="muted">Đang tải danh sách bản sao lưu…</div></div>
+</details>
+
+<details class="card sec" style="margin-top:16px;">
+  <summary class="sec-head">Bộ dữ liệu đã xác nhận</summary>
+  <div id="dataset-history-box-archive"><div class="muted">Đang tải lịch sử…</div></div>
+</details>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function fmtBytesArchive(n){
+  if (n < 1024) return n + " B";
+  if (n < 1024*1024) return (n/1024).toFixed(1).replace(".", UI_DEC) + " KB";
+  return (n/1024/1024).toFixed(1).replace(".", UI_DEC) + " MB";
+}
+
+function fmtWhen(iso){
+  try { return new Date(iso).toLocaleString(UI_LOCALE); } catch(e){ return iso; }
+}
+
+function escapeHtmlArchive(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+const NHAN_CHI_TIET = {
+  analysis_id: "Mã phân tích", can_dieu_chinh: "Cần chỉnh cột", backup_id: "Mã sao lưu", cap_nhat: "Cập nhật", chi_giu_dung: "Chỉ giữ dòng đúng chủ đề",
+  chu_de_da_chon: "Chủ đề đã chọn", cot_tu_sinh: "Cột tự sinh", da_xoa_local: "Đã xoá tệp gốc", direction: "Chiều dịch",
+  duong_dan: "Đường dẫn", en: "Thuật ngữ (EN)", n_communities: "Số cộng đồng", name: "Tên", nguon: "Nguồn",
+  percentile: "Phân vị", so_buong: "Số buồng", so_cong_dong: "Số cộng đồng", so_dong: "Số dòng",
+  so_dong_sau_loc: "Số dòng sau lọc", so_echo_chamber: "Số buồng âm vang", so_ky_tu: "Số ký tự", so_mau: "Số mẫu",
+  so_nguoi_dung: "Số người dùng", so_phan_tich_chu_de_da_xoa: "Số phân tích chủ đề đã xoá", stored_filename: "Tên tệp lưu",
+  ten_file: "Tên tệp", ten_goc: "Tên gốc", thoi_gian_giay: "Thời gian (giây)", tom_tat: "Tóm tắt",
+  trang_thai: "Trạng thái", ty_le_fake: "Tỷ lệ tin giả", users_per_community: "Số người mỗi cộng đồng", version: "Phiên bản",
+};
+function chiTietToHtml(chiTiet){
+  if (!chiTiet || !Object.keys(chiTiet).length) return "—";
+  return Object.entries(chiTiet).map(([k, v]) => {
+    if (Array.isArray(v)) v = v.join(", ");
+    if (v === null || v === undefined || v === "") return null;
+    if (typeof v === "boolean") v = v ? "có" : "không";
+    return `<span>${escapeHtmlArchive(NHAN_CHI_TIET[k] || k)}</span>: <span>${escapeHtmlArchive(String(v))}</span>`;
+  }).filter(Boolean).join(" · ");
+}
+
+let logFiltersReady = false;
+async function fillLogFilters(labels){
+  if (logFiltersReady) return;
+  logFiltersReady = true;
+  try{
+    const fa = await apiGet("/api/file_activity");
+    const files = Object.entries(fa.tep || {}).sort((a, b) => (b[1].gan_nhat || "").localeCompare(a[1].gan_nhat || ""));
+    document.getElementById("log-file").insertAdjacentHTML("beforeend", files.map(([sf, r]) =>
+      `<option value="${escapeHtmlArchive(sf)}" title="${escapeHtmlArchive(r.ten_goc || sf)}">${escapeHtmlArchive(shortName(r.ten_goc || sf, 48))}</option>`).join(""));
+  }catch(e){}
+  document.getElementById("log-act").insertAdjacentHTML("beforeend", Object.entries(labels || {}).map(([k, v]) =>
+    `<option value="${escapeHtmlArchive(k)}">${escapeHtmlArchive(v)}</option>`).join(""));
+}
+
+function shortName(name, n){ return name.length > n ? name.slice(0, n - 1) + "…" : name; }
+
+function fileCell(tep){
+  if (!tep) return '<span class="muted">—</span>';
+  const ten = tep.ten_goc || tep.stored_filename;
+  return `<span title="${escapeHtmlArchive(ten)}">${escapeHtmlArchive(shortName(ten, 34))}</span>${tep.suy_ra ? ' <span class="tag" style="font-size:9.5px;" title="Điền ngược từ nhật ký cũ">suy ra</span>' : ""}`;
+}
+
+async function loadActionLog(){
+  const box = document.getElementById("action-log-box");
+  try{
+    const f = document.getElementById("log-file").value, act = document.getElementById("log-act").value;
+    const q = new URLSearchParams({ limit: 200 });
+    if (f) q.append("file", f);
+    if (act) q.append("hanh_dong", act);
+    const r = await apiGet("/api/action_log?" + q);
+    document.getElementById("m-tong-hanh-dong").textContent = r.tong_so;
+    await fillLogFilters(r.nhan_hanh_dong);
+    document.getElementById("log-count").textContent = (f || act) ? `${r.so_khop} hành động khớp` : "";
+    if (!r.nhat_ky.length){
+      box.innerHTML = `<div class="muted">${(f || act) ? "Không có hành động nào khớp bộ lọc." : "Chưa có hành động nào được ghi lại."}</div>`;
+      return;
+    }
+    const rows = r.nhat_ky.map(e => `
+      <tr>
+        <td style="font-size:11.5px;white-space:nowrap;">${fmtWhen(e.thoi_gian)}</td>
+        <td>${escapeHtmlArchive(e.nhan_hanh_dong || e.hanh_dong)}</td>
+        <td style="font-size:11.5px;max-width:260px;">${fileCell(e.tep)}</td>
+        <td style="font-size:11.5px;">${chiTietToHtml(e.chi_tiet)}</td>
+      </tr>`).join("");
+    box.innerHTML = `
+      <div style="overflow-x:auto;max-height:420px;overflow-y:auto;" tabindex="0" role="region" aria-label="Các thao tác đã làm">
+        <table style="font-size:12px;">
+          <thead><tr><th>Thời điểm</th><th>Hành động</th><th>Tệp</th><th>Chi tiết</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }catch(e){
+    box.innerHTML = `<div class="muted">Không tải được nhật ký: ${escapeHtmlArchive(e.message)}</div>`;
+  }
+}
+
+async function loadStoredFiles(){
+  const box = document.getElementById("stored-files-box");
+  try{
+    const r = await apiGet("/api/stored_files");
+    document.getElementById("m-tong-file").textContent = r.so_luong;
+    if (!r.file.length){
+      box.innerHTML = `<div class="muted">Chưa có tệp nào được lưu trên đĩa.</div>`;
+      return;
+    }
+    const groups = {};
+    r.file.forEach(f => { (groups[f.nhom] = groups[f.nhom] || []).push(f); });
+    const q = (v) => escapeHtmlArchive(JSON.stringify(v));
+    box.innerHTML = Object.entries(groups).map(([nhom, files]) => `
+      <div style="margin-top:10px;">
+        <div class="muted" style="font-size:11.5px;margin-bottom:6px;">${escapeHtmlArchive(nhom)} — ${files.length} tệp, thư mục <span class="mono">${escapeHtmlArchive(files[0].thu_muc)}</span></div>
+        <div style="overflow-x:auto;">
+          <table style="font-size:12px;">
+            <thead><tr>${files[0].dung_lai_duoc ? "<th>Tên gốc</th>" : ""}<th>Tên tệp</th><th>Kích thước</th><th>Sửa đổi lúc</th>${files[0].dung_lai_duoc ? "<th></th>" : ""}</tr></thead>
+            <tbody>${files.map(f => `
+              <tr>
+                ${f.dung_lai_duoc ? `<td>${escapeHtmlArchive(f.ten_goc || "—")}${f.la_gan_nhat ? ' <span class="tag safe" style="font-size:10px;">gần nhất</span>' : ""}</td>` : ""}
+                <td class="mono">${escapeHtmlArchive(f.ten_file)}</td>
+                <td>${fmtBytesArchive(f.kich_thuoc)}</td>
+                <td style="font-size:11.5px;">${fmtWhen(f.sua_doi_luc)}</td>
+                ${f.dung_lai_duoc ? `<td>
+                  <button type="button" class="btn ghost" style="padding:3px 10px;font-size:11px;" onclick="runWithLoading(this, () => reuseUploadedFile(${q(f.ten_file)}))">Dùng lại</button>
+                  <button type="button" class="btn ghost" style="padding:3px 10px;font-size:11px;color:var(--accent);" onclick="confirmDeleteDataset(this, ${q(f.ten_file)}, ${q(f.ten_goc || f.ten_file)}, ${q(f.local_source_path || null)})">Xoá</button>
+                </td>` : ""}
+              </tr>`).join("")}</tbody>
+          </table>
+        </div>
+      </div>`).join("");
+  }catch(e){
+    box.innerHTML = `<div class="muted">Không tải được danh sách tệp: ${escapeHtmlArchive(e.message)}</div>`;
+  }
+}
+
+async function reuseUploadedFile(storedFilename){
+  try{
+    const r = await apiPost("/api/reuse_uploaded_file", { stored_filename: storedFilename });
+    toast(r.phan_tich_cu ? "Đã nạp lại tệp kèm kết quả phân tích chủ đề đã lưu — đang chuyển sang trang Nạp dữ liệu…"
+                         : "Đã nạp lại tệp — đang chuyển sang trang Nạp dữ liệu…", "ok");
+    window.location.href = "{{ url_for('page_upload') }}";
+  }catch(e){ toast(e.message, "err"); }
+}
+
+function confirmDeleteDataset(btn, storedFilename, tenGoc, localSourcePath){
+  const oke = confirm(
+    `Xoá "${tenGoc}" khỏi hệ thống?\n\n` +
+    `Nội dung sẽ được sao lưu vào CSDL (data/echoscope_backup.db) trước khi xoá — có thể khôi phục sau ` +
+    `ở khung "Đã xoá (có thể khôi phục)" bên dưới.\n\n` +
+    `Bấm Đồng ý để xoá bản làm việc trong hệ thống. Bấm Huỷ nếu không muốn xoá.`
+  );
+  if (!oke) return;
+  let xoaCaGoc = false;
+  if (localSourcePath){
+    xoaCaGoc = confirm(
+      `Tệp này được thêm từ thư mục bộ dữ liệu trên máy của bạn:\n\n` +
+      `${localSourcePath}\n\n` +
+      `Bấm Đồng ý để XOÁ LUÔN tệp gốc tại đường dẫn trên (không thể khôi phục tệp gốc này qua CSDL sao lưu). ` +
+      `Bấm Huỷ để chỉ xoá bản làm việc trong hệ thống, giữ nguyên tệp gốc trên máy.`
+    );
+  }
+  runWithLoading(btn, () => deleteDatasetFile(storedFilename, xoaCaGoc));
+}
+
+async function deleteDatasetFile(storedFilename, alsoDeleteLocal){
+  try{
+    const r = await apiPost("/api/delete_dataset_file", { stored_filename: storedFilename, also_delete_local: alsoDeleteLocal });
+    toast(`Đã xoá (mã sao lưu #${r.backup_id})${r.loi_xoa_local ? " — " + r.loi_xoa_local : ""}`, "ok");
+    await loadStoredFiles();
+    await loadDeletedBackups();
+  }catch(e){ toast(e.message, "err"); }
+}
+
+async function loadDeletedBackups(){
+  const box = document.getElementById("deleted-backups-box");
+  try{
+    const r = await apiGet("/api/deleted_backups");
+    if (!r.backup.length){
+      box.innerHTML = `<div class="muted">Chưa xoá bộ dữ liệu nào.</div>`;
+      return;
+    }
+    const rows = r.backup.map(b => `
+      <tr>
+        <td>${escapeHtmlArchive(b.ten_goc || b.stored_filename)}</td>
+        <td>${fmtBytesArchive(b.kich_thuoc)}</td>
+        <td style="font-size:11.5px;">${fmtWhen(b.xoa_luc)}</td>
+        <td>${b.da_khoi_phuc ? '<span class="tag mid" style="font-size:10px;">đã khôi phục</span>' : "—"}</td>
+        <td><button type="button" class="btn ghost" style="padding:3px 10px;font-size:11px;" onclick="runWithLoading(this, () => restoreDeletedDataset(${b.id}))">Khôi phục</button></td>
+      </tr>`).join("");
+    box.innerHTML = `
+      <div style="overflow-x:auto;">
+        <table style="font-size:12px;">
+          <thead><tr><th>Tên gốc</th><th>Kích thước</th><th>Xoá lúc</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }catch(e){
+    box.innerHTML = `<div class="muted">Không tải được danh sách bản sao lưu: ${escapeHtmlArchive(e.message)}</div>`;
+  }
+}
+
+async function restoreDeletedDataset(backupId){
+  try{
+    const r = await apiPost("/api/restore_deleted_dataset", { backup_id: backupId });
+    toast("Đã khôi phục — xem trong khung \"Tệp đang lưu trên máy\" ở trên, dùng nút \"Dùng lại\" để nạp vào phiên hiện tại." + (r.thong_bao ? " Cần chạy lại phân tích chủ đề." : ""), "ok");
+    await loadStoredFiles();
+    await loadDeletedBackups();
+  }catch(e){ toast(e.message, "err"); }
+}
+
+async function loadDatasetHistoryArchive(){
+  const box = document.getElementById("dataset-history-box-archive");
+  try{
+    const r = await apiGet("/api/dataset_history");
+    document.getElementById("m-tong-dataset").textContent = r.lich_su.length;
+    if (!r.lich_su.length){
+      box.innerHTML = `<div class="muted">Chưa có lượt thêm bộ dữ liệu nào.</div>`;
+      return;
+    }
+    const rows = r.lich_su.map(rec => {
+      const isConfirm = rec.nguon === "xac_nhan";
+      const tk = rec.thong_ke || {};
+      const chosen = isConfirm
+        ? `<span class="muted">Giữ nguyên toàn bộ ${escapeHtmlArchive(tk.so_dong ?? "?")} dòng</span>`
+        : (rec.topics.filter(t => t.da_chon).map(t => `<span class="tag safe" style="margin:2px;">${escapeHtmlArchive(t.chu_de)}</span>`).join(" ") || "<span class=\"muted\">—</span>");
+      const loai = isConfirm
+        ? '<span class="tag topo" style="font-size:10px;">Xác nhận</span>'
+        : '<span class="tag mid" style="font-size:10px;">Lọc chủ đề</span>';
+      return `
+        <tr>
+          <td>${escapeHtmlArchive(rec.filename)}</td>
+          <td>${escapeHtmlArchive(rec.dataset_type)} ${loai}</td>
+          <td style="font-size:11.5px;">${fmtWhen(rec.added_at)}</td>
+          <td>${rec.topics.length}</td>
+          <td>${chosen}</td>
+        </tr>`;
+    }).join("");
+    box.innerHTML = `
+      <div style="overflow-x:auto;">
+        <table style="font-size:12px;">
+          <thead><tr><th>Tệp</th><th>Loại</th><th>Thời điểm</th><th>Số chủ đề</th><th>Đã chọn làm buồng âm vang / kết quả</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }catch(e){
+    box.innerHTML = `<div class="muted">Không tải được lịch sử: ${escapeHtmlArchive(e.message)}</div>`;
+  }
+}
+
+loadActionLog();
+loadStoredFiles();
+loadDeletedBackups();
+loadDatasetHistoryArchive();
+</script>
+{% endblock %}

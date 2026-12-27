@@ -1,0 +1,21 @@
+flask>=3.0
+pandas>=2.0
+numpy>=1.24
+networkx>=3.1   # simple_cycles(length_bound=...)
+python-louvain>=0.16
+igraph>=0.11   # chia cộng đồng nhanh cho bộ dữ liệu lớn (thiếu thì dùng bản gốc, chậm hơn)
+scipy>=1.10
+scikit-learn>=1.3
+openpyxl>=3.1
+
+# AI phân loại tin giả (trang "Dữ liệu đầu vào" — khung Dataset & AI)
+# torch: cài bản CPU riêng để tránh gói CUDA nặng nhiều GB, vd:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch
+torch>=2.2
+transformers>=4.40
+sentencepiece>=0.2
+
+# Dịch bằng Gemini API (tuỳ chọn, cần GEMINI_API_KEY) — nếu không cài/không
+# có key, app tự dùng lại MarianMT cục bộ, không lỗi.
+google-genai>=1.0
+psutil>=5.9
